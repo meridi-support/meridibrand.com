@@ -13,7 +13,7 @@
 ## 🌐 Welcome to Meridi Brand
 
 We build small, focused tools that solve real problems — without ads, without subscriptions, without the noise.
-
+Each tool was built from real-life experience, together with AI, through a lot of trial and error.
 Every tool is a vessel. What you fill it with is up to you.
 
 ---
@@ -24,15 +24,15 @@ Every tool is a vessel. What you fill it with is up to you.
 |------|-------------|-------|-----------|
 | 📅 **MeridiMeet** | Multi-Timezone Scheduler with Firebase sync — show-my-time view & add to calendar | **Free** | [meridibrand.com/meet](https://meridibrand.com/meet) |
 | 🐾🪄 **MeridiLingo** | 900+ expressions & AI prompts, with 💡 trivia on every card — Language Evolution Explorer | **Free** | [meridibrand.com/lingo](https://meridibrand.com/lingo) |
-| 💻 **MeridiSync** | Offline text expander for Windows — v1.0.2 | ¥1,000 / &#36;8 | [meridibrand.com/sync](https://meridibrand.com/sync) |
+| 💻 **MeridiSync** | Offline text expander for Windows — v1.0.3 | ¥1,000 / &#36;8 | [meridibrand.com/sync](https://meridibrand.com/sync) |
 | 🌌 **MeridiStars** | Planetarium — 88 constellations, 150 deep-sky objects, camera mode, a journey to the black hole & 💥 the Big Bang to today | **Free** | [meridibrand.com/stars](https://meridibrand.com/stars) |
 | ☁️ **MeridiSkies** | Sky & weather explorer — clouds, lightning, aurora, sky colors & an 11-tab lab | **Free** | [meridibrand.com/skies](https://meridibrand.com/skies) |
 | 🪨 **MeridiGround** | From the sky to Earth's core — rock layers, volcanoes, plate tectonics & 11 world stages | **Free** | [meridibrand.com/ground](https://meridibrand.com/ground) |
-| 🌊 **MeridiDepths** | Dive to the deepest ocean — 230+ sea creatures, shipwrecks & records, 11 deep places | **Free** | [meridibrand.com/depths](https://meridibrand.com/depths) |
+| 🌊 **MeridiDepths** | Dive to the deepest ocean — 230+ sea creatures, shipwrecks & records, 11 deep places & live ocean currents | **Free** | [meridibrand.com/depths](https://meridibrand.com/depths) |
 | 🎮 **MeridiPlay** | 18 browser games — casino, fortune-telling, retro candy-shop machines | **Free** | [meridibrand.com/play](https://meridibrand.com/play) |
 | 🧮 **MeridiConvert** | Unit converter, graph-paper drafting & handy calculators | **Free** | [meridibrand.com/convert](https://meridibrand.com/convert) |
-| 🧰 **Meridi Tools** | Ad-free toolbox (7 tools) — timer & scoreboard, text cleaner, TRPG dice, direct QR codes, photo location remover, bill splitter, timecard & wage calculator | **Free** | [meridibrand.com/tools](https://meridibrand.com/tools) |
-| 🗺️ **MeridiAtlas** | GIS for the Rest of Us | 2027 Q1 | — |
+| 🧰 **Meridi Tools** | Ad-free toolbox (8 tools) — timer & scoreboard, text cleaner, TRPG dice, direct QR codes, photo location remover, bill splitter, timecard & wage calculator, anniversaries & countdowns | **Free** | [meridibrand.com/tools](https://meridibrand.com/tools) |
+| 🗺️ **MeridiAtlas** | GIS for the Rest of Us | 2027 Q2 | — |
 | 📔 **MeridiDiary** | Your Journey, Your Map | Planned | — |
 
 ---
@@ -61,7 +61,7 @@ Every tool is a vessel. What you fill it with is up to you.
 | [merididepths](https://github.com/meridi-support/merididepths) | 🌊 MeridiDepths — Deep-Sea Explorer |
 | [meridiplay](https://github.com/meridi-support/meridiplay) | 🎮 MeridiPlay — Free Browser Games |
 | [meridiconvert](https://github.com/meridi-support/meridiconvert) | 🧮 MeridiConvert — Unit Converter & Calculators |
-| [meriditools](https://github.com/meridi-support/meriditools) | 🧰 Meridi Tools — Ad-free Toolbox (7 tools) |
+| [meriditools](https://github.com/meridi-support/meriditools) | 🧰 Meridi Tools — Ad-free Toolbox (8 tools) |
 | [meridi-square](https://github.com/meridi-support/meridi-square) | 💬 Community hub & discussions |
 
 ---
