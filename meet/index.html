@@ -143,6 +143,84 @@ body.light .slot-count{color:#6b7280}
 body.light .row-best .slot-count{color:#ecfdf5}
 body.light .ics-box{border-color:#16a34a;background:#f0fdf4}
 body.light .slot-row.kb-focus{outline-color:#16a34a}
+
+/* v2.1.0: 🎨 共通の6テーマ（明るい＝☀️ 快晴・🍵 やさしい・🌿 新緑／暗い＝🌙 星あかり・🌇 夕暮れ・✨ 蛍火） */
+body.th-kaisei{--bg:#f2f8fc;--card:#fff;--ink:#1c2b36;--sub:#5d7180;--acc:#0090b8;--accink:#fff;--line:#d6e6f0;--chip:#e6f5fa;--ok:#14966f;--maybe:#d98a00;--no:#d6336c;--sun:#d6336c;--sat:#0077cc}
+body.th-yasashii{--bg:#faf5ea;--card:#fffdf7;--ink:#3b2f24;--sub:#7a6a58;--acc:#8a5a3c;--accink:#fff;--line:#e8dcc4;--chip:#f4ecdc;--ok:#4f8a3a;--maybe:#c47a1c;--no:#c2410c;--sun:#c2410c;--sat:#3d6fb0}
+body.th-shinryoku{--bg:#f3f8f0;--card:#fff;--ink:#24331f;--sub:#5f7357;--acc:#4f8a3a;--accink:#fff;--line:#d5e6cc;--chip:#e9f3e3;--ok:#3f7d2c;--maybe:#c98a12;--no:#c2410c;--sun:#c2410c;--sat:#2f6f9f}
+body.th-hoshi{--bg:#0e1630;--card:#17213f;--ink:#e6e9f5;--sub:#9aa3c4;--acc:#e6c46a;--accink:#1a1a2e;--line:#2a3660;--chip:#1d2a4d;--ok:#7fd1a8;--maybe:#f0b35e;--no:#f27a9a;--sun:#f27a9a;--sat:#8fb4ff}
+body.th-yugure{--bg:#221722;--card:#2e1f2b;--ink:#f2e6e0;--sub:#b8a19c;--acc:#e0915a;--accink:#221722;--line:#4a3242;--chip:#382634;--ok:#9bc98a;--maybe:#f0c060;--no:#f07a8a;--sun:#f07a8a;--sat:#a8b8f0}
+body.th-hotaru{--bg:#000;--card:#111;--ink:#e8e8e8;--sub:#9a9a9a;--acc:#39ff14;--accink:#0a0a0a;--line:#2a2a2a;--chip:#1a1a1a;--ok:#39ff14;--maybe:#ffaa00;--no:#ff0055;--sun:#ff0055;--sat:#38bdf8}
+body.th{--glow:none}
+body.th-hoshi{--glow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
+body.th-yugure{--glow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
+body.th-hotaru{--glow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
+body.th,body.th .section,body.th .slot-row,body.th .day-btn,body.th input,body.th textarea,body.th select,body.th button,body.th .modal-box,body.th .changelog-box,body.th .summary-table td,body.th .summary-table th{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+@media (prefers-reduced-motion:reduce){body.th *{transition:none !important}}
+body.th{background:var(--bg);color:var(--ink)}
+body.th h1{color:var(--acc);text-shadow:var(--glow)}
+body.th .subtitle,body.th .ad-tag,body.th .kb-hint{color:var(--sub)}
+body.th .ad-tag{background:var(--chip)}
+body.th label{color:var(--ink)}
+body.th .section{background:var(--card);border-color:var(--line);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+body.th .section h3,body.th h3[style]{color:var(--acc) !important}
+body.th .calendar-nav button,body.th .add-btn,body.th .edit-link{background:var(--chip);border-color:var(--acc);color:var(--ink)}
+body.th .calendar-nav button:hover,body.th .add-btn:hover,body.th .edit-link:hover{background:var(--acc);color:var(--accink)}
+body.th .month-title,body.th .calendar-header,body.th .timezone-notice{color:var(--acc);text-shadow:none}
+body.th .day-btn{background:var(--card);border-color:var(--line);color:var(--ink)}
+body.th .days-grid .day-btn:nth-child(7n+1){color:var(--sun)}
+body.th .days-grid .day-btn:nth-child(7n){color:var(--sat)}
+body.th .day-btn:disabled{color:var(--sub) !important;opacity:.45;background:var(--bg);border-color:var(--line)}
+body.th .day-btn.selected{background:var(--acc) !important;color:var(--accink) !important;border-color:var(--acc);box-shadow:var(--glow)}
+body.th input[type="text"],body.th textarea,body.th select{background:var(--bg);border-color:var(--line);color:var(--ink)}
+body.th input[type="text"]:focus,body.th textarea:focus,body.th select:focus{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+body.th button.action-btn,body.th .modal-close-btn{background:var(--acc);color:var(--accink);box-shadow:var(--glow)}
+body.th button.action-btn:hover{filter:brightness(1.08)}
+body.th .slot-row{background:var(--chip);color:var(--ink)}
+body.th .slot-row.kb-focus{outline-color:var(--acc)}
+body.th .radio-group button{background:var(--card);border-color:var(--line);color:var(--ink)}
+body.th .radio-group button.active-ok{background:var(--ok);color:#fff;box-shadow:none}
+body.th .radio-group button.active-maybe{background:var(--maybe);color:#fff;box-shadow:none}
+body.th .radio-group button.active-no{background:var(--no);color:#fff;box-shadow:none}
+body.th-hotaru .radio-group button[class*="active-"],body.th-hoshi .radio-group button[class*="active-"],body.th-yugure .radio-group button[class*="active-"]{color:#111}
+body.th .summary-table{background:var(--card)}
+body.th .summary-table th,body.th .summary-table td{border-color:var(--line);color:var(--ink)}
+body.th .summary-table th{background:var(--chip);color:var(--acc)}
+body.th .summary-table td.slot-axis{color:var(--ink);background:var(--chip)}
+body.th .cell-ok{color:var(--ok) !important;background:color-mix(in srgb,var(--ok) 12%,transparent)}
+body.th .cell-maybe{color:var(--maybe) !important;background:color-mix(in srgb,var(--maybe) 12%,transparent)}
+body.th .cell-no{color:var(--no) !important;background:color-mix(in srgb,var(--no) 10%,transparent)}
+body.th .comment-text{color:var(--sub);border-top-color:var(--line)}
+body.th .row-best{border-color:var(--acc) !important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
+body.th .row-best td.slot-axis{color:var(--accink) !important;background:var(--acc) !important}
+body.th .row-best td.slot-axis::after{background:var(--card);color:var(--acc)}
+body.th .slot-count{color:var(--sub)}
+body.th .row-best .slot-count{color:var(--accink);opacity:.85}
+body.th .ics-box{border-color:var(--acc);background:var(--chip)}
+body.th .premium-ad-bar{background:var(--card);border-color:var(--line);color:var(--ink)}
+body.th a,body.th .premium-ad-bar a,body.th a[style]{color:var(--acc) !important;border-color:var(--acc)}
+body.th span[style*="#888"],body.th div[style*="#888"]{color:var(--sub) !important}
+body.th .modal-overlay,body.th .changelog-overlay{background:rgba(0,0,0,.55)}
+body.th .modal-box,body.th .changelog-box{background:var(--card);border-color:var(--acc);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+body.th .modal-body{color:var(--ink)}
+body.th .modal-title.success,body.th .changelog-box h2,body.th .changelog-box h3{color:var(--acc)}
+body.th .changelog-box hr{border-top-color:var(--line)}
+body.th .version-clickable:hover{color:var(--acc)}
+/* 🎨 テーマの窓 */
+.theme-btn{min-height:48px;min-width:48px;padding:8px 16px !important;font-size:0.95rem !important;transition:transform .2s ease,background-color .35s ease}
+body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--ink)}
+.theme-btn:hover{transform:translateY(-1px)}
+.theme-btn:focus-visible,.tp-grid button:focus-visible,.tp-close:focus-visible{outline:3px solid var(--acc,#00ff00);outline-offset:2px}
+.theme-panel{position:fixed;top:68px;right:12px;z-index:9001;background:var(--card,#111);color:var(--ink,#eee);border:1px solid var(--line,#333);border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;visibility:hidden;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s linear .25s}
+.theme-panel.open{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.tp-head{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:6px}
+.tp-close{min-width:48px;min-height:48px;background:none;border:none;color:var(--sub,#999);font-size:1.4rem;cursor:pointer;border-radius:10px}
+.tp-cap{font-size:0.8rem;color:var(--sub,#999);margin:6px 2px 4px}
+.tp-grid{display:grid;grid-template-columns:repeat(3,minmax(96px,1fr));gap:8px}
+.tp-grid button{min-height:48px;padding:8px 10px;border-radius:10px;border:2px solid var(--line,#333);background:var(--chip,#1a1a1a);color:var(--ink,#eee);font-family:inherit;font-size:0.9rem;cursor:pointer;transition:transform .2s ease,border-color .25s ease,background-color .35s ease}
+.tp-grid button:hover{transform:translateY(-2px)}
+.tp-grid button.on{border-color:var(--acc,#00ff00);background:var(--acc,#00ff00);color:var(--accink,#000);font-weight:bold}
+@media (max-width:600px){.theme-btn{top:6px !important;right:6px !important}.theme-panel{left:8px;right:8px;top:62px}.tp-grid{grid-template-columns:repeat(3,1fr)}h1{margin-top:40px}}
 </style>
 
     <!-- Firebase SDK (CDN) -->
@@ -170,20 +248,67 @@ body.light .slot-row.kb-focus{outline-color:#16a34a}
 
 
 <body>
-    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Light / Dark">☀️ Light</button>
+    <button class="theme-btn" id="themeBtn" onclick="toggleThemePanel()" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel" title="Theme / テーマ">🎨 <span id="themeBtnLabel">Theme</span></button>
+    <div class="theme-panel" id="themePanel" role="dialog" aria-label="Theme / テーマ">
+        <div class="tp-head"><span id="tpTitle">🎨 Theme</span><button class="tp-close" onclick="toggleThemePanel(false)" aria-label="Close">&times;</button></div>
+        <div class="tp-cap" id="tpCapL">☀ Light</div>
+        <div class="tp-grid">
+            <button data-th="kaisei">☀️ <span data-ja="快晴" data-en="Clear Sky">快晴</span></button><button data-th="yasashii">🍵 <span data-ja="やさしい" data-en="Gentle">やさしい</span></button><button data-th="shinryoku">🌿 <span data-ja="新緑" data-en="Fresh Green">新緑</span></button>
+        </div>
+        <div class="tp-cap" id="tpCapD">🌙 Dark</div>
+        <div class="tp-grid">
+            <button data-th="hoshi">🌙 <span data-ja="星あかり" data-en="Starlight">星あかり</span></button><button data-th="yugure">🌇 <span data-ja="夕暮れ" data-en="Dusk">夕暮れ</span></button><button data-th="hotaru">✨ <span data-ja="蛍火" data-en="Firefly">蛍火</span></button>
+        </div>
+    </div>
     <script>
-        // v2.0.2: ☀️ ライト／🌙 ダーク（最初は Matrix Green のダーク。選んだ方をこの端末に記憶）
-        function applyTheme(light) {
-            document.body.classList.toggle('light', light);
-            var b = document.getElementById('themeBtn');
-            if (b) b.textContent = light ? '🌙 Dark' : '☀️ Light';
+        // v2.1.0: 🎨 共通の6テーマ。保存名は meridi_theme（Meridi のほかの道具と共通）
+        var MERIDI_THEMES = ['kaisei','yasashii','shinryoku','hoshi','yugure','hotaru'];
+        function applyTheme(t) {
+            if (MERIDI_THEMES.indexOf(t) < 0) t = 'hotaru';
+            document.body.classList.remove('light');
+            MERIDI_THEMES.forEach(function (n) { document.body.classList.toggle('th-' + n, n === t); });
+            document.body.classList.add('th');
+            var bs = document.querySelectorAll('.tp-grid button');
+            for (var i = 0; i < bs.length; i++) { var on = bs[i].getAttribute('data-th') === t; bs[i].classList.toggle('on', on); bs[i].setAttribute('aria-pressed', on ? 'true' : 'false'); }
+            return t;
         }
-        function toggleTheme() {
-            var light = !document.body.classList.contains('light');
-            applyTheme(light);
-            try { localStorage.setItem('meridimeet_theme', light ? 'light' : 'dark'); } catch (e) {}
+        function setTheme(t) { t = applyTheme(t); try { localStorage.setItem('meridi_theme', t); } catch (e) {} }
+        function toggleThemePanel(open) {
+            var p = document.getElementById('themePanel'), b = document.getElementById('themeBtn');
+            if (open === undefined) open = !p.classList.contains('open');
+            p.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { var on = p.querySelector('button.on') || p.querySelector('.tp-grid button'); setTimeout(function () { on.focus(); }, 30); } else b.focus();
         }
-        try { applyTheme(localStorage.getItem('meridimeet_theme') === 'light'); } catch (e) {}
+        (function () {
+            var ja = (navigator.language || '').indexOf('ja') === 0;
+            document.getElementById('themeBtnLabel').textContent = ja ? 'テーマ' : 'Theme';
+            document.getElementById('tpTitle').textContent = ja ? '🎨 テーマ' : '🎨 Theme';
+            document.getElementById('tpCapL').textContent = ja ? '☀ 明るい' : '☀ Light';
+            document.getElementById('tpCapD').textContent = ja ? '🌙 暗い' : '🌙 Dark';
+            var ss = document.querySelectorAll('.tp-grid span[data-ja]');
+            for (var i = 0; i < ss.length; i++) ss[i].textContent = ss[i].getAttribute(ja ? 'data-ja' : 'data-en');
+            var bs = document.querySelectorAll('.tp-grid button');
+            for (var j = 0; j < bs.length; j++) bs[j].addEventListener('click', function () { setTheme(this.getAttribute('data-th')); });
+            // キーボード：矢印で選ぶ・Esc で閉じる
+            document.getElementById('themePanel').addEventListener('keydown', function (e) {
+                var list = Array.prototype.slice.call(bs), k = list.indexOf(document.activeElement);
+                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); toggleThemePanel(false); return; }
+                if (k < 0) return;
+                var n = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key];
+                if (n) { e.preventDefault(); e.stopPropagation(); list[(k + n + 6) % 6].focus(); }
+            });
+            document.addEventListener('click', function (e) {
+                var p = document.getElementById('themePanel');
+                if (p.classList.contains('open') && !p.contains(e.target) && !document.getElementById('themeBtn').contains(e.target)) toggleThemePanel(false);
+            });
+            // 前の保存（meridimeet_theme：light/dark）から引っ越し。初めての人は ✨ 蛍火（今までの見た目）
+            var t = null;
+            try {
+                t = localStorage.getItem('meridi_theme');
+                if (!t) { var old = localStorage.getItem('meridimeet_theme'); if (old) t = old === 'light' ? 'shinryoku' : 'hotaru'; }
+            } catch (e) {}
+            applyTheme(t || 'hotaru');
+        })();
     </script>
 
     <h1>MeridiMeet</h1>
@@ -289,9 +414,9 @@ body.light .slot-row.kb-focus{outline-color:#16a34a}
         </div>
     </div>
 
-    <!-- Footer (v2.0.3) -->
+    <!-- Footer (v2.1.0) -->
     <div class="premium-ad-bar">
-        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.0.3</span> |
+        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.1.0</span> |
         <span class="ad-tag">▲ Presented by</span> |
         🌐 <a href="https://meridibrand.com" target="_blank">Meridi Brand</a> ·
         📖 <a href="https://meridibrand.com/lingo" target="_blank">MeridiLingo</a> ·
@@ -814,6 +939,15 @@ body.light .slot-row.kb-focus{outline-color:#16a34a}
   <div class="changelog-box" style="position:relative;">
     <button class="changelog-close" onclick="document.getElementById('changelogOverlay').classList.remove('active');">&times;</button>
     <h2>📜 CHANGELOG</h2>
+    <h3>🎨 v2.1.0 — 2026-12-11</h3>
+    <ul>
+      <li>New: 6 shared Meridi themes — Light: ☀️ Clear Sky · 🍵 Gentle · 🌿 Fresh Green / Dark: 🌙 Starlight · 🌇 Dusk · ✨ Firefly / Meridi 共通の6テーマ（明るい＝☀️ 快晴・🍵 やさしい・🌿 新緑／暗い＝🌙 星あかり・🌇 夕暮れ・✨ 蛍火）</li>
+      <li>New: 🎨 Theme button (top right) opens a small 3×2 picker; your choice is shared with other Meridi tools on this device / 右上の 🎨 ボタンで3×2の窓。選んだテーマは、この端末のほかの Meridi の道具とも共通</li>
+      <li>New: keyboard friendly — arrow keys to choose, Esc to close / 矢印キーで選んで、Esc で閉じる</li>
+      <li>Changed: colors now change smoothly; buttons are 48 px or larger / 色がふわっと切り替わる。ボタンは 48px 以上</li>
+      <li>Changed: the old Light/Dark choice carries over (Light → 🌿 Fresh Green, Dark → ✨ Firefly). First-time visitors see ✨ Firefly, the familiar look / 前の「ライト／ダーク」はそのまま引き継ぎ（ライト→🌿 新緑、ダーク→✨ 蛍火）。初めての人は今までに近い ✨ 蛍火</li>
+    </ul>
+    <hr>
     <h3>☕ v2.0.3 — 2026-11-24</h3>
     <ul>
       <li>Changed: after your link is created, the message now stays 2 s (was 3 s) before opening the board / リンクを作ったあとのお知らせを 3 秒 → 2 秒に</li>
@@ -824,7 +958,7 @@ body.light .slot-row.kb-focus{outline-color:#16a34a}
       <li>New: open with <code>?title=</code> and <code>?desc=</code> to pre-fill the event name and description (e.g. from a tournament bracket) / リンクでイベント名と説明を入れた状態で開けるように</li>
       <li>New: 🏆 "Make a tournament bracket" link under the board (MeridiPlay) / 集計ボードの下に大会の組み合わせ作りへの入り口</li>
       <li>New: a small ☕ thank-you note after your link is created; the message now stays 3 s (was 1.5 s) before opening the board / リンクを作り終えたときに小さく ☕、お知らせを 1.5 秒→3 秒表示</li>
-      <li>New: ☀️ Light mode for everyday use (button at top right; remembered on this device. Matrix Green dark stays the default) / ふだん使い向けのライト表示（右上のボタン、この端末に記憶。最初はこれまでどおりダーク）</li>
+      <li>New: ☀️ Light mode for everyday use (button at top right; remembered on this device. green dark stays the default) / ふだん使い向けのライト表示（右上のボタン、この端末に記憶。最初はこれまでどおりダーク）</li>
       <li>Changed: time slots are now listed in time order, for everyone and in every time zone (older events are re-sorted when opened; answers stay matched) / 時間枠を時刻順に並べる（前に作った予定も開いたときに並べ直し、回答はずれない）</li>
       <li>New: 🔗 "Copy link" on the board, to share the event again later / 集計ボードからリンクをもう一度コピー</li>
       <li>New: 👑 head count on each time slot (⭕ 3 · 🔺 1) / 時間枠ごとに ⭕ と 🔺 の人数</li>
