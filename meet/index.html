@@ -414,9 +414,9 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
         </div>
     </div>
 
-    <!-- Footer (v2.1.0) -->
+    <!-- Footer (v2.1.1) -->
     <div class="premium-ad-bar">
-        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.1.0</span> |
+        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.1.1</span> |
         <span class="ad-tag">▲ Presented by</span> |
         🌐 <a href="https://meridibrand.com" target="_blank">Meridi Brand</a> ·
         📖 <a href="https://meridibrand.com/lingo" target="_blank">MeridiLingo</a> ·
@@ -865,6 +865,21 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
             else if (k === 'ArrowUp') { focus(Math.max(0, idx - 1)); e.preventDefault(); }
         });
 
+        // v2.1.1: ⌨️ 名前の欄で Enter → 1段目の時間枠へ（変換中の Enter では動かない。スマホではキーボードを閉じるだけ）
+        (function () {
+            var nm = document.getElementById('attendeeName'); if (!nm) return;
+            nm.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+                e.preventDefault();
+                nm.blur();
+                if (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) return;
+                var rows = document.querySelectorAll('#attendeeSlots .slot-row'); if (!rows.length) return;
+                rows.forEach(function (r) { r.classList.remove('kb-focus'); });
+                rows[0].classList.add('kb-focus');
+                rows[0].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            });
+        })();
+
         // v2.0.2: 時間枠を時刻順に（前に作られた予定も、開いたときに並べ直す。回答は時刻で記録されているのでずれない）
         function sortSlots(d) { if (d && d.timestamps && d.timestamps.sort) d.timestamps.sort(function(a, b) { return a.utc < b.utc ? -1 : a.utc > b.utc ? 1 : 0; }); }
         function escHTML(s) { var d = document.createElement('div'); d.textContent = (s == null ? '' : String(s)); return d.innerHTML; }
@@ -939,6 +954,13 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
   <div class="changelog-box" style="position:relative;">
     <button class="changelog-close" onclick="document.getElementById('changelogOverlay').classList.remove('active');">&times;</button>
     <h2>📜 CHANGELOG</h2>
+    <h3>⌨️ v2.1.1 — 2026-12-11</h3>
+    <ul>
+      <li>New: press Enter in the name box to jump to the first time slot, then answer with 1 · 2 · 3 — no mouse needed / 名前の欄で Enter を押すと1段目の時間枠へ。そのまま 1・2・3 で答えられる（マウスいらず）</li>
+      <li>Note: Enter while converting Japanese text (IME) does nothing, so you can finish typing your name / 日本語の変換中の Enter では動かない</li>
+      <li>Note: on phones, Enter just closes the keyboard / スマホではキーボードを閉じるだけ</li>
+    </ul>
+    <hr>
     <h3>🎨 v2.1.0 — 2026-12-11</h3>
     <ul>
       <li>New: 6 shared Meridi themes — Light: ☀️ Clear Sky · 🍵 Gentle · 🌿 Fresh Green / Dark: 🌙 Starlight · 🌇 Dusk · ✨ Firefly / Meridi 共通の6テーマ（明るい＝☀️ 快晴・🍵 やさしい・🌿 新緑／暗い＝🌙 星あかり・🌇 夕暮れ・✨ 蛍火）</li>
