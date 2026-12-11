@@ -219,13 +219,89 @@ body.light .s1 .bar{background:linear-gradient(#fde68a,#fffbeb)}
 body.light .s2 .bar{background:linear-gradient(#e5e7eb,#f9fafb)}
 body.light .s3 .bar{background:linear-gradient(#fed7aa,#fff7ed)}
 #themeBtn{margin-left:8px;align-self:center}
+
+/* ===== v15: 🎨 共通の6テーマ（明るい＝☀️ 快晴・🍵 やさしい・🌿 新緑／暗い＝🌙 星あかり・🌇 夕暮れ・✨ 蛍火）。✨ 蛍火 はこれまでの緑のダーク ===== */
+body.th-kaisei{--tbg:#f2f8fc;--tpanel:#ffffff;--tink:#1c2b36;--tsub:#5d7180;--tacc:#0090b8;--taccink:#fff;--tline:#d6e6f0;--tchip:#e6f5fa;--thov:#e6f5fa}
+body.th-yasashii{--tbg:#faf5ea;--tpanel:#fffdf7;--tink:#3b2f24;--tsub:#7a6a58;--tacc:#8a5a3c;--taccink:#fff;--tline:#e8dcc4;--tchip:#f4ecdc;--thov:#f4ecdc}
+body.th-shinryoku{--tbg:#f3f8f0;--tpanel:#ffffff;--tink:#24331f;--tsub:#5f7357;--tacc:#4f8a3a;--taccink:#fff;--tline:#d5e6cc;--tchip:#e9f3e3;--thov:#e9f3e3}
+body.th-hoshi{--tbg:#0e1630;--tpanel:#17213f;--tink:#e6e9f5;--tsub:#9aa3c4;--tacc:#e6c46a;--taccink:#1a1a2e;--tline:#2a3660;--tchip:#1d2a4d;--thov:#24325a}
+body.th-yugure{--tbg:#221722;--tpanel:#2e1f2b;--tink:#f2e6e0;--tsub:#b8a19c;--tacc:#e0915a;--taccink:#221722;--tline:#4a3242;--tchip:#382634;--thov:#432d3d}
+body.th-kaisei,body.th-yasashii,body.th-shinryoku,body.th-hoshi,body.th-yugure{--g:var(--tacc);--gd:color-mix(in srgb,var(--tacc) 22%,transparent);--gm:color-mix(in srgb,var(--tacc) 45%,transparent);--bg:var(--tbg);--panel:var(--tpanel);--cyan:var(--tacc);background:var(--tbg);color:var(--tink)}
+body.th-kaisei header,body.th-yasashii header,body.th-shinryoku header,body.th-hoshi header,body.th-yugure header{background:var(--tpanel);border-color:var(--tline)}
+body.th-kaisei h1,body.th-yasashii h1,body.th-shinryoku h1,body.th-hoshi h1,body.th-yugure h1{color:var(--tink);text-shadow:none}
+body.th-kaisei .card,body.th-kaisei .pod,body.th-kaisei .grp,body.th-yasashii .card,body.th-yasashii .pod,body.th-yasashii .grp,body.th-shinryoku .card,body.th-shinryoku .pod,body.th-shinryoku .grp,body.th-hoshi .card,body.th-hoshi .pod,body.th-hoshi .grp,body.th-yugure .card,body.th-yugure .pod,body.th-yugure .grp{background:var(--tpanel);border-color:var(--tline)}
+body.th-kaisei button,body.th-kaisei input.name,body.th-kaisei select,body.th-kaisei #gText,body.th-kaisei .gs,body.th-kaisei .score,body.th-yasashii button,body.th-yasashii input.name,body.th-yasashii select,body.th-yasashii #gText,body.th-yasashii .gs,body.th-yasashii .score,body.th-shinryoku button,body.th-shinryoku input.name,body.th-shinryoku select,body.th-shinryoku #gText,body.th-shinryoku .gs,body.th-shinryoku .score,body.th-hoshi button,body.th-hoshi input.name,body.th-hoshi select,body.th-hoshi #gText,body.th-hoshi .gs,body.th-hoshi .score,body.th-yugure button,body.th-yugure input.name,body.th-yugure select,body.th-yugure #gText,body.th-yugure .gs,body.th-yugure .score{background:var(--tpanel);color:var(--tink);border-color:var(--tline)}
+body.th-kaisei button:hover:not(:disabled),body.th-yasashii button:hover:not(:disabled),body.th-shinryoku button:hover:not(:disabled),body.th-hoshi button:hover:not(:disabled),body.th-yugure button:hover:not(:disabled){background:var(--thov);border-color:var(--tacc);box-shadow:none}
+body.th-kaisei button.on,body.th-kaisei .tab.active,body.th-kaisei .big,body.th-yasashii button.on,body.th-yasashii .tab.active,body.th-yasashii .big,body.th-shinryoku button.on,body.th-shinryoku .tab.active,body.th-shinryoku .big,body.th-hoshi button.on,body.th-hoshi .tab.active,body.th-hoshi .big,body.th-yugure button.on,body.th-yugure .tab.active,body.th-yugure .big{background:var(--tacc);color:var(--taccink);border-color:var(--tacc)}
+body.th-kaisei .big:hover:not(:disabled),body.th-yasashii .big:hover:not(:disabled),body.th-shinryoku .big:hover:not(:disabled),body.th-hoshi .big:hover:not(:disabled),body.th-yugure .big:hover:not(:disabled){background:var(--tacc);filter:brightness(1.08)}
+body.th-kaisei input.name:focus,body.th-kaisei #gText:focus,body.th-kaisei .gs:focus,body.th-kaisei .score:focus,body.th-yasashii input.name:focus,body.th-yasashii #gText:focus,body.th-yasashii .gs:focus,body.th-yasashii .score:focus,body.th-shinryoku input.name:focus,body.th-shinryoku #gText:focus,body.th-shinryoku .gs:focus,body.th-shinryoku .score:focus,body.th-hoshi input.name:focus,body.th-hoshi #gText:focus,body.th-hoshi .gs:focus,body.th-hoshi .score:focus,body.th-yugure input.name:focus,body.th-yugure #gText:focus,body.th-yugure .gs:focus,body.th-yugure .score:focus{border-color:var(--tacc);box-shadow:0 0 0 2px color-mix(in srgb,var(--tacc) 35%,transparent)}
+body.th-kaisei .tag,body.th-kaisei .pslot,body.th-yasashii .tag,body.th-yasashii .pslot,body.th-shinryoku .tag,body.th-shinryoku .pslot,body.th-hoshi .tag,body.th-hoshi .pslot,body.th-yugure .tag,body.th-yugure .pslot{color:var(--tink);border-color:var(--tline);background:var(--tchip)}
+body.th-kaisei .pslot.done,body.th-yasashii .pslot.done,body.th-shinryoku .pslot.done,body.th-hoshi .pslot.done,body.th-yugure .pslot.done{background:var(--tchip);border-color:var(--tacc);color:var(--tink)}
+body.th-kaisei .grp h3,body.th-kaisei .pod h3,body.th-yasashii .grp h3,body.th-yasashii .pod h3,body.th-shinryoku .grp h3,body.th-shinryoku .pod h3,body.th-hoshi .grp h3,body.th-hoshi .pod h3,body.th-yugure .grp h3,body.th-yugure .pod h3{color:var(--tink);text-shadow:none;border-color:var(--tline)}
+body.th-kaisei .mx td,body.th-kaisei .mx th,body.th-kaisei .st th,body.th-kaisei .st td,body.th-yasashii .mx td,body.th-yasashii .mx th,body.th-yasashii .st th,body.th-yasashii .st td,body.th-shinryoku .mx td,body.th-shinryoku .mx th,body.th-shinryoku .st th,body.th-shinryoku .st td,body.th-hoshi .mx td,body.th-hoshi .mx th,body.th-hoshi .st th,body.th-hoshi .st td,body.th-yugure .mx td,body.th-yugure .mx th,body.th-yugure .st th,body.th-yugure .st td{border-color:var(--tline);color:var(--tink)}
+body.th-kaisei .mx th,body.th-yasashii .mx th,body.th-shinryoku .mx th,body.th-hoshi .mx th,body.th-yugure .mx th{background:var(--tchip)}
+body.th-kaisei .setup,body.th-kaisei .gdRow,body.th-kaisei .podium .pl,body.th-yasashii .setup,body.th-yasashii .gdRow,body.th-yasashii .podium .pl,body.th-shinryoku .setup,body.th-shinryoku .gdRow,body.th-shinryoku .podium .pl,body.th-hoshi .setup,body.th-hoshi .gdRow,body.th-hoshi .podium .pl,body.th-yugure .setup,body.th-yugure .gdRow,body.th-yugure .podium .pl{border-color:var(--tline)}
+body.th-kaisei .setup summary,body.th-kaisei label.l,body.th-kaisei .hint,body.th-kaisei .msg,body.th-yasashii .setup summary,body.th-yasashii label.l,body.th-yasashii .hint,body.th-yasashii .msg,body.th-shinryoku .setup summary,body.th-shinryoku label.l,body.th-shinryoku .hint,body.th-shinryoku .msg,body.th-hoshi .setup summary,body.th-hoshi label.l,body.th-hoshi .hint,body.th-hoshi .msg,body.th-yugure .setup summary,body.th-yugure label.l,body.th-yugure .hint,body.th-yugure .msg{color:var(--tink)}
+body.th-kaisei #bracket text,body.th-yasashii #bracket text,body.th-shinryoku #bracket text,body.th-hoshi #bracket text,body.th-yugure #bracket text{fill:var(--tink)}
+body.th-kaisei .base,body.th-yasashii .base,body.th-shinryoku .base,body.th-hoshi .base,body.th-yugure .base{stroke:var(--tline)}
+body.th-kaisei .dot,body.th-yasashii .dot,body.th-shinryoku .dot,body.th-hoshi .dot,body.th-yugure .dot{fill:var(--tline)}
+body.th-kaisei .li rect,body.th-kaisei .box rect,body.th-yasashii .li rect,body.th-yasashii .box rect,body.th-shinryoku .li rect,body.th-shinryoku .box rect,body.th-hoshi .li rect,body.th-hoshi .box rect,body.th-yugure .li rect,body.th-yugure .box rect{fill:var(--tpanel);stroke:var(--tline)}
+body.th-kaisei .li:hover rect,body.th-yasashii .li:hover rect,body.th-shinryoku .li:hover rect,body.th-hoshi .li:hover rect,body.th-yugure .li:hover rect{fill:var(--thov);stroke:var(--tacc)}
+body.th-kaisei .li.sel rect,body.th-yasashii .li.sel rect,body.th-shinryoku .li.sel rect,body.th-hoshi .li.sel rect,body.th-yugure .li.sel rect{fill:var(--thov);stroke:var(--tacc)}
+body.th-kaisei .li.out rect,body.th-yasashii .li.out rect,body.th-shinryoku .li.out rect,body.th-hoshi .li.out rect,body.th-yugure .li.out rect{stroke:var(--tline)}
+body.th-kaisei #mpBack,body.th-yasashii #mpBack,body.th-shinryoku #mpBack,body.th-hoshi #mpBack,body.th-yugure #mpBack{color:var(--tink)!important;background:var(--tpanel)!important;border-color:var(--tline)!important}
+body.th-hoshi .li.adv rect,body.th-yugure .li.adv rect{fill:color-mix(in srgb,var(--r) 18%,var(--tpanel));stroke:var(--r)}
+body.th-hoshi .li.adv text,body.th-yugure .li.adv text{fill:#fff}
+body.th-hoshi .li.champ rect,body.th-hoshi .box.gold rect,body.th-yugure .li.champ rect,body.th-yugure .box.gold rect{fill:color-mix(in srgb,var(--gold) 18%,var(--tpanel));stroke:var(--gold)}
+body.th-hoshi .st tr.q td.nm,body.th-yugure .st tr.q td.nm{color:var(--tink)}
+body.th-hoshi .mk.w,body.th-yugure .mk.w{color:#7fd1a8}
+body.th-hoshi .score.w,body.th-yugure .score.w{background:color-mix(in srgb,var(--r) 25%,var(--tpanel));color:#fff;border-color:var(--r)}
+body.th-hoshi .mx td.diag,body.th-hoshi .mx td.corner,body.th-yugure .mx td.diag,body.th-yugure .mx td.corner{background:linear-gradient(to top right,transparent calc(50% - 1px),var(--tline) 50%,transparent calc(50% + 1px))}
+body.th-hoshi .mx td.corner,body.th-yugure .mx td.corner{background:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--tline) 50%,transparent calc(50% + 1px))}
+body,header,.card,.pod,.grp,button,input,select{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+#themeBtn,#langBtn{min-height:48px;min-width:48px}
+.thWrap{position:relative;align-self:center;margin-left:8px}
+.thPanel{position:absolute;right:0;top:calc(100% + 8px);z-index:9000;width:min(92vw,360px);background:var(--panel);color:var(--g);border:1px solid var(--gm);border-radius:14px;padding:12px;box-shadow:0 12px 32px #0006;opacity:0;transform:translateY(-8px) scale(.98);visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s linear .25s}
+.thPanel.open{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s}
+body.light .thPanel{color:#1f2937}
+.thCap{font-size:12px;opacity:.75;margin:6px 2px 4px;letter-spacing:1px}
+.thGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thGrid button{min-height:48px;padding:6px 8px;font-size:13px;letter-spacing:0}
+.thGrid button[aria-pressed="true"]{outline:3px solid var(--g);outline-offset:1px;font-weight:bold}
+button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media(max-width:600px){.thPanel{position:fixed;left:8px;right:8px;top:70px;width:auto}}
+
+/* v15: 明るい3テーマは線と枠を少し濃く（つながりが見えやすいように） */
+body.th-kaisei{--tline2:#8fb3c7}body.th-yasashii{--tline2:#b9a383}body.th-shinryoku{--tline2:#98b38a}
+body.th-kaisei .base,body.th-yasashii .base,body.th-shinryoku .base{stroke:var(--tline2)}
+body.th-kaisei .dot,body.th-yasashii .dot,body.th-shinryoku .dot{fill:var(--tline2)}
+body.th-kaisei .li rect,body.th-kaisei .box rect,body.th-yasashii .li rect,body.th-yasashii .box rect,body.th-shinryoku .li rect,body.th-shinryoku .box rect{stroke:var(--tline2)}
+body.th-kaisei .li.out rect,body.th-yasashii .li.out rect,body.th-shinryoku .li.out rect{stroke:color-mix(in srgb,var(--tline2) 55%,transparent)}
+body.th-kaisei .score,body.th-yasashii .score,body.th-shinryoku .score{border-color:var(--tline2)}
+/* ===== v15: 📅 試合の日時を決める（MeridiMeet へ） ===== */
+.meetBox{margin-top:18px;border:1px dashed var(--gm);border-radius:12px;padding:12px 14px}
+.meetBox h3{font-size:14px;letter-spacing:2px;margin-bottom:4px}
+.meetList{display:grid;gap:8px;margin-top:8px}
+.meetRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--gd);border-radius:10px;padding:6px 10px;animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both}
+.meetRow .q{flex:1;min-width:200px;font-size:14px;word-break:break-all}
+.meetRow .q small{display:block;opacity:.65;font-size:11px}
+.meetRow button{min-height:48px;padding:8px 16px}
 </style>
 </head>
 <body>
 <header>
   <h1>MERIDIPLAY</h1><span class="sub">TEAM SHUFFLE &amp; TOURNAMENT</span>
   <button id="langBtn">🌐 EN</button>
-  <button id="themeBtn"></button>
+  <div class="thWrap">
+    <button id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="thPanel"></button>
+    <div class="thPanel" id="thPanel" role="dialog">
+      <div class="thCap" id="thCapL"></div>
+      <div class="thGrid"><button data-th="kaisei"></button><button data-th="yasashii"></button><button data-th="shinryoku"></button></div>
+      <div class="thCap" id="thCapD"></div>
+      <div class="thGrid"><button data-th="hoshi"></button><button data-th="yugure"></button><button data-th="hotaru"></button></div>
+    </div>
+  </div>
 </header>
 <main>
   <nav class="tabs">
@@ -357,6 +433,11 @@ body.light .s3 .bar{background:linear-gradient(#fed7aa,#fff7ed)}
         <div class="step s3" id="step3"><div class="pname" id="p3"></div><div class="bar">🥉<b>3</b></div></div>
       </div>
     </div>
+    <div class="meetBox" id="meetBox" hidden>
+      <h3 data-i18n="mtT"></h3>
+      <p class="hint" data-i18n="mtHint"></p>
+      <div class="meetList" id="meetList"></div>
+    </div>
   </section>
 </main>
 
@@ -368,6 +449,8 @@ const DICT = {
   ja: {
     tabPod:'🏆 ポッド式', tabGroup:'📋 予選リーグ', tabBracket:'⚔️ トーナメント',
     tabLeague:'⚽ リーグ戦', guideBtn:'🔰 使い方',
+    thBtn:'🎨 テーマ', thL:'☀ 明るい', thD:'🌙 暗い', th_kaisei:'☀️ 快晴', th_yasashii:'🍵 やさしい', th_shinryoku:'🌿 新緑', th_hoshi:'🌙 星あかり', th_yugure:'🌇 夕暮れ', th_hotaru:'✨ 蛍火',
+    mtT:'📅 試合の日時を決める', mtHint:'対戦が決まった試合から、MeridiMeet で日時の候補を出せます。渡すのは試合の名前（回戦とチーム名）だけです。', mtGo:'📅 時間を決める', mtVs:'vs', mtDesc:'MeridiPlay トーナメント', mtDone:'結果あり',
     gdT:'🔰 こんなときは、このタブ', gdNote:'どのタブも、名前はいちばん上の欄で共通です。記録はこの端末の中だけ。広告なし・登録なし。', gdGo:'開く →',
     gd1:'🎲 チームを公平に分けたい', gd1s:'くじ引きのように名前をシャッフルして、チームに分けます', gd2:'⚽ 全員と戦って順位を決めたい', gd2s:'総当たり（1回 or ホーム＆アウェー）。🥇🥈🥉 の最終順位、上位でプレーオフも', gd3:'🌍 グループで予選 → 決勝トーナメント', gd3s:'W杯のように、各組の上位が勝ち上がります', gd4:'⚔️ すぐに勝ち抜き戦', gd4s:'名前からトーナメント表を作ります（☆ でシード）', gd5:'📅 試合の日時を決めたい', gd5s:'海外の人とも時差なしで（MeridiMeet）',
     lgMake:'⚽ この名前でリーグ戦を始める', lgLegs:'対戦', lgLeg1:'1回ずつ（総当たり）', lgLeg2:'2回ずつ（ホーム＆アウェー）', lgTie:'同じ勝点なら', lgTieGD:'得失点差 → 総得点 → 直接対決', lgTieH2H:'直接対決 → 得失点差 → 総得点',
@@ -400,6 +483,8 @@ const DICT = {
   en: {
     tabPod:'🏆 Pods', tabGroup:'📋 Group Stage', tabBracket:'⚔️ Tournament',
     tabLeague:'⚽ League', guideBtn:'🔰 Guide',
+    thBtn:'🎨 Theme', thL:'☀ Light', thD:'🌙 Dark', th_kaisei:'☀️ Clear Sky', th_yasashii:'🍵 Gentle', th_shinryoku:'🌿 Fresh Green', th_hoshi:'🌙 Starlight', th_yugure:'🌇 Dusk', th_hotaru:'✨ Firefly',
+    mtT:'📅 Pick a time for each match', mtHint:'Once both sides of a match are known, open MeridiMeet to find a time. Only the match name (round and team names) is passed.', mtGo:'📅 Pick a time', mtVs:'vs', mtDesc:'MeridiPlay Tournament', mtDone:'played',
     gdT:'🔰 Which tab do I need?', gdNote:'All tabs share the names at the top. Saved only on this device. No ads, no sign-up.', gdGo:'Open →',
     gd1:'🎲 Split people into fair teams', gd1s:'Shuffle names like a lottery and split them into teams', gd2:'⚽ Everyone plays everyone, then rank', gd2s:'Round-robin (single or home & away). 🥇🥈🥉 final table, playoffs for the top teams', gd3:'🌍 Group stage → knockout', gd3s:'Like the World Cup: top teams from each group go through', gd4:'⚔️ Straight knockout', gd4s:'Build a bracket from the names (☆ for seeds)', gd5:'📅 Pick a match time', gd5s:'Across time zones (MeridiMeet)',
     lgMake:'⚽ Start a league with these names', lgLegs:'Matches', lgLeg1:'Once each (round-robin)', lgLeg2:'Twice each (home & away)', lgTie:'If points are level', lgTieGD:'Goal diff → goals → head-to-head', lgTieH2H:'Head-to-head → goal diff → goals',
@@ -433,8 +518,15 @@ const DICT = {
 const LSget = k => { try { return window.localStorage.getItem(k); } catch(e){ return null; } };
 const LSset = (k, v) => { try { window.localStorage.setItem(k, v); } catch(e){} };
 let LANG = LSget('meridiplay_lang') || 'ja';
-let THEME = LSget('meridiplay_theme') || 'dark';
-if (THEME === 'light') document.body.classList.add('light');
+// v15: 🎨 共通の6テーマ。保存名は meridi_theme（Meet・Forecast などと共通）。前の meridiplay_theme（light/dark）は引き継ぐ
+const THS = ['kaisei','yasashii','shinryoku','hoshi','yugure','hotaru'];
+let THEME = LSget('meridi_theme');
+if (THS.indexOf(THEME) < 0){ const o = LSget('meridiplay_theme'); THEME = o === 'light' ? 'shinryoku' : 'hotaru'; }
+function paintTheme(){
+  document.body.classList.remove('light');
+  THS.forEach(n => document.body.classList.toggle('th-' + n, n === THEME && n !== 'hotaru'));
+}
+paintTheme();
 const T = (k, ...a) => { const v = DICT[LANG][k]; return typeof v === 'function' ? v(...a) : (v != null ? v : k); };
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -1128,7 +1220,25 @@ function update(){
     const bz = e.boxes.bronze;
     bz.t.textContent = t.w ? '🥉 ' + short(t.w, 14) : bz.ph; bz.g.classList.toggle('brz', !!t.w);
   }
-  status(); podium();
+  status(); podium(); meetList();
+}
+
+// v15: 📅 対戦が決まった試合ごとに「時間を決める」→ MeridiMeet（?title= と ?desc= だけを渡す）
+function meetList(){
+  const box = $('#meetBox'), list = $('#meetList'); if (!box || !B.root) return;
+  const ms = B.list.filter(m => m.ta && m.tb);
+  if (B.third && B.third.ta && B.third.tb) ms.push(B.third);
+  box.hidden = !ms.length; list.replaceChildren();
+  ms.forEach(m => {
+    const rn = m === B.third ? T('thirdT') : roundName(m.round);
+    const title = (rn + ' ' + m.ta + ' ' + T('mtVs') + ' ' + m.tb).slice(0, 120);
+    const row = document.createElement('div'); row.className = 'meetRow';
+    const q = document.createElement('div'); q.className = 'q'; q.textContent = m.ta + ' ' + T('mtVs') + ' ' + m.tb;
+    const sm = document.createElement('small'); sm.textContent = rn + (m.w ? ' · ' + T('mtDone') : ''); q.append(sm);
+    const go = document.createElement('button'); go.textContent = T('mtGo');
+    go.onclick = () => window.open('https://meridibrand.com/meet/?title=' + encodeURIComponent(title) + '&desc=' + encodeURIComponent(T('mtDesc') + ' — ' + rn), '_blank', 'noopener');
+    row.append(q, go); list.append(row);
+  });
 }
 
 function status(){
@@ -1224,7 +1334,10 @@ function applyLang(){
   document.documentElement.lang = LANG;
   $$('[data-i18n]').forEach(el => el.textContent = T(el.dataset.i18n));
   $('#langBtn').textContent = LANG === 'ja' ? '🌐 EN' : '🌐 日本語';
-  $('#themeBtn').textContent = THEME === 'light' ? (LANG === 'ja' ? '🌙 ダーク' : '🌙 Dark') : (LANG === 'ja' ? '☀️ ノーマル' : '☀️ Normal');
+  $('#themeBtn').textContent = T('thBtn');
+  $('#thCapL').textContent = T('thL'); $('#thCapD').textContent = T('thD');
+  $('#thPanel').setAttribute('aria-label', T('thBtn'));
+  $$('#thPanel [data-th]').forEach(b => { b.textContent = T('th_' + b.dataset.th); b.setAttribute('aria-pressed', b.dataset.th === THEME ? 'true' : 'false'); });
   renderTags(); podLabel();
   $$('.pod h3').forEach((h, t) => h.textContent = T('pod') + ' ' + L(t));
   if (mode === 'group') renderGroups();
@@ -1232,7 +1345,24 @@ function applyLang(){
   if (!$('#guide').hidden) renderGuide();
   if (B.root){ const keep = B.anim; if (!keep) render(); }
 }
-$('#themeBtn').onclick = () => { THEME = THEME === 'light' ? 'dark' : 'light'; document.body.classList.toggle('light', THEME === 'light'); LSset('meridiplay_theme', THEME); applyLang(); };
+function thOpen(open){
+  const p = $('#thPanel'), b = $('#themeBtn');
+  if (open === undefined) open = !p.classList.contains('open');
+  p.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) setTimeout(() => ($('#thPanel [aria-pressed="true"]') || $('#thPanel [data-th]')).focus(), 30); else b.focus();
+}
+$('#themeBtn').onclick = e => { e.stopPropagation(); thOpen(); };
+$$('#thPanel [data-th]').forEach(b => b.onclick = e => {
+  e.stopPropagation(); THEME = b.dataset.th; LSset('meridi_theme', THEME); paintTheme();
+  $$('#thPanel [data-th]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+});
+$('#thPanel').addEventListener('keydown', e => {
+  const list = $$('#thPanel [data-th]'), k = list.indexOf(document.activeElement);
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); thOpen(false); return; }
+  const n = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key];
+  if (n && k >= 0){ e.preventDefault(); e.stopPropagation(); list[(k + n + 6) % 6].focus(); }
+});
+document.addEventListener('click', e => { const p = $('#thPanel'); if (p.classList.contains('open') && !p.contains(e.target)) thOpen(false); });
 $('#langBtn').onclick = () => { LANG = LANG === 'ja' ? 'en' : 'ja'; LSset('meridiplay_lang', LANG); applyLang(); };
 
 /* ================= INIT ================= */
