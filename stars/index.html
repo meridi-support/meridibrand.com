@@ -5,7 +5,7 @@
 <title>MeridiStars — Planetarium</title>
 <meta name="description" content="MeridiStars: a single-file planetarium — 9,096 real stars, 88 constellations, Milky Way, Sun, Moon and planets as seen from 119 places around the world.">
 <!--
-  MeridiStars v1.2.0 (World edition): Real stars (Yale Bright Star Catalog, 5th ed., public domain) + stereographic dome projection
+  MeridiStars v1.3.0 (World edition): Real stars (Yale Bright Star Catalog, 5th ed., public domain) + stereographic dome projection
   Eclipse Predictions by Fred Espenak, NASA's GSFC (eclipse list 2026–2035)
   Moon: Meeus, Astronomical Algorithms ch.47 main terms
   Sun/planet positions: NASA JPL 'Approximate Positions of the Planets' (Standish), Moon: Astronomical Almanac low-precision formulae
@@ -148,6 +148,7 @@ canvas.grabbing{cursor:grabbing;}
   <button class="ctrl-btn" id="plabelBtn" onclick="togglePLabels()">Labels: ON</button>
   <button class="ctrl-btn active" id="tripBtn" onclick="document.getElementById('tripPick').classList.add('show')">🕳 Journey to the black hole / ブラックホールへ</button>
   <button class="ctrl-btn" id="bbBtn" onclick="document.getElementById('bbPick').classList.add('show')">💥 Big Bang / ビッグバンへ</button>
+  <button class="ctrl-btn" id="slBtn" onclick="document.getElementById('slPick').classList.add('show')">⭐ Life of a star / 星の一生</button>
 </div>
 <canvas id="mainCanvas"></canvas>
 <div class="trip-pick" id="tripPick"><div class="tp-box">
@@ -164,12 +165,28 @@ canvas.grabbing{cursor:grabbing;}
   <p style="font-size:0.85em;color:#aaa">💥 → 🔥 Quark soup / クォークのスープ → ⚛️ First nuclei / 最初の原子核 → 🌫 The sky clears / 晴れ上がり → 🌟 First stars / 最初の星 → 🌀 Monster black hole / 怪物ブラックホール → 🌌 Cosmic web / 宇宙の網</p>
   <button class="ctrl-btn tp-btn" onclick="document.getElementById('bbPick').classList.remove('show');startBB()">▶ Start / はじめる<br><small>Jump to any scene from the bar below · 下のバーで好きな場面へ</small></button>
 </div></div>
+<div class="trip-pick" id="slPick"><div class="tp-box">
+  <span class="close" onclick="document.getElementById('slPick').classList.remove('show')">✕</span>
+  <h3>⭐ The life of a star<br><span style="font-size:0.8em;color:#ccc">星の一生</span></h3>
+  <p>From a cloud of gas to a white dwarf, a neutron star or a black hole — in about 3 minutes, 7 scenes.<br>ガスの雲から、白色矮星・中性子星・ブラックホールまで。約3分・7つの場面で。</p>
+  <p style="font-size:0.85em;color:#aaa">🌫 Nursery / ゆりかご → 🌱 A star lights up / 星が灯る → ⏳ Mass & lifetime / 重さと一生 → 🔴 Red giant / 赤色巨星 → 🌸 Planetary nebula / 惑星状星雲 → 💥 Supernova / 超新星 → 🕳 Neutron star & black hole / 中性子星とブラックホール</p>
+  <button class="ctrl-btn tp-btn" onclick="startSL()">▶ Start / はじめる<br><small>Jump to any scene from the bar below · 下のバーで好きな場面へ</small></button>
+</div></div>
+<style>#slBar{width:max-content}#slBar:not(.show){visibility:hidden;transition:transform .5s,visibility 0s .5s}#slBar .ctrl-btn{min-height:48px;min-width:48px;font-size:0.95em;margin:2px}@media (max-width:700px){#slBar{width:94vw}}.slScenes{white-space:nowrap}@media (max-width:640px){.slScenes{display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center;width:100%;white-space:normal}}</style>
+<div class="trip-bar" id="slBar">
+  <span class="slScenes"><small>Scene / 場面</small> <button class="ctrl-btn slSc" data-sc="1" onclick="slGo(1)">1 🌫</button><button class="ctrl-btn slSc" data-sc="2" onclick="slGo(2)">2 🌱</button><button class="ctrl-btn slSc" data-sc="3" onclick="slGo(3)">3 ⏳</button><button class="ctrl-btn slSc" data-sc="4" onclick="slGo(4)">4 🔴</button><button class="ctrl-btn slSc" data-sc="5" onclick="slGo(5)">5 🌸</button><button class="ctrl-btn slSc" data-sc="6" onclick="slGo(6)">6 💥</button><button class="ctrl-btn slSc" data-sc="7" onclick="slGo(7)">7 🕳</button></span>
+  <button class="ctrl-btn" onclick="showSLInfo()">ℹ️ Details / 詳細</button>
+  <button class="ctrl-btn active" id="slPauseBtn" onclick="slPause()">⏸ Pause / 一時停止</button>
+  <span id="slDone" style="display:none"><button class="ctrl-btn active" onclick="startSL()">↻ Again / もう一度</button> <button class="ctrl-btn" onclick="slEnd();document.getElementById('tripPick').classList.add('show')">🕳 Black hole trip / ブラックホールの旅へ</button></span>
+  <button class="ctrl-btn" onclick="viewMode(true)" title="V">🖼 View / 眺める</button>
+  <button class="ctrl-btn" onclick="slEnd()">✕ Back / 戻る</button> <button class="ctrl-btn tripLite" onclick="toggleLite()" title="F">🪶 Lite</button>
+</div>
 <style>#bbBar{width:max-content}#bbBar:not(.show){visibility:hidden;transition:transform .5s,visibility 0s .5s}@media (max-width:700px){#bbBar{width:94vw}}.bbScenes{white-space:nowrap}@media (max-width:640px){.bbScenes{display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center;width:100%;white-space:normal}.bbScenes .ctrl-btn{margin:0;padding:4px 7px;font-size:12px}}</style>
 <div class="trip-bar" id="bbBar">
   <span class="bbScenes"><small>Scene / 場面</small> <button class="ctrl-btn bbSc" data-sc="1" onclick="bbGo(1)">1 💥</button><button class="ctrl-btn bbSc" data-sc="2" onclick="bbGo(2)">2 🔥</button><button class="ctrl-btn bbSc" data-sc="3" onclick="bbGo(3)">3 ⚛️</button><button class="ctrl-btn bbSc" data-sc="4" onclick="bbGo(4)">4 🌫</button><button class="ctrl-btn bbSc" data-sc="5" onclick="bbGo(5)">5 🌟</button><button class="ctrl-btn bbSc" data-sc="6" onclick="bbGo(6)">6 🌀</button><button class="ctrl-btn bbSc" data-sc="7" onclick="bbGo(7)">7 🌌</button></span>
   <button class="ctrl-btn" onclick="showBBInfo()">ℹ️ Details / 詳細</button>
   <button class="ctrl-btn active" id="bbPauseBtn" onclick="bbPause()">⏸ Pause / 一時停止</button>
-  <span id="bbDone" style="display:none"><button class="ctrl-btn active" onclick="startBB()">↻ Again / もう一度</button> <button class="ctrl-btn" onclick="bbEnd();document.getElementById('tripPick').classList.add('show')">🕳 Black hole trip / ブラックホールの旅へ</button></span>
+  <span id="bbDone" style="display:none"><button class="ctrl-btn active" onclick="startBB()">↻ Again / もう一度</button> <button class="ctrl-btn" onclick="bbEnd();startSL()">⭐ Life of a star / 星の一生へ</button> <button class="ctrl-btn" onclick="bbEnd();document.getElementById('tripPick').classList.add('show')">🕳 Black hole trip / ブラックホールの旅へ</button></span>
   <button class="ctrl-btn" onclick="bbEnd()">✕ Back / 戻る</button> <button class="ctrl-btn tripLite" onclick="toggleLite()" title="F">🪶 Lite</button>
 </div>
 <div class="trip-bar" id="tripBar">
@@ -221,7 +238,7 @@ canvas.grabbing{cursor:grabbing;}
   <div class="ev-src">Eclipse Predictions by Fred Espenak, NASA's GSFC</div>
 </div>
 <div class="hud" id="hud">Drag to look around · Scroll / pinch to zoom · Click or tap a star</div>
-<div class="hud2">MeridiStars v1.2.0 🐾</div>
+<div class="hud2">MeridiStars v1.3.0 🐾</div>
 <div id="toast" style="position: fixed; top: 120px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 50, 0.92); border: 1px solid rgb(255, 215, 0); color: rgb(255, 215, 0); padding: 8px 16px; border-radius: 8px; font-size: 0.85em; z-index: 40; opacity: 0; transition: opacity 0.4s; pointer-events: none;"></div>
 
 <script>
@@ -911,7 +928,7 @@ function viewMode(on){
 document.addEventListener('click',function(e){if(document.body.classList.contains('viewonly')&&!e.target.closest('button')){viewMode(false);}},true);
 function onKey(e){
   if(document.body.classList.contains('viewonly')&&(e.key==='Escape'||e.key==='v'||e.key==='V')){viewMode(false);return;}
-  if(mode!=='sky'&&trip&&trip.state==='done'&&(e.key==='v'||e.key==='V')){viewMode(true);return;}
+  if(mode!=='sky'&&((trip&&trip.state==='done')||(typeof sl!=='undefined'&&sl))&&(e.key==='v'||e.key==='V')){viewMode(true);return;}
   if(e.key==='Escape'){closePanel();toggleEvents(false);toggleLocPanel(false);return;}
   var tg=e.target&&e.target.tagName;
   if((tg==='INPUT'&&e.target.type!=='range')||tg==='SELECT'||tg==='TEXTAREA')return;
@@ -1737,7 +1754,7 @@ function closePanel(){document.getElementById('infoPanel').classList.remove('ope
 // CONTROLS
 // ============================================
 function setMode(m){
-  mode=m;if(m!=='solar'&&trip)tripEnd();if(m!=='solar'&&bb)bbEnd();
+  mode=m;if(m!=='solar'&&trip)tripEnd();if(m!=='solar'&&bb)bbEnd();if(m!=='solar'&&typeof sl!=='undefined'&&sl)slEnd();
   var cb=document.getElementById('camBar');if(cb)cb.classList.toggle('show',cam_.on&&m==='sky');   // the camera settings belong to the night sky only
   document.getElementById('skyTab').classList.toggle('active',m==='sky');
   document.getElementById('solarTab').classList.toggle('active',m==='solar');
@@ -1841,7 +1858,7 @@ function setLang(v){labelLang=v;if(cam_.on)camUI();document.getElementById('lang
 var lastPlanet=null,lastInfo=null;
 function refreshInfo(){                              // the open panel follows the language switch
   if(!lastInfo||!document.getElementById('infoPanel').classList.contains('open'))return;
-  var f={showStarInfo:showStarInfo,showDSOInfo:showDSOInfo,showConstellationInfo:showConstellationInfo,showBodyInfo:showBodyInfo,showPlanetInfo:showPlanetInfo,showGaiaInfo:showGaiaInfo,showSgrInfo:showSgrInfo,showBBInfo:showBBInfo}[lastInfo[0]];
+  var f={showStarInfo:showStarInfo,showDSOInfo:showDSOInfo,showConstellationInfo:showConstellationInfo,showBodyInfo:showBodyInfo,showPlanetInfo:showPlanetInfo,showGaiaInfo:showGaiaInfo,showSgrInfo:showSgrInfo,showBBInfo:showBBInfo,showSLInfo:showSLInfo}[lastInfo[0]];
   if(f){var keepSel=selectedC;f(lastInfo[1]);if(lastInfo[0]!=='showConstellationInfo')selectedC=keepSel;}
 }
 function starLabel(s){
@@ -1869,7 +1886,7 @@ function resetView(){
   document.getElementById('seasonFilter').value='All';document.getElementById('searchBox').value='';
   skyFilter='All';skySearchTerm='';searchHitsCon=false;selectedC=null;fly=null;closePanel();
 }
-function togglePause(){if(trip){tripPause();return;}solarPaused=!solarPaused;document.getElementById('pauseBtn').textContent=solarPaused?'▶ Play':'⏸ Pause';}
+function togglePause(){if(typeof sl!=='undefined'&&sl){slPause();return;}if(trip){tripPause();return;}solarPaused=!solarPaused;document.getElementById('pauseBtn').textContent=solarPaused?'▶ Play':'⏸ Pause';}
 function toggleOrbits(){showOrbits=!showOrbits;document.getElementById('orbitBtn').textContent=showOrbits?'Orbits: ON':'Orbits: OFF';}
 function togglePLabels(){showPLabels=!showPLabels;document.getElementById('plabelBtn').textContent=showPLabels?'Labels: ON':'Labels: OFF';}
 function resetSolar(){solarAngle=0;solarPaused=false;offX=0;offY=0;zoom=1;document.getElementById('pauseBtn').textContent='⏸ Pause';}
@@ -2209,7 +2226,7 @@ function fmtTripLy(ly){
 }
 function J_(){return labelLang!=='en';}
 function startTrip(plan){
-  if(typeof bb!=='undefined'&&bb)bbEnd();
+  if(typeof bb!=='undefined'&&bb)bbEnd();if(typeof sl!=='undefined'&&sl)slEnd();
   document.getElementById('tripPick').classList.remove('show');
   trip={t:0,plan:plan,state:'run',t0:performance.now(),stopAt:plan==='stops'?TRIP_SEG[3]:2,stopped:false,seed:Math.random()*1000};
   closePanel();document.getElementById('tripBar').classList.add('show');tripUI();
@@ -2652,7 +2669,7 @@ function qgInit(){
 }
 function bbIncl(){return 10;}
 function startBB(){
-  if(trip)tripEnd();closePanel();
+  if(trip)tripEnd();if(typeof sl!=='undefined'&&sl)slEnd();closePanel();
   bb={t0:performance.now(),T:0,last:performance.now(),state:'run',scene:1};
   var dn=document.getElementById('bbDone');if(dn){dn.style.display='none';document.getElementById('bbPauseBtn').style.display='';}
   document.getElementById('bbBar').classList.add('show');bbUI();
@@ -3046,6 +3063,223 @@ function drawBB(){
   ctx.font='14px "Segoe UI",sans-serif';ctx.fillStyle='rgba(230,230,255,0.85)';
   ctx.fillText(J_()?'ジェットを噴く怪物ブラックホール（クエーサー）':'A monster black hole blowing jets (a quasar)',W/2,88);
 }
+
+// ============================================
+// ⭐ THE LIFE OF A STAR (v1.3.0) — 7 scenes, about 3 minutes
+// cloud → protostar → mass decides the lifetime → red giant → planetary nebula & white dwarf → supernova → neutron star / black hole
+// Numbers: NASA, Chandra (Harvard), HyperPhysics, LibreTexts (checked 2026-12-11). No flashes: every brightening is a slow ramp.
+// ============================================
+var sl=null,SLD=null,SL_MS={1:25000,2:25000,3:30000,4:25000,5:30000,6:25000,7:25000},SLS={};
+function slE(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+function slSprite(r,g,b){var k=r+','+g+','+b;if(SLS[k])return SLS[k];var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba('+k+',1)');gr.addColorStop(0.22,'rgba('+k+',0.55)');gr.addColorStop(0.55,'rgba('+k+',0.16)');gr.addColorStop(1,'rgba('+k+',0)');x.fillStyle=gr;x.fillRect(0,0,64,64);SLS[k]=c;return c;}
+function slGlow(x,y,rad,col,a){if(!(a>0)||!(rad>0))return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(slSprite(col[0],col[1],col[2]),x-rad,y-rad,rad*2,rad*2);ctx.globalAlpha=1;}
+function slMix(a,b,t){t=Math.max(0,Math.min(1,t));return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
+function slInit(){
+  var r=dsoRand(777),i,o={st:[],gas:[],clouds:[],fil:[],cells:[],lite:lite};
+  for(i=0;i<(lite?170:340);i++)o.st.push({x:r(),y:r(),m:r()*r(),c:r()});
+  for(i=0;i<(lite?150:320);i++)o.gas.push({a:r()*6.2832,d:0.2+r()*0.8,s:0.5+r()*0.8,k:r()});
+  for(i=0;i<(lite?10:18);i++)o.clouds.push({x:(r()-0.5)*1.7,y:(r()-0.5)*1.0,r:0.16+r()*0.34,h:r(),p:r()*6.2832});
+  for(i=0;i<(lite?120:280);i++)o.fil.push({a:r()*6.2832,v:0.45+r()*0.6,w:r(),h:r(),q:r()});
+  for(i=0;i<(lite?8:14);i++)o.cells.push({a:r()*6.2832,d:r()*0.7,s:0.3+r()*0.5,h:r()});
+  return o;
+}
+function slStars(a){
+  for(var i=0;i<SLD.st.length;i++){var p=SLD.st[i],al=(a*(0.2+0.8*(1-p.m))).toFixed(3),z=p.m<0.06?2:1;
+    ctx.fillStyle=(p.c<0.18?'rgba(255,205,175,':p.c>0.85?'rgba(185,205,255,':'rgba(238,238,255,')+al+')';ctx.fillRect(p.x*W,p.y*H,z,z);}
+}
+function slYr(y){
+  if(J_())return y>=1e8?'約'+(y>=1e9?(y/1e8).toFixed(0):(y/1e8).toFixed(1))+'億年':'約'+Math.round(y/1e4).toLocaleString()+'万年';
+  return 'About '+(y>=1e9?(y/1e9).toFixed(1)+' billion':y>=1e6?Math.round(y/1e6)+' million':Math.round(y/1e3).toLocaleString()+' thousand')+' years';
+}
+function startSL(){
+  if(trip)tripEnd();if(bb)bbEnd();closePanel();
+  document.getElementById('slPick').classList.remove('show');
+  if(!SLD||SLD.lite!==lite)SLD=slInit();
+  sl={t0:performance.now(),T:0,G:0,last:performance.now(),state:'run',scene:1};
+  document.getElementById('slDone').style.display='none';document.getElementById('slPauseBtn').style.display='';
+  document.getElementById('slBar').classList.add('show');slUI();
+}
+function slEnd(){sl=null;document.getElementById('slBar').classList.remove('show');if(document.body.classList.contains('viewonly'))viewMode(false);}
+function slPause(){if(!sl)return;sl.state=sl.state==='run'?'paused':'run';slUI();}
+function slGo(n){if(!sl)return;sl.scene=n;sl.T=0;sl.t0=performance.now();
+  var ip=document.getElementById('infoPanel');if(ip&&ip.classList.contains('open')&&lastInfo&&lastInfo[0]==='showSLInfo')showSLInfo();
+  if(n!==7){document.getElementById('slDone').style.display='none';document.getElementById('slPauseBtn').style.display='';}slUI();}
+function slUI(){var sc=sl?sl.scene:0;document.querySelectorAll('.slSc').forEach(function(b){b.classList.toggle('active',+b.dataset.sc===sc);});
+  var b=document.getElementById('slPauseBtn');if(b&&sl)b.textContent=sl.state==='paused'?'▶ Play / 再開':'⏸ Pause / 一時停止';}
+
+var SL_INFO={
+ 1:['🌫 The star nursery','星のゆりかご','Clouds of gas and dust','ガスとちりの雲',
+   [['Made of','中身','mostly hydrogen gas + dust','ほとんどが水素のガスと、ちり'],['Our Sun','太陽は','born ~4.6 billion years ago','約46億年前に生まれた']],
+   'Stars are born inside dark, cold clouds of gas and dust. Where the cloud is a little denser, gravity slowly pulls the gas together and it starts to swirl. The Sun was born this way about 4.6 billion years ago.','星は、暗くて冷たいガスとちりの雲の中で生まれます。少し濃いところに重力でガスが集まり、ゆっくり渦を巻き始めます。太陽も、約46億年前にこうして生まれました。'],
+ 2:['🌱 A star lights up','星が灯る','~10,000 – 100,000 years','約1万〜10万年',
+   [['Fusion starts','核融合が始まる','after ~10,000–100,000 years','約1万〜10万年後'],['Sun\'s core today','今の太陽の中心','~15 million °C','約1,500万℃']],
+   'The falling gas forms a baby star (a protostar) with a spinning disk around it. After about 10,000–100,000 years the centre is hot enough for hydrogen to fuse into helium — a real star is born. Planets can form in the disk.','落ちこんだガスは、まわりに回る円盤をもつ「星の赤ちゃん（原始星）」になります。約1万〜10万年たつと、中心が水素をヘリウムに変える（核融合）ほど熱くなり、本当の星が生まれます。円盤の中では惑星が生まれることもあります。'],
+ 3:['⏳ Mass decides the lifetime','重さで変わる一生','Millions → trillions of years','数百万年 → 何兆年',
+   [['Heavy star','重い星','a few million years','数百万年'],['The Sun','太陽','~10 billion years (now about halfway)','約100億年（今ちょうど半分くらい）'],['Red dwarf','赤色矮星','trillions of years','何兆年']],
+   'Heavier stars burn their fuel much faster. A big blue-white star shines for only a few million years, a star like the Sun for about 10 billion years, and a small red dwarf for trillions — longer than the universe has existed so far.','重い星ほど、燃料をずっと速く使います。大きな青白い星は数百万年、太陽のような星は約100億年、小さな赤色矮星は何兆年も光ります。これは、今までの宇宙の年齢よりも長い時間です。'],
+ 4:['🔴 The Sun becomes a red giant','赤色巨星','~5 billion years from now (estimate)','約50億年後（目安）',
+   [['When','いつ','~5 billion years from now (estimate)','約50億年後（目安）'],['Size','大きさ','tens to hundreds × the Sun','太陽の数十〜数百倍']],
+   'When the hydrogen in the core runs low, the Sun\'s outer layers swell and cool, and it turns yellow-orange. Sources give a range of about 4–7 billion years from now. The picture is shrunk to fit the screen.','中心の水素が少なくなると、太陽の外側がふくらんで冷え、黄色〜オレンジ色の赤色巨星になります。時期は資料によって約40〜70億年後と幅があります。絵の大きさは画面に入るように縮めています。'],
+ 5:['🌸 Planetary nebula → white dwarf','惑星状星雲 → 白色矮星','Glows for only tens of thousands of years','光るのは数万年だけ',
+   [['Visible for','見える期間','~tens of thousands of years (avg ~25,000)','数万年（平均 約2万5,000年）'],['White dwarf','白色矮星','about Earth-sized','地球くらいの大きさ'],['A teaspoon','小さじ1杯','~5 tonnes','約5トン']],
+   'The red giant gently puffs its outer layers into space. The hot core left behind — a white dwarf — lights the gas with ultraviolet light, so it glows as a planetary nebula (like the Ring Nebula). Stars up to about 8 times the Sun\'s mass end this way. A white dwarf can be at most about 1.4 Suns (the Chandrasekhar limit).','赤色巨星は、外側のガスをそっと宇宙へ広げます。残った熱い芯（白色矮星）の紫外線でガスが光るのが「惑星状星雲」です（環状星雲など）。太陽の約8倍までの重さの星が、この終わり方をします。白色矮星の重さは、太陽の約1.4倍まで（チャンドラセカール限界）です。'],
+ 6:['💥 Supernova','超新星','The end of a heavy star','重い星の最後',
+   [['Collapse','つぶれるとき','iron core > ~1.4 ☉','鉄の芯が 太陽の約1.4倍 を超える'],['Heavy star','重い星','> ~8 ☉','太陽の約8倍より重い星']],
+   'A heavy star builds an iron core. When the core grows past about 1.4 times the Sun\'s mass it cannot hold up its own weight and collapses; the falling outer layers bounce back and are blown away — a core-collapse supernova. The Crab Nebula is the remains of one.','重い星の中心には、鉄の芯がたまっていきます。芯が太陽の約1.4倍より重くなると自分の重さを支えられずにつぶれ、落ちてきた外側がはね返って吹き飛びます。これが超新星です。かに星雲は、その残りです。'],
+ 7:['🌑 Neutron star / 🕳 black hole','中性子星／ブラックホール','What is left','最後に残るもの',
+   [['Neutron star','中性子星','~20 km across (estimate)','直径20km前後（目安）'],['A teaspoon','小さじ1杯','~1 billion tonnes','約10億トン'],['Black hole','ブラックホール','if the remnant > ~3 ☉','残りが太陽の約3倍より重いと']],
+   'The collapsed core becomes a neutron star about the size of a city. If it is heavier than about 3 Suns, it collapses in less than a second into a black hole. Which stars make black holes is still being studied — roughly, very heavy stars (an estimate: more than about 20 Suns). Black holes lighter than a few Suns are not made by stars.','つぶれた芯は、街ひとつくらいの大きさの中性子星になります。太陽の約3倍より重いと、1秒もかからずブラックホールになります。どの星がブラックホールになるかは研究の途中で、とても重い星（目安：太陽の20倍くらいより重い星）と考えられています。太陽の数倍より軽いブラックホールは、星からはできません。']
+};
+function showSLInfo(){
+  var n=sl?sl.scene:1,d=SL_INFO[n];lastInfo=['showSLInfo',null];
+  var g='';d[4].forEach(function(x){g+='<div class="info-item"><div class="lbl">'+LB(x[0],x[1])+'</div><div class="val">'+LT(x[2],x[3])+'</div></div>';});
+  document.getElementById('infoContent').innerHTML='<h2>'+(labelLang==='ja'?d[1]:labelLang==='en'?d[0]:d[0]+' <span style="font-size:0.8em;color:#ccc">'+d[1]+'</span>')+'</h2><div class="sub">'+LT(d[2],d[3])+'</div>'
+   +'<div class="info-grid">'+g+'</div><div class="myth">'+LT(d[5],d[6])
+   +'<br><br>'+LT('The pictures are a simplified illustration to show how it works, not to scale. Values marked "estimate" vary between sources.','絵は、しくみを分かりやすくした再現で、大きさは実際どおりではありません。「目安」の数字は、資料によって幅があります。')
+   +'<br><br><span style="font-size:0.8em;color:#888">NASA (Space Place · Science · Imagine the Universe) · Chandra X-ray Center · HyperPhysics · LibreTexts · Astronomy</span></div>';
+  document.getElementById('infoPanel').classList.add('open');
+}
+
+// scene 1: the nursery — dark clouds, gas slowly swirling inward
+function slS1(tt,k,cx,cy,S,G){
+  var i,c,cl=[[170,60,75],[120,75,165],[150,95,65]];
+  for(i=0;i<SLD.clouds.length;i++){c=SLD.clouds[i];slGlow(cx+(c.x+0.03*Math.sin(G*0.05+c.p))*S,cy+c.y*S,c.r*S*1.5,cl[Math.floor(c.h*3)],0.2);}
+  var col=[255,175,135],pull=slE(k*1.05);
+  for(i=0;i<SLD.gas.length;i++){var p=SLD.gas[i],rr=p.d*(1-0.72*pull*(0.6+0.4*p.k)),a=p.a+G*0.12*p.s/(0.25+rr),x=cx+Math.cos(a)*rr*S*0.6,y=cy+Math.sin(a)*rr*S*0.6*(1-0.45*pull);
+    slGlow(x,y,2.2+p.k*2.5,col,0.22+0.25*pull);}
+  slGlow(cx,cy,S*(0.05+0.12*pull),[255,140,90],0.08+0.45*pull*pull);
+  ctx.globalCompositeOperation='source-over';                       // dark dust lanes in front
+  for(i=0;i<4;i++)slGlow(cx+(i-1.5)*S*0.32,cy+S*(0.18-0.1*i)+Math.sin(G*0.04+i)*S*0.02,S*0.22,[0,0,0],0.55);
+  ctx.globalCompositeOperation='lighter';
+}
+// scene 2: the protostar with a spinning disk; fusion starts slowly (no flash)
+function slS2(tt,k,cx,cy,S,G){
+  var f=slE((k-0.5)/0.3),core=slMix([255,120,60],[255,240,205],f),jet=slE((k-0.15)/0.3)*(1-0.6*f),i,p,pass;
+  slGlow(cx,cy,S*0.32,slMix([200,80,60],[255,200,140],f),0.25+0.15*f);
+  for(i=0;i<9;i++){var o=(i+1)/9;slGlow(cx,cy-o*S*0.42,S*(0.03+0.05*o),[150,190,255],0.13*jet*(1-o*0.7));slGlow(cx,cy+o*S*0.42,S*(0.03+0.05*o),[150,190,255],0.13*jet*(1-o*0.7));}
+  for(pass=0;pass<2;pass++){
+    for(i=0;i<SLD.gas.length;i++){p=SLD.gas[i];var r=(0.14+p.d*0.86)*S*0.42,w=0.55/Math.pow(r/S*3,1.5),a=p.a+G*w,sn=Math.sin(a);
+      if((sn<0)!==(pass===0))continue;
+      slGlow(cx+Math.cos(a)*r,cy+sn*r*0.26,2+p.k*2.4,slMix([255,205,150],[190,105,90],p.d),0.3*(1-0.3*f));}
+    if(pass===0){slGlow(cx,cy,S*(0.06+0.03*f),core,0.9);slGlow(cx,cy,S*(0.022+0.008*f),[255,250,235],0.5+0.5*f);}
+  }
+}
+// scene 3: three stars side by side, one life-bar each (time runs on a log scale up to today's Sun, ~4.6 billion years)
+function slS3(tt,k,cx,cy,S,G){
+  var ly=5+(Math.log(4.6e9)/Math.LN10-5)*Math.min(1,k/0.9),y=Math.pow(10,ly),sy=cy-S*0.1,
+      xs=[W*0.2,W*0.5,W*0.8],rad=[S*0.028,S*0.045,S*0.07],col=[[255,110,80],[255,228,165],[165,200,255]],life=[1e12,1e10,5e6],i;
+  for(i=0;i<2;i++){slGlow(xs[i],sy,rad[i]*4,col[i],0.35);slGlow(xs[i],sy,rad[i]*1.6,col[i],0.9);slGlow(xs[i],sy,rad[i]*0.6,[255,250,240],0.6);}
+  var pm=y/life[2];
+  if(pm<1){var sw=slE((pm-0.75)/0.25),r2=rad[2]*(1+0.8*sw),c2=slMix(col[2],[255,150,110],sw);slGlow(xs[2],sy,r2*4,c2,0.35);slGlow(xs[2],sy,r2*1.6,c2,0.9);slGlow(xs[2],sy,r2*0.6,[255,250,240],0.6);}
+  else{var d=Math.min(1,(ly-Math.log(5e6)/Math.LN10)/0.8),b=slE(d*3)*(1-d);slGlow(xs[2],sy,S*(0.08+0.12*d),[255,235,215],0.5*b);
+    for(i=0;i<36;i++){var a=i/36*6.2832+0.3*Math.sin(i*1.7);slGlow(xs[2]+Math.cos(a)*S*(0.05+0.2*d),sy+Math.sin(a)*S*(0.05+0.2*d),S*0.03,i%3?[230,90,90]:[90,210,200],0.25*(1-d));}
+    slGlow(xs[2],sy,4,[200,220,255],0.8);}
+  ctx.globalCompositeOperation='source-over';
+  var bw=Math.min(W*0.26,240),by=sy+S*0.17,nm=J_()?['赤色矮星（軽い星）','太陽','重い星']:['Red dwarf (light)','The Sun','Heavy star'],lf=J_()?['一生：何兆年','一生：約100億年','一生：数百万年']:['Life: trillions of years','Life: ~10 billion years','Life: a few million years'];
+  ctx.textAlign='center';
+  for(i=0;i<3;i++){var fr=Math.min(1,y/life[i]),x0=xs[i]-bw/2;
+    ctx.fillStyle='rgba(255,255,255,0.12)';ctx.fillRect(x0,by,bw,8);
+    ctx.fillStyle='rgba('+col[i].join(',')+',0.9)';ctx.fillRect(x0,by,Math.max(2,bw*fr),8);
+    ctx.fillStyle='rgba(255,215,0,0.95)';ctx.font='bold '+(W<640?13:15)+'px "Segoe UI",sans-serif';ctx.fillText(nm[i],xs[i],by+30);
+    ctx.fillStyle='rgba(225,225,245,0.85)';ctx.font=(W<640?11:13)+'px "Segoe UI",sans-serif';ctx.fillText(lf[i],xs[i],by+50);
+    if(i===2&&fr>=1)ctx.fillText(J_()?'もう一生を終えた':'already gone',xs[i],by+68);
+    if(i===1&&k>0.9)ctx.fillText(J_()?'今の太陽はここ（約半分）':'today\'s Sun — about halfway',xs[i],by+68);}
+  ctx.globalCompositeOperation='lighter';
+  sl.yr=y;
+}
+// scene 4: the Sun swells into a red giant (shrunk to fit)
+function slS4(tt,k,cx,cy,S,G){
+  var g=slE(k/0.8),r0=S*0.035,rg=r0*(1+6.5*g),c=slMix([255,228,165],[255,120,60],g),i;
+  slGlow(cx,cy,rg*2.4,c,0.3);
+  ctx.globalCompositeOperation='source-over';
+  var gr=ctx.createRadialGradient(cx,cy,0,cx,cy,rg);gr.addColorStop(0,'rgb('+slMix(c,[255,240,200],0.5).join(',')+')');gr.addColorStop(0.75,'rgb('+c.join(',')+')');gr.addColorStop(1,'rgba('+slMix(c,[120,30,20],0.6).join(',')+',0.9)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,rg,0,6.2832);ctx.fill();
+  ctx.globalCompositeOperation='lighter';
+  for(i=0;i<SLD.cells.length;i++){var p=SLD.cells[i],a=p.a+G*0.05*p.s;slGlow(cx+Math.cos(a)*p.d*rg,cy+Math.sin(a)*p.d*rg,rg*0.35,slMix(c,[255,230,170],p.h),0.18*g);}
+  ctx.globalCompositeOperation='source-over';
+  ctx.setLineDash([4,5]);ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,r0,0,6.2832);ctx.stroke();ctx.setLineDash([]);
+  if(g>0.3){ctx.fillStyle='rgba(230,230,255,0.8)';ctx.font='12px "Segoe UI",sans-serif';ctx.textAlign='center';ctx.fillText(J_()?'点線＝今の太陽の大きさ（絵は縮めています）':'dotted = the Sun today (not to scale)',cx,cy+rg+28);}
+  ctx.globalCompositeOperation='lighter';
+}
+// scene 5: shells drift away and fade (planetary nebula); a tiny white dwarf is left
+function slS5(tt,k,cx,cy,S,G){
+  var gf=1-slE(k/0.25),rg=S*0.035*7.5*(1-0.5*(1-gf)),i,j;
+  if(gf>0)slGlow(cx,cy,rg*2,[255,120,60],0.5*gf);
+  var fade=1-slE((k-0.7)/0.3),n=lite?28:48;
+  for(j=0;j<3;j++){var e=slE((k-0.08-j*0.07)/0.75),R=S*(0.06+0.36*e)*(1-j*0.16);if(e<=0)continue;
+    var cc=j===0?[230,85,95]:j===1?[245,160,110]:[90,220,200];
+    for(i=0;i<n;i++){var a=i/n*6.2832+j,wob=1+0.06*Math.sin(a*5+j*2+G*0.08);slGlow(cx+Math.cos(a)*R*wob,cy+Math.sin(a)*R*wob*0.82,S*(0.035+0.02*j),cc,0.16*fade*Math.min(1,e*3));}}
+  slGlow(cx,cy,S*0.22*slE(k/0.5),[80,200,190],0.22*fade);
+  var wd=slE((k-0.12)/0.2);slGlow(cx,cy,S*0.05,[200,220,255],0.35*wd);slGlow(cx,cy,5,[255,255,255],0.95*wd);
+}
+// scene 6: a heavy star: onion layers → iron core collapses → slow brightening → expanding shell
+function slS6(tt,k,cx,cy,S,G){
+  var body=1-slE((k-0.42)/0.1),Rs=S*0.2,i;
+  if(body>0){slGlow(cx,cy,Rs*2.2,[255,110,70],0.35*body);
+    ctx.globalCompositeOperation='source-over';
+    var L=[[1,[200,70,50]],[0.62,[235,140,60]],[0.4,[245,210,110]],[0.24,[170,200,230]],[0.12,[150,150,160]]];
+    var ic=k<0.36?1:Math.max(0,1-slE((k-0.36)/0.06));
+    for(i=0;i<L.length;i++){var rr=Rs*L[i][0]*(i===4?ic:1);ctx.globalAlpha=(i===0?0.9:0.75)*body;ctx.fillStyle='rgb('+L[i][1].join(',')+')';ctx.beginPath();ctx.arc(cx,cy,Math.max(0,rr),0,6.2832);ctx.fill();}
+    ctx.globalAlpha=1;
+    if(k<0.42&&tt>2500){ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font='12px "Segoe UI",sans-serif';ctx.textAlign='center';ctx.fillText(J_()?'鉄の芯':'iron core',cx,cy+Rs*0.12+16);}
+    ctx.globalCompositeOperation='lighter';}
+  var ex=slE((k-0.44)/0.56),br=slE((k-0.44)/0.12)*(1-0.75*slE((k-0.56)/0.4));
+  slGlow(cx,cy,S*(0.15+0.25*ex),[255,235,215],0.5*br);                 // brightens over ~3 s, never a flash
+  if(ex>0){for(i=0;i<SLD.fil.length;i++){var f=SLD.fil[i],r=S*(0.04+0.42*ex*f.v),a=f.a+0.05*Math.sin(G*0.1+i);
+      var cf=f.h<0.45?[240,90,80]:f.h<0.8?[255,170,90]:[100,200,230];slGlow(cx+Math.cos(a)*r,cy+Math.sin(a)*r,S*(0.014+0.024*f.w),cf,0.42*(1-0.45*ex));slGlow(cx+Math.cos(a+0.04)*r*(0.93+0.05*f.q),cy+Math.sin(a+0.04)*r*(0.93+0.05*f.q),S*(0.008+0.012*f.q),cf,0.3*(1-0.45*ex));
+      slGlow(cx+Math.cos(a)*r*0.86,cy+Math.sin(a)*r*0.86,S*0.01,[255,200,150],0.25*(1-0.5*ex));}
+    slGlow(cx,cy,S*0.35*ex,[120,140,220],0.12);slGlow(cx,cy,S*0.18*ex,[255,190,140],0.12);slGlow(cx,cy,3+2*ex,[200,220,255],0.7*ex);}
+}
+// scene 7: two endings side by side — a neutron star (slowly turning beams, no blinking) and a black hole
+function slS7(tt,k,cx,cy,S,G){
+  var aN=slE(tt/3000),aB=slE((tt-2500)/3000),nx=W*0.27,bx=W*0.73,y=cy-S*0.06,i,sz=Math.min(S,W*0.5);
+  for(i=0;i<24;i++){var a=i/24*6.2832;slGlow(nx+Math.cos(a)*sz*0.17,y+Math.sin(a)*sz*0.17,sz*0.05,i%2?[220,90,90]:[100,200,220],0.14*aN);}
+  ctx.save();ctx.translate(nx,y);ctx.rotate(G*0.5);ctx.scale(0.16,1);slGlow(0,-sz*0.2,sz*0.2,[170,200,255],0.35*aN);slGlow(0,sz*0.2,sz*0.2,[170,200,255],0.35*aN);ctx.restore();
+  slGlow(nx,y,sz*0.09,[170,200,255],0.55*aN);slGlow(nx,y,sz*0.03,[220,235,255],0.7*aN);slGlow(nx,y,5,[255,255,255],aN);
+  var R=sz*0.1;
+  ctx.save();ctx.translate(bx,y);ctx.scale(1,0.28);slGlow(0,0,R*3.2,[255,150,70],0.55*aB);slGlow(0,0,R*2.1,[255,210,140],0.45*aB);ctx.restore();
+  ctx.globalAlpha=aB;ctx.strokeStyle='rgba(255,200,130,0.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(bx,y,R*1.1,0,6.2832);ctx.stroke();ctx.globalAlpha=1;
+  slGlow(bx,y-R*0.95,R*1.5,[255,170,90],0.3*aB);for(i=0;i<48;i++){var u=i/47,th=Math.PI*(1.04+0.92*u),fe=Math.pow(Math.sin(Math.PI*u),1.6);slGlow(bx+Math.cos(th)*R*1.32,y+Math.sin(th)*R*1.22,R*0.16,[255,195,130],0.16*aB*fe);}for(i=0;i<40;i++){var aa=i/40*6.2832+G*0.15;slGlow(bx+Math.cos(aa)*R*2.6,y+Math.sin(aa)*R*0.72,R*0.25,Math.sin(aa)>0?[255,200,140]:[255,140,80],0.12*aB*(1.2+Math.cos(aa)));}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=aB;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(bx,y,R,0,6.2832);ctx.fill();ctx.globalAlpha=1;
+  ctx.save();ctx.beginPath();ctx.rect(bx-R*3.5,y,R*7,R*2);ctx.clip();ctx.globalCompositeOperation='lighter';ctx.translate(bx,y);ctx.scale(1,0.28);slGlow(0,0,R*3.2,[255,150,70],0.5*aB);ctx.restore();
+  if(document.body.classList.contains('viewonly'))return;
+  ctx.globalCompositeOperation='source-over';ctx.textAlign='center';
+  var bar=document.getElementById('slBar'),lim=H-12;try{var br=bar.getBoundingClientRect(),cr=canvas.getBoundingClientRect();if(br.top>0)lim=br.top-cr.top-12;}catch(e){}
+  var ty=Math.min(y+sz*0.29,lim-3*((W<640?11:13)+7)),big=(W<640?13:16),sm=(W<640?11:13);
+  function lines(x,a,arr){ctx.globalAlpha=a;ctx.fillStyle='rgba(255,215,0,0.95)';ctx.font='bold '+big+'px "Segoe UI",sans-serif';ctx.fillText(arr[0],x,ty);ctx.fillStyle='rgba(225,225,245,0.88)';ctx.font=sm+'px "Segoe UI",sans-serif';for(var j=1;j<arr.length;j++)ctx.fillText(arr[j],x,ty+j*(sm+7));ctx.globalAlpha=1;}
+  lines(nx,aN,J_()?['🌑 中性子星','直径20km前後（目安）','街ひとつくらいの大きさ','小さじ1杯で 約10億トン']:['🌑 Neutron star','~20 km across (estimate)','about the size of a city','a teaspoon weighs ~1 billion tonnes']);
+  lines(bx,aB,J_()?['🕳 ブラックホール','残りが太陽の約3倍より重いと','光も出られなくなる','（とても重い星から・目安）']:['🕳 Black hole','if what is left is > ~3 Suns,','not even light can escape','(from very heavy stars — estimate)']);
+  ctx.globalCompositeOperation='lighter';
+}
+function drawSL(){
+  var now=performance.now(),dt=Math.min(100,now-sl.last);sl.last=now;if(sl.state==='run'){sl.T+=dt*0.001;sl.G+=dt*0.001;}
+  if(!SLD||SLD.lite!==lite)SLD=slInit();
+  var sc=sl.scene,tt=sl.T*1000;
+  if(sc<7&&tt>=SL_MS[sc]){slGo(sc+1);sc=sl.scene;tt=0;}
+  if(sc===7){if(tt>SL_MS[7]){sl.T=SL_MS[7]/1000;tt=SL_MS[7];}var dn=document.getElementById('slDone'),fin=tt>=SL_MS[7]-1;
+    if((dn.style.display==='none')===fin){dn.style.display=fin?'':'none';document.getElementById('slPauseBtn').style.display=fin?'none':'';}}
+  var k=Math.min(1,tt/SL_MS[sc]),S=Math.min(W,H),cx=W/2,cy=H/2+(H>520?14:0),G=sl.G;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  slStars(sc===1?0.35:0.75);
+  ctx.globalCompositeOperation='lighter';
+  [slS1,slS2,slS3,slS4,slS5,slS6,slS7][sc-1](tt,k,cx,cy,S,G);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  var vis=Math.min(1,tt/1400);if(sc<7)vis=Math.min(vis,(SL_MS[sc]-tt)/1100);      // soft fade between scenes
+  if(vis<1){ctx.fillStyle='rgba(0,0,0,'+(1-slE(vis)).toFixed(3)+')';ctx.fillRect(0,0,W,H);}
+  if(document.body.classList.contains('viewonly'))return;
+  var t1,t2,ja=J_();
+  if(sc===1){t1=ja?'星のゆりかご — ガスとちりの雲':'The star nursery — clouds of gas and dust';t2=k<0.5?(ja?'暗くて冷たい雲の中で、ガスが少しずつ集まっていく':'In a dark, cold cloud, gas slowly gathers'):(ja?'重力でガスが渦を巻きながら、中心へ落ちていく':'Gravity pulls the gas inward, swirling');}
+  else if(sc===2){t1=ja?'星が灯る — 約1万〜10万年':'A star lights up — ~10,000–100,000 years';t2=k<0.5?(ja?'星の赤ちゃん（原始星）と、まわりを回るガスの円盤':'A baby star (protostar) with a spinning disk'):(ja?'中心が熱くなり、水素の核融合が始まる — 星の誕生':'The core gets hot enough to fuse hydrogen — a star is born');}
+  else if(sc===3){t1=(ja?'星が生まれてから ':'')+slYr(sl.yr||1e5)+(ja?'':' after birth');t2=ja?'重い星ほど、一生が短い':'The heavier the star, the shorter its life';}
+  else if(sc===4){t1=ja?'約50億年後（目安） — 太陽が赤色巨星に':'~5 billion years from now (estimate) — the Sun becomes a red giant';t2=ja?'外側がふくらんで冷え、太陽の数十〜数百倍の大きさに':'Its outer layers swell and cool — tens to hundreds of times bigger';}
+  else if(sc===5){t1=ja?'惑星状星雲 → 白色矮星':'Planetary nebula → white dwarf';t2=k<0.6?(ja?'外側のガスがふわっと広がり、残った芯の光で輝く — 数万年だけ':'The outer gas drifts away, lit by the core — for only tens of thousands of years'):(ja?'残るのは白色矮星：地球くらいの大きさで、小さじ1杯 約5トン':'Left behind: a white dwarf — Earth-sized, ~5 tonnes per teaspoon');}
+  else if(sc===6){t1=ja?'重い星の最後 — 超新星':'The end of a heavy star — a supernova';t2=k<0.36?(ja?'太陽の約8倍より重い星の中心に、鉄の芯がたまっていく':'In a star heavier than ~8 Suns, an iron core builds up'):k<0.46?(ja?'芯が太陽の約1.4倍を超えると、重さを支えきれずにつぶれる':'Past ~1.4 Suns the core cannot hold its weight and collapses'):(ja?'外側がはね返って吹き飛び、ゆっくり広がっていく':'The outer layers bounce back and are blown away');}
+  else{t1=ja?'星の最後に残るもの':'What a heavy star leaves behind';t2=ja?'つぶれた芯は、中性子星か、ブラックホールに':'The collapsed core becomes a neutron star — or a black hole';}
+  ctx.textAlign='center';ctx.fillStyle='rgba(255,215,0,0.95)';var f=bbFit(t1,22,'bold ');ctx.fillText(t1,W/2,64);
+  ctx.font='14px "Segoe UI",sans-serif';ctx.fillStyle='rgba(230,230,255,0.85)';bbText2(t2,W/2,88);
+}
+
 function animate(){
   var nowT=performance.now();
   if(lite&&nowT-lastDraw<31){requestAnimationFrame(animate);return;}
@@ -3060,6 +3294,9 @@ function animate(){
     var where=horizonMode?(fmtJST(obsDate)+' | Az '+Math.round(viewAz)+'° Alt '+Math.round(viewAlt)+'°'):('Center RA '+fmtRA(viewRA)+' Dec '+fmtDec(viewDec));
     document.getElementById('hud').textContent='View: '+Math.round(fov)+'° | '+where
       +' | Stars: '+(drawNightSky.shown||0)+' / '+realStars.length+(dsoMode!=='off'?' | Deep sky: '+dsoShown:'')+(lite?' | 🪶':'')+' | '+(timePaused?'⏸ paused':'×'+timeSpeed)+(horizonMode?' | Sun alt '+sunAlt.toFixed(0)+'°':'');
+  }else if(sl){
+    drawSL();
+    document.getElementById('hud').textContent=['','🌫 Star nursery','🌱 A star lights up','⏳ Mass & lifetime','🔴 Red giant','🌸 Planetary nebula → white dwarf','💥 Supernova','🕳 Neutron star / black hole'][sl.scene]+(sl.state==='paused'?' | ⏸ paused':'')+' | Space ⏯ · V 🖼'+(lite?' | 🪶':'');
   }else if(bb){
     drawBB();
     document.getElementById('hud').textContent=(bbScene()===1?'💥 The Big Bang':bbScene()===2?'🔥 Quark soup':bbScene()===3?'⚛️ ~3 minutes: helium nuclei':bbScene()===4?'🌫 ~380,000 years: the fog clears':bbScene()===5?'🌟 ~100–200 Myr: the first stars':bbScene()===7?'🌌 The cosmic web → today':'🌀 ~600 Myr after the Big Bang')+(bb.state==='paused'?' | ⏸ paused':'')+(lite?' | 🪶':'')+(QG.ok?' | 🌀 WebGL':'');
