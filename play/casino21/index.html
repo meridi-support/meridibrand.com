@@ -420,12 +420,92 @@ canvas.layer{position:absolute;left:0;top:0;width:1100px;height:850px;pointer-ev
 #tourBar .tr.out{opacity:.4;text-decoration:line-through}
 .seat.out{opacity:.32;filter:grayscale(1);transition:opacity .6s,filter .6s}
 #tTour.on{animation:lamp 2s ease-in-out infinite}
+
+
+/* ===== v8.4: 🏆 順位表（右側・たためる・▲▼） ===== */
+#tourBar{left:auto!important;right:14px;top:66px!important;min-width:200px;cursor:pointer;transition:min-width .45s var(--E),padding .45s var(--E)}
+#tourBar .th{display:flex;justify-content:center;gap:10px;align-items:baseline}
+#tourBar .lf{font-size:12px;color:#f6dfa8;font-weight:normal}
+#tourBar .th.last .lf{color:#ff9b9b}
+#tourBar .ls{overflow:hidden;max-height:320px;opacity:1;transition:max-height .5s var(--E),opacity .4s var(--E)}
+#tourBar .mn{display:flex;gap:8px;align-items:center;justify-content:center;max-height:0;opacity:0;overflow:hidden;color:#39ff14;transition:max-height .5s var(--E),opacity .4s var(--E)}
+#tourBar.mini{min-width:160px}
+#tourBar.mini .ls{max-height:0;opacity:0}
+#tourBar.mini .mn{max-height:40px;opacity:1}
+#tourBar .gp{color:#f6dfa8;font-size:11px}
+#tourBar .gpf{text-align:center;color:#f6dfa8;font-size:11px;margin-top:4px;border-top:1px solid #ffd70033;padding-top:4px}
+#tourBar .tap{text-align:center;font-size:10px;opacity:.55;margin-top:2px}
+#tourBar .mv{display:inline-block;width:14px;font-style:normal;font-size:10px}
+#tourBar .mv.up{color:#39ff14;animation:mvUp .7s var(--E)}
+#tourBar .mv.dn{color:#ff6b6b;animation:mvDn .7s var(--E)}
+@keyframes mvUp{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+@keyframes mvDn{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+#tourBar .tr{transition:color .4s}
+
+/* ===== v8.4: 横向きの右のボタン置き場 ===== */
+#sideBar{position:fixed;right:10px;top:10px;z-index:9997;display:none;gap:8px;align-content:start;overflow-y:auto;padding:8px;background:#000a;border:1px solid #39ff1433;border-radius:18px;opacity:0;transform:translateX(12px);transition:opacity .45s var(--E),transform .45s var(--E)}
+#sideBar.show{display:grid;opacity:1;transform:none}
+#sideBar .tg{min-height:48px;padding:6px 4px;font-size:14px;border-radius:14px;white-space:normal;line-height:1.15;touch-action:manipulation}
+body.sidemode header.top{justify-content:center}
+body.sidemode header.top h1{margin-right:0}
+
+#msgFloat{position:fixed;z-index:9998;padding:8px 12px;border-radius:12px;background:#000d;border:1px solid #39ff1444;color:#e8ffe8;font:14px/1.45 'Segoe UI',system-ui,sans-serif;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .4s var(--E),transform .4s var(--E)}
+#msgFloat.show{opacity:1;transform:none}
+#msgFloat div:nth-child(2){color:var(--g)}
+#msgFloat div:nth-child(3){color:var(--cyan)}
+
+/* ===== v8.4: 🏆 順位表の場所 ===== */
+#tourBar{top:300px!important}
+#tourBar.left{position:fixed!important;left:10px!important;right:auto!important;top:10px!important;max-height:calc(100vh - 80px);overflow-y:auto;z-index:9997;padding:12px 14px;font-size:16px;border-radius:16px;min-width:0}
+#tourBar.left .th{font-size:17px;flex-direction:column;align-items:center;gap:2px}
+#tourBar.left .lf{font-size:20px;color:#ffd700;font-weight:bold}
+#tourBar.left .th.last .lf{color:#ff6b6b}
+#tourBar.left .tr{padding:7px 4px;border-bottom:1px solid #ffd7001a;font-size:15px}
+#tourBar.left .tr b{font-size:17px}
+#tourBar.left .tr.me{background:#39ff1414;border-radius:8px}
+#tourBar.left .ls{max-height:600px}
+#tourBar.left .mv{width:18px;font-size:13px}
+#tourBar.left .gpf{font-size:15px;color:#ffd700;padding-top:8px}
+#tourBar.left .mn{font-size:17px;flex-wrap:wrap}
+#tourBar.left .gp{font-size:14px;width:100%;text-align:center}
+#tourBar.left.mini .mn{max-height:90px}
+#tourBar.left .tap{font-size:12px}
+
+/* ===== v8.4: 左の順位表は 7人を1画面で（スクロールなし） ===== */
+#tourBar.left{overflow:hidden!important;max-height:none!important;font-size:calc(15px * var(--tbk,1))}
+#tourBar.left .th{flex-direction:row!important;justify-content:space-between!important;font-size:calc(15px * var(--tbk,1))!important}
+#tourBar.left .lf{font-size:calc(19px * var(--tbk,1))!important}
+#tourBar.left .tr{padding:calc(5px * var(--tbk,1)) 4px!important;font-size:calc(15px * var(--tbk,1))!important;white-space:nowrap;align-items:center}
+#tourBar.left .tr span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#tourBar.left .tr b{font-size:calc(16px * var(--tbk,1))!important;flex:none}
+#tourBar.left .gpf{font-size:calc(14px * var(--tbk,1))!important;padding-top:calc(5px * var(--tbk,1))!important}
+#tourBar.left .ls{max-height:none!important}
+#tourBar.left.mini .ls{max-height:0!important}
+
+/* v8.4: 名前が「…」にならないよう、名前の列を広くとる */
+#tourBar.left .tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#tourBar.left .tr span{display:block}
+#tourBar.left .th{flex-wrap:nowrap;white-space:nowrap}
+
+/* v8.4: 「残り ○」は見出しの下に1行で、数字まで必ず見える */
+#tourBar.left .th{flex-wrap:wrap!important;justify-content:center!important;row-gap:2px}
+#tourBar.left .th .lf{flex-basis:100%;text-align:center;white-space:nowrap}
+/* ===== v8.4: 🔍 拡大ボタン ===== */
+#zBox{position:fixed;right:10px;bottom:10px;z-index:9998;display:flex;gap:6px;padding:6px;background:#000c;border:1px solid #39ff1455;border-radius:30px;backdrop-filter:blur(4px);transition:box-shadow .4s var(--E)}
+#zBox.zoomed{box-shadow:0 0 0 1px #39ff1488,0 0 14px #39ff1433}
+#zBox button{min-width:52px;height:52px;border-radius:26px;border:1px solid #39ff1440;background:#0b1a10;color:#9fdc9f;font:bold 20px 'Courier New',monospace;cursor:pointer;touch-action:manipulation;transition:transform .3s var(--E),background .3s,opacity .3s}
+#zBox button:active{transform:scale(.92)}
+#zBox button:disabled{opacity:.35;cursor:default}
+#zBox #zLv{min-width:64px;font-size:16px}
+#zBox #zFull{font-size:24px;color:#39ff14;border-color:#39ff1488}
+#zBox #zFull.on{background:#39ff1420}
+@media (hover:hover){#zBox button:hover:not(:disabled){background:#123a1e;color:var(--g)}}
 </style>
 </head>
 <body>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.3</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.4</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -1519,7 +1599,7 @@ function rebet(mult){
 async function startRound(){
   if (phase !== 'bet' || busy) return;
   if (!(TOUR.on && TOUR.out.me) && BETS.main < CFG.min){ say('nobet'); msg(BETS.main > 0 ? T('minBet') : T('msgBet')); return; }
-  busy = true; show([]); hideBanner(); $('hintTxt').textContent = '';
+  busy = true; show([]); hideBanner(); $('hintTxt').textContent = ''; if (TOUR.on) tourFold(true);
   DATA.lastBet = { ...BETS }; sideNet = 0;
   await clearTable();
   if (cutOut || !shoe.length) await doShuffle();
@@ -1941,13 +2021,26 @@ document.addEventListener('keydown', e => {
 });
 
 /* ================= LAYOUT ================= */
+const ZOOMS = [1, 1.25, 1.5, 2, 2.5];
+let ZOOM = (() => { const z = parseFloat(lsGet('meridiplay_bj_zoom')); return ZOOMS.includes(z) ? z : 1; })();
 function fit(){
   const W = window.innerWidth, Hh = window.innerHeight;
   /* v8.3: 横向き（スマホを横にしたとき）は、テーブルと下のボタンが1画面に収まるように高さに合わせる */
   const land = W > Hh && Hh < 600;
-  SCALE = land ? Math.min(W / 1110, Hh / 902, 1.3) : Math.min(W / 1110, Math.max(.45, Hh / 902), 1.3);
-  $('stage').style.transform = `translateX(-50%) scale(${SCALE})`;
-  $('app').style.height = (902 * SCALE) + 'px';
+  const base = land ? Math.min(W / 1110, Hh / 902, 1.3) : Math.min(W / 1110, Math.max(.45, Hh / 902), 1.3);
+  /* v8.4: 🔍 拡大（1倍〜2.5倍）。拡大中は指でなぞって見たいところへ動かせる */
+  SCALE = base * ZOOM; if (!isFinite(SCALE) || SCALE <= 0) SCALE = 1;
+  const wide = 1110 * SCALE > W + 1;
+  const st = $('stage'), app = $('app');
+  st.style.left = wide ? (5 * SCALE) + 'px' : '50%';
+  st.style.transform = wide ? `scale(${SCALE})` : `translateX(-50%) scale(${SCALE})`;
+  st.style.transformOrigin = wide ? 'top left' : 'top center';
+  app.style.height = (902 * SCALE) + 'px';
+  app.style.width = wide ? (1110 * SCALE) + 'px' : '100%';
+  document.body.style.overflowX = wide ? 'auto' : 'hidden';
+  if (typeof zoomUI === 'function') zoomUI();
+  try { if (typeof sideUI === 'function') sideUI(W, Hh); } catch(e){}
+  setTimeout(() => { try { msgUI(); } catch(e){} }, 60);
 }
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', () => setTimeout(fit, 250));
@@ -1959,15 +2052,40 @@ function tourPlayers(){ return seats.map(s => ({ id: s.ai || 'me', s, name: s.ai
 function tourRank(){ return tourPlayers().sort((a, b) => b.chips - a.chips || (a.id === 'me' ? -1 : 1)); }
 function tourLead(){ return Math.max(0, ...tourPlayers().filter(p => !p.out).map(p => p.chips)); }
 function tourBusy(){ msg(SET.lang === 'ja' ? '🏆 大会中は変えられません（🏆 からやめられます）' : '🏆 Locked during the tournament (tap 🏆 to quit).'); }
+/* v8.4: 順位表は 遊んでいる間は小さく、ハンドの合間に広がって ▲▼ の動きを見せる。押すと開け閉めできる */
+let TB_PREV = {}, TB_MOVE = {}, TB_MINI = false, TB_HAND = -1;
 function tourBar(){
   const b = $('tourBar'), ja = SET.lang === 'ja';
-  if (!TOUR.on){ b.classList.remove('show'); $('tTour').classList.remove('on'); return; }
-  const left = TOUR.total - TOUR.hand, last = left <= 3;
-  b.innerHTML = `<div class="th${last ? ' last' : ''}">🏆 HAND ${Math.min(TOUR.hand + 1, TOUR.total)} / ${TOUR.total}${last ? (ja ? ` ・残り${left}` : ` · ${left} left`) : ''}</div>` +
-    tourRank().map((p, i) => `<div class="tr${p.id === 'me' ? ' me' : ''}${p.out ? ' out' : ''}"><span>${['🥇','🥈','🥉'][i] || (i + 1) + '.'} ${p.name}</span><b>${fmt(p.chips)}</b></div>`).join('');
+  if (!TOUR.on){ b.classList.remove('show', 'mini'); $('tTour').classList.remove('on'); TB_PREV = {}; TB_MOVE = {}; TB_HAND = -1; return; }
+  const rk = tourRank();
+  if (TB_HAND !== TOUR.hand){            /* ハンドが終わったときだけ、前の順位と比べる */
+    TB_MOVE = {};
+    if (TOUR.hand > 0) rk.forEach((p, i) => { const o = TB_PREV[p.id]; if (o != null && o !== i) TB_MOVE[p.id] = o > i ? 'up' : 'down'; });
+    TB_PREV = {}; rk.forEach((p, i) => TB_PREV[p.id] = i); TB_HAND = TOUR.hand;
+  }
+  const left = Math.max(0, TOUR.total - TOUR.hand), last = left <= 3;
+  const lead = rk.find(p => !p.out), meP = rk.find(p => p.id === 'me'), meI = rk.indexOf(meP);
+  const gap = lead && meP && !meP.out && lead.id !== 'me' ? lead.chips - meP.chips : 0;
+  const mv = id => TB_MOVE[id] === 'up' ? '<i class="mv up">▲</i>' : TB_MOVE[id] === 'down' ? '<i class="mv dn">▼</i>' : '<i class="mv"></i>';
+  const head = `<div class="th${last ? ' last' : ''}">🏆 HAND ${Math.min(TOUR.hand + 1, TOUR.total)} / ${TOUR.total}<span class="lf">${ja ? `残り ${left}` : `${left} left`}</span></div>`;
+  const mini = `<div class="mn">${meP ? `${['🥇','🥈','🥉'][meI] || (meI + 1) + (ja ? '位' : '.')} ${mv('me')} <b>${fmt(meP.chips)}</b>` : ''}${gap > 0 ? `<span class="gp">${ja ? '1位まで' : 'to 1st'} ${fmt(gap)}</span>` : ''}<span class="tap">▾</span></div>`;
+  const full = `<div class="ls">` + rk.map((p, i) => `<div class="tr${p.id === 'me' ? ' me' : ''}${p.out ? ' out' : ''}"><span>${mv(p.id)}${['🥇','🥈','🥉'][i] || (i + 1) + '.'} ${p.name}</span><b>${fmt(p.chips)}</b></div>`).join('') +
+    `${gap > 0 ? `<div class="gpf">${ja ? `1位まで あと ${fmt(gap)}` : `${fmt(gap)} behind 1st`}</div>` : ''}<div class="tap">▴ ${ja ? '押すと小さく' : 'tap to fold'}</div></div>`;
+  b.innerHTML = head + mini + full;
+  b.classList.toggle('mini', TB_MINI);
+  requestAnimationFrame(() => { try { tbFit(); } catch(e){} });
   b.classList.add('show'); $('tTour').classList.add('on');
   seats.forEach(s => s.node && s.node.classList.toggle('out', !!TOUR.out[s.ai || 'me']));
 }
+/* v8.4: 左の順位表が画面の高さに入りきるよう、文字の大きさを自動で合わせる */
+function tbFit(){
+  const tb = $('tourBar'); if (!tb || !tb.classList.contains('left')) return;
+  const room = window.innerHeight - 80;
+  let k = 1.15; tb.style.setProperty('--tbk', k);
+  const cut = () => [...tb.querySelectorAll('.tr span')].some(e => e.scrollWidth > e.clientWidth + 1);
+  while ((tb.scrollHeight > room || cut()) && k > 0.6){ k -= 0.05; tb.style.setProperty('--tbk', k.toFixed(2)); }
+}
+function tourFold(m){ TB_MINI = m; if (TOUR.on){ $('tourBar').classList.toggle('mini', m); if (!m) setTimeout(() => { try { tbFit(); } catch(e){} }, 520); } }
 function tourDlg(html){ $('tourBody').innerHTML = html; $('tourDlg').classList.add('show'); }
 function tourClose(){ $('tourDlg').classList.remove('show'); }
 function tourOpen(){
@@ -2005,7 +2123,7 @@ async function tourStart(n){
 function tourAfter(){
   TOUR.hand++;
   tourPlayers().forEach(p => { if (!p.out && p.chips < CFG.min){ TOUR.out[p.id] = true; if (p.id === 'me') msg(SET.lang === 'ja' ? '💸 チップがなくなりました。ここからは観戦です 👀' : '💸 Out of chips — you are now spectating 👀'); } });
-  updPlates(); tourBar();
+  tourFold(false); updPlates(); tourBar();
   const alive = tourPlayers().filter(p => !p.out);
   if (TOUR.hand >= TOUR.total || !alive.length || (alive.length === 1 && seats.length > 1)) return setTimeout(() => tourEnd(false), dur(900));
   if (TOUR.out.me){ phase = 'bet'; show([]); return setTimeout(() => { if (TOUR.on && phase === 'bet' && !busy) startRound(); }, dur(1400)); }
@@ -2073,7 +2191,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tourDlg
   const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen);
   const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const say2 = (ja, en) => { const m = $('msg'); if (m) m.textContent = SET.lang === 'ja' ? ja : en; };
-  const sync = () => { btn.classList.toggle('on', isFS()); btn.textContent = isFS() ? '⤡' : '⛶'; setTimeout(fit, 200); };
+  const sync = () => { btn.classList.toggle('on', isFS()); btn.textContent = isFS() ? '⤡' : '⛶'; const zf = $('zFull'); if (zf){ zf.textContent = isFS() ? '⤡' : '⛶'; zf.classList.toggle('on', isFS()); } setTimeout(fit, 200); setTimeout(fit, 700); };
   document.addEventListener('fullscreenchange', sync);
   document.addEventListener('webkitfullscreenchange', sync);
   btn.onclick = async () => {
@@ -2096,8 +2214,93 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tourDlg
   };
 })();
 
+/* ================= v8.4: 🔍 スマホ用の拡大 ================= */
+function zoomUI(){
+  const lv = $('zLv'); if (!lv) return;
+  lv.textContent = ZOOM === 1 ? '1×' : ZOOM + '×';
+  $('zIn').disabled = ZOOM >= ZOOMS[ZOOMS.length - 1];
+  $('zOut').disabled = ZOOM <= 1;
+  $('zBox').classList.toggle('zoomed', ZOOM > 1);
+}
+function setZoom(z, focusEl){
+  const W = window.innerWidth, Hh = window.innerHeight;
+  /* 画面のまん中に見えている場所を、拡大のあとも同じまん中に */
+  const cx = (window.scrollX + W / 2) / Math.max(1, document.documentElement.scrollWidth);
+  const cy = (window.scrollY + Hh / 2) / Math.max(1, document.documentElement.scrollHeight);
+  ZOOM = z; lsSet('meridiplay_bj_zoom', String(z)); fit();
+  requestAnimationFrame(() => {
+    if (focusEl){ const r = focusEl.getBoundingClientRect();
+      window.scrollTo({ left: window.scrollX + r.left + r.width / 2 - W / 2, top: window.scrollY + r.top + r.height / 2 - Hh / 2, behavior: 'smooth' }); }
+    else window.scrollTo({ left: cx * document.documentElement.scrollWidth - W / 2, top: cy * document.documentElement.scrollHeight - Hh / 2 });
+  });
+}
+(() => {
+  const box = document.createElement('div'); box.id = 'zBox';
+  box.innerHTML = '<button id="zOut" aria-label="小さく｜Zoom out">－</button><button id="zLv" aria-label="元の大きさ｜Reset"></button><button id="zIn" aria-label="大きく｜Zoom in">＋</button><button id="zMe" aria-label="自分の席へ｜My seat">🙋</button><button id="zFull" aria-label="全画面・横向き｜Full screen">⛶</button>';
+  document.body.appendChild(box);
+  const step = d => { const i = ZOOMS.indexOf(ZOOM) + d; if (i >= 0 && i < ZOOMS.length) setZoom(ZOOMS[i]); };
+  $('zIn').onclick = () => step(1);
+  $('zOut').onclick = () => step(-1);
+  $('zLv').onclick = () => setZoom(1);
+  $('zMe').onclick = () => { if (ZOOM === 1) setZoom(1.5, mySeatEl()); else setZoom(ZOOM, mySeatEl()); };
+  $('zFull').onclick = () => { const b = $('tFull'); if (b) b.click(); };
+  zoomUI();
+})();
+function mySeatEl(){ const me = (seats || []).find(s => !s.ai); return (me && me.node) || $('table'); }
+
+$('tourBar').addEventListener('click', e => { e.stopPropagation(); tourFold(!$('tourBar').classList.contains('mini')); });
+/* ================= v8.4: 横向きのとき、上のボタンを右の余白に大きく並べる ================= */
+let TB_HOME = null;
+function sideUI(W, Hh){
+  const head = document.querySelector('header.top'); if (!head) return;
+  let bar = $('sideBar');
+  if (!bar){ bar = document.createElement('div'); bar.id = 'sideBar'; document.body.appendChild(bar); }
+  const spare = (W - 1110 * SCALE) / 2;            /* テーブルの右にあいている幅 */
+  const on = W > Hh && spare >= 120;
+  const btns = [...document.querySelectorAll('header.top .tg, #sideBar .tg')];
+  if (on){
+    btns.forEach(b => { if (b.parentNode !== bar) bar.appendChild(b); });
+    const cols = spare >= 230 ? 3 : 2;
+    bar.style.width = Math.min(spare - 16, cols * 112) + 'px';
+    bar.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    const zb = $('zBox'), zt = zb ? zb.getBoundingClientRect().top : Hh - 80;
+    bar.style.bottom = Math.max(80, Hh - zt + 12) + 'px';
+    bar.classList.add('show'); document.body.classList.add('sidemode');
+    const tb = $('tourBar');
+    if (tb){ if (!TB_HOME) TB_HOME = tb.parentNode; if (tb.parentNode !== document.body) document.body.appendChild(tb);
+      tb.style.width = Math.max(150, spare - 20) + 'px'; tb.classList.add('left'); setTimeout(() => { try { tbFit(); } catch(e){} }, 520); }
+  } else {
+    btns.forEach(b => { if (b.parentNode !== head) head.appendChild(b); });
+    bar.classList.remove('show'); document.body.classList.remove('sidemode');
+    const tb = $('tourBar');
+    if (tb && TB_HOME && tb.parentNode !== TB_HOME){ TB_HOME.appendChild(tb); }
+    if (tb){ tb.style.width = ''; tb.classList.remove('left'); }
+  }
+}
+/* ================= v8.4: 右下のボタンとメッセージが重なるときは、メッセージをボタンの上に出す ================= */
+function msgUI(){
+  const side = ($('msg') && $('msg').parentNode), zb = $('zBox'); if (!side || !zb) return;
+  let box = $('msgFloat');
+  if (!box){ box = document.createElement('div'); box.id = 'msgFloat'; document.body.appendChild(box); }
+  side.style.visibility = '';
+  const a = side.getBoundingClientRect(), b = zb.getBoundingClientRect();
+  const hit = a.right > b.left - 6 && a.bottom > b.top - 6 && a.left < b.right && a.top < b.bottom;
+  if (!hit){ box.classList.remove('show'); return; }
+  side.style.visibility = 'hidden';
+  const t = [...side.children].map(c => c.textContent.trim()).filter(Boolean);
+  box.innerHTML = t.map(x => `<div>${x.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>`).join('');
+  box.style.right = (window.innerWidth - b.right) + 'px';
+  box.style.bottom = (window.innerHeight - b.top + 8) + 'px';
+  box.style.maxWidth = Math.max(220, b.width) + 'px';
+  box.classList.toggle('show', t.length > 0);
+}
+(() => {
+  const side = ($('msg') && $('msg').parentNode);
+  if (side) new MutationObserver(() => requestAnimationFrame(() => { try { msgUI(); } catch(e){} })).observe(side, { childList: true, subtree: true, characterData: true });
+  window.addEventListener('resize', () => setTimeout(() => { try { msgUI(); } catch(e){} }, 120));
+})();
 /* ================= INIT ================= */
-fit(); buildShoe(); buildSeats(); applySettings();
+fit(); setTimeout(fit, 50); buildShoe(); buildSeats(); applySettings();
 shownBank = DATA.chips; $('bank').textContent = fmt(DATA.chips);
 promptBet();
 })();
