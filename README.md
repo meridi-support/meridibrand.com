@@ -25,7 +25,7 @@ Every tool is a vessel. What you fill it with is up to you.
 | 📅 **MeridiMeet** | Multi-Timezone Scheduler with Firebase sync — show-my-time view & add to calendar | **Free** | [meridibrand.com/meet](https://meridibrand.com/meet) |
 | 🐾🪄 **MeridiLingo** | 900+ expressions & AI prompts, with 💡 trivia on every card — Language Evolution Explorer | **Free** | [meridibrand.com/lingo](https://meridibrand.com/lingo) |
 | 💻 **MeridiSync** | Offline text expander for Windows — v1.0.3 | ¥1,000 / &#36;8 | [meridibrand.com/sync](https://meridibrand.com/sync) |
-| 🌌 **MeridiStars** | Planetarium — 88 constellations, 150 deep-sky objects, camera mode, a journey to the black hole & 💥 the Big Bang to today | **Free** | [meridibrand.com/stars](https://meridibrand.com/stars) |
+| 🌌 **MeridiStars** | Planetarium — 88 constellations, 150 deep-sky objects, camera mode, 💥 the Big Bang, ⭐ the life of a star & a journey to the black hole | **Free** | [meridibrand.com/stars](https://meridibrand.com/stars) |
 | ☁️ **MeridiSkies** | Sky & weather explorer — clouds, lightning, aurora, sky colors & an 11-tab lab | **Free** | [meridibrand.com/skies](https://meridibrand.com/skies) |
 | 🪨 **MeridiGround** | From the sky to Earth's core — rock layers, volcanoes, plate tectonics & 11 world stages | **Free** | [meridibrand.com/ground](https://meridibrand.com/ground) |
 | 🌊 **MeridiDepths** | Dive to the deepest ocean — 230+ sea creatures, shipwrecks & records, 11 deep places & live ocean currents | **Free** | [meridibrand.com/depths](https://meridibrand.com/depths) |
