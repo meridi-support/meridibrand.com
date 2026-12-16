@@ -2,10 +2,19 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MeridiStars — Planetarium</title>
-<meta name="description" content="MeridiStars: a single-file planetarium — 9,096 real stars, 88 constellations, Milky Way, Sun, Moon and planets as seen from 119 places around the world.">
+<title>MeridiStars — ブラウザで動く無料のプラネタリウム | Free Browser Planetarium</title>
+<meta name="description" content="Free, ad-free browser planetarium — 9,096 real stars, 88 constellations, a sky show, the Big Bang, the life of a star and a black hole trip. 無料・広告なし・登録なしで星空観察や自由研究に。">
+<link rel="canonical" href="https://meridibrand.com/stars/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Meridi Brand">
+<meta property="og:title" content="MeridiStars — ブラウザで動く無料のプラネタリウム | Free Browser Planetarium">
+<meta property="og:description" content="Free, ad-free browser planetarium — 9,096 real stars, 88 constellations, a sky show, the Big Bang, the life of a star and a black hole trip. 無料・広告なし・登録なしで星空観察や自由研究に。">
+<meta property="og:url" content="https://meridibrand.com/stars/">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "MeridiStars", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "softwareVersion": "1.4.0", "description": "Free, ad-free browser planetarium with real stars, 88 constellations, a sky show, the Big Bang, the life of a star and a journey to a black hole.", "url": "https://meridibrand.com/stars/", "inLanguage": ["en", "ja"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Meridi Brand", "url": "https://meridibrand.com/"}}
+</script>
 <!--
-  MeridiStars v1.3.0 (World edition): Real stars (Yale Bright Star Catalog, 5th ed., public domain) + stereographic dome projection
+  MeridiStars v1.4.0 (World edition): Real stars (Yale Bright Star Catalog, 5th ed., public domain) + stereographic dome projection
   Eclipse Predictions by Fred Espenak, NASA's GSFC (eclipse list 2026–2035)
   Moon: Meeus, Astronomical Algorithms ch.47 main terms
   Sun/planet positions: NASA JPL 'Approximate Positions of the Planets' (Standish), Moon: Astronomical Almanac low-precision formulae
@@ -132,7 +141,8 @@ canvas.grabbing{cursor:grabbing;}
   <button class="ctrl-btn" id="spd3600" onclick="setSpeed(3600)">×3600</button>
   <button class="ctrl-btn" id="eventsBtn" onclick="toggleEvents()">📅 Events</button>
   <button class="ctrl-btn" id="dayStarBtn" onclick="toggleDayStars()">☀️⭐ Day Stars: OFF</button>
-  <label>Keys: Space ⏯ · ←→ ±1h · N now · H horizon · / search · L labels · B bounds · M Milky Way · G deep sky · F lite · C camera · D day stars · E events · P place · Esc close</label>
+  <button class="ctrl-btn" id="showBtn" onclick="startShow()" title="S">🎬 Sky Show / 天体ショー</button>
+  <label>Keys: Space ⏯ · ←→ ±1h · N now · H horizon · / search · L labels · B bounds · M Milky Way · G deep sky · F lite · C camera · D day stars · E events · P place · S sky show · Esc close</label>
 </div>
 <div class="controls" id="solarControls" style="display: none;">
   <select id="langSel2" onchange="setLang(this.value)" title="Label language">
@@ -172,6 +182,18 @@ canvas.grabbing{cursor:grabbing;}
   <p style="font-size:0.85em;color:#aaa">🌫 Nursery / ゆりかご → 🌱 A star lights up / 星が灯る → ⏳ Mass & lifetime / 重さと一生 → 🔴 Red giant / 赤色巨星 → 🌸 Planetary nebula / 惑星状星雲 → 💥 Supernova / 超新星 → 🕳 Neutron star & black hole / 中性子星とブラックホール</p>
   <button class="ctrl-btn tp-btn" onclick="startSL()">▶ Start / はじめる<br><small>Jump to any scene from the bar below · 下のバーで好きな場面へ</small></button>
 </div></div>
+<style>#showBar.autohide{transform:translate(-50%,160px);transition:transform .9s cubic-bezier(.22,1,.36,1)}#showPeek{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);color:#aaa;font:12px sans-serif;opacity:0;transition:opacity .9s;pointer-events:none;z-index:24}#showPeek.on{opacity:0.7}</style>
+<style>body.showtop .top-bar,body.showtop .controls{display:none!important}#showTopBtn{display:none}body.showtop #showTopBtn{display:inline-block}</style>
+<style>#showBar{width:max-content}#showBar:not(.show){visibility:hidden;transition:transform .5s,visibility 0s .5s}#showBar .ctrl-btn{min-height:48px;min-width:48px;font-size:0.95em;margin:2px}@media (max-width:700px){#showBar{width:94vw}}</style>
+<div id="showPeek">▲ Move / tap to show the buttons · 動かすかタップでボタン</div>
+<div class="trip-bar" id="showBar">
+  🎬 <b>Sky Show / 天体ショー</b> <span id="showNow" style="color:#aaa"></span>
+  <button class="ctrl-btn" onclick="showNext()">⏭ Next / 次へ</button>
+  <button class="ctrl-btn active" id="showPauseBtn" onclick="showPause()">⏸ Pause / 一時停止</button>
+  <button class="ctrl-btn" onclick="viewMode(true)" title="V">🖼 View / 眺める</button>
+  <button class="ctrl-btn" id="showTopBtn" onclick="showTop()" title="T">☰ Menu / メニュー</button>
+  <button class="ctrl-btn" onclick="showEnd()">✕ End / 終わる</button>
+</div>
 <style>#slBar{width:max-content}#slBar:not(.show){visibility:hidden;transition:transform .5s,visibility 0s .5s}#slBar .ctrl-btn{min-height:48px;min-width:48px;font-size:0.95em;margin:2px}@media (max-width:700px){#slBar{width:94vw}}.slScenes{white-space:nowrap}@media (max-width:640px){.slScenes{display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center;width:100%;white-space:normal}}</style>
 <div class="trip-bar" id="slBar">
   <span class="slScenes"><small>Scene / 場面</small> <button class="ctrl-btn slSc" data-sc="1" onclick="slGo(1)">1 🌫</button><button class="ctrl-btn slSc" data-sc="2" onclick="slGo(2)">2 🌱</button><button class="ctrl-btn slSc" data-sc="3" onclick="slGo(3)">3 ⏳</button><button class="ctrl-btn slSc" data-sc="4" onclick="slGo(4)">4 🔴</button><button class="ctrl-btn slSc" data-sc="5" onclick="slGo(5)">5 🌸</button><button class="ctrl-btn slSc" data-sc="6" onclick="slGo(6)">6 💥</button><button class="ctrl-btn slSc" data-sc="7" onclick="slGo(7)">7 🕳</button></span>
@@ -238,7 +260,7 @@ canvas.grabbing{cursor:grabbing;}
   <div class="ev-src">Eclipse Predictions by Fred Espenak, NASA's GSFC</div>
 </div>
 <div class="hud" id="hud">Drag to look around · Scroll / pinch to zoom · Click or tap a star</div>
-<div class="hud2">MeridiStars v1.3.0 🐾</div>
+<div class="hud2">MeridiStars v1.4.0 🐾</div>
 <div id="toast" style="position: fixed; top: 120px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 50, 0.92); border: 1px solid rgb(255, 215, 0); color: rgb(255, 215, 0); padding: 8px 16px; border-radius: 8px; font-size: 0.85em; z-index: 40; opacity: 0; transition: opacity 0.4s; pointer-events: none;"></div>
 
 <script>
@@ -929,6 +951,8 @@ document.addEventListener('click',function(e){if(document.body.classList.contain
 function onKey(e){
   if(document.body.classList.contains('viewonly')&&(e.key==='Escape'||e.key==='v'||e.key==='V')){viewMode(false);return;}
   if(mode!=='sky'&&((trip&&trip.state==='done')||(typeof sl!=='undefined'&&sl))&&(e.key==='v'||e.key==='V')){viewMode(true);return;}
+  if(mode==='sky'&&skyShow&&(e.key==='v'||e.key==='V')){viewMode(true);return;}
+  if(mode==='sky'&&skyShow&&e.key==='Escape'){showEnd();return;}
   if(e.key==='Escape'){closePanel();toggleEvents(false);toggleLocPanel(false);return;}
   var tg=e.target&&e.target.tagName;
   if((tg==='INPUT'&&e.target.type!=='range')||tg==='SELECT'||tg==='TEXTAREA')return;
@@ -938,7 +962,9 @@ function onKey(e){
   }
   if(tg==='BUTTON'||tg==='INPUT')e.target.blur();          // avoid double-trigger of focused controls
   var k=e.key;
-  if(k===' '){e.preventDefault();toggleTimePause();}
+  if(k===' '&&skyShow){e.preventDefault();showPause();}
+  else if(k==='s'||k==='S'){if(skyShow)showEnd();else startShow();}
+  else if(k===' '){e.preventDefault();toggleTimePause();}
   else if(k==='ArrowRight'){e.preventDefault();shiftTime(1);}
   else if(k==='ArrowLeft'){e.preventDefault();shiftTime(-1);}
   else if(k==='n'||k==='N'){setNow();}
@@ -1754,7 +1780,7 @@ function closePanel(){document.getElementById('infoPanel').classList.remove('ope
 // CONTROLS
 // ============================================
 function setMode(m){
-  mode=m;if(m!=='solar'&&trip)tripEnd();if(m!=='solar'&&bb)bbEnd();if(m!=='solar'&&typeof sl!=='undefined'&&sl)slEnd();
+  mode=m;if(m!=='solar'&&trip)tripEnd();if(m!=='sky'&&typeof skyShow!=='undefined'&&skyShow)showEnd();if(m!=='solar'&&bb)bbEnd();if(m!=='solar'&&typeof sl!=='undefined'&&sl)slEnd();
   var cb=document.getElementById('camBar');if(cb)cb.classList.toggle('show',cam_.on&&m==='sky');   // the camera settings belong to the night sky only
   document.getElementById('skyTab').classList.toggle('active',m==='sky');
   document.getElementById('solarTab').classList.toggle('active',m==='solar');
@@ -3280,6 +3306,210 @@ function drawSL(){
   ctx.font='14px "Segoe UI",sans-serif';ctx.fillStyle='rgba(230,230,255,0.85)';bbText2(t2,W/2,88);
 }
 
+
+// ============================================
+// 🎬 SKY SHOW (v1.4.0) — tonight's constellations and planets, one by one (~15 s each), with short myths,
+// slow meteors and a silhouette of a hill, a telescope and the three Meridi cats. No flashes: everything fades.
+// Myths checked 2026-12-14 (Chandra/Harvard, Britannica Kids, NAOJ, Wikipedia). Each says whose story it is.
+// ============================================
+var skyShow=null,SHOW_MS=15000;
+var SHOW_MYTH={
+ 'Orion':{ja:'ギリシャ神話では、狩人オリオンはさそりに刺され、さそりとは空の反対側に置かれたという話が伝わっています。さそり座がのぼると、オリオン座は西へ沈みます。日本では「鼓星（つづみぼし）」とも呼ばれます。',
+          en:'In Greek myth, the hunter Orion was stung by a scorpion, and the two were placed on opposite sides of the sky. When Scorpius rises, Orion sets. In Japan it is also called "Tsuzumi-boshi", the hand-drum stars.'},
+ 'Taurus':{ra:3.79,dec:24.1,fov:55,tja:'すばる（プレアデス星団）',ten:'Subaru — the Pleiades',
+          ja:'「すばる」は、ばらばらの星が「すばる（集まって1つになる）」ことから来た名前とされています。清少納言の『枕草子』にも「星はすばる」と書かれています。',
+          en:'The Japanese name "Subaru" is said to come from a word meaning "to gather into one". Sei Shōnagon wrote "Of stars, Subaru" in The Pillow Book, about a thousand years ago.'},
+ 'Gemini':{ja:'ギリシャ神話では、仲のよい双子カストルとポルックスが、ずっと一緒にいられるよう空の星座になったという話が伝わっています。',
+          en:'In Greek myth, the close twins Castor and Pollux became a constellation so they could always stay together.'},
+ 'Cassiopeia':{ra:1.2,dec:52,fov:95,group:['Cassiopeia','Cepheus','Andromeda','Perseus'],tja:'空の王家（カシオペヤ座・ケフェウス座・アンドロメダ座・ペルセウス座）',ten:'The Royal Family (Cassiopeia, Cepheus, Andromeda, Perseus)',
+          ja:'ギリシャ神話では、王ケフェウスと王妃カシオペヤの娘アンドロメダを、英雄ペルセウスが海の怪物から助けたという話が伝わっています。4つの星座は「空の王家」として並んでいます。',
+          en:'In Greek myth, the hero Perseus saved Andromeda, daughter of King Cepheus and Queen Cassiopeia, from a sea monster. The four sit side by side as "the royal family of the sky".'},
+ 'Ursa Major':{group:['Ursa Major','Ursa Minor'],fov:95,tja:'おおぐま座・こぐま座',ten:'The Great Bear & the Little Bear',
+          ja:'ギリシャ神話では、くまの姿になった母カリストと、その息子アルカスが、空の大きなくまと小さなくまになったという話が伝わっています。',
+          en:'In Greek myth, Callisto, turned into a bear, and her son Arcas became the great bear and the little bear in the sky.'},
+ 'Leo':{ja:'ギリシャ神話では、英雄ヘラクレスが最初の仕事で戦ったネメアのライオンが、空に置かれたという話が伝わっています。',
+          en:'In Greek myth, this is the Nemean lion that the hero Heracles fought in his first labour, placed in the sky.'},
+ 'Lyra':{ra:19.3,dec:26,fov:80,group:['Lyra','Aquila'],tja:'こと座・わし座（七夕の星）',ten:'Lyra & Aquila — the Tanabata stars',
+          ja:'ギリシャ神話では、こと座は音楽家オルフェウスの竪琴とされています。七夕の話は昔の中国で生まれたもので、こと座のベガが織姫星、わし座のアルタイルが彦星です。',
+          en:'In Greek myth, Lyra is the lyre of the musician Orpheus. The Tanabata story began in ancient China: Vega in Lyra is the weaver princess, Altair in Aquila the cowherd.'},
+ 'Scorpius':{ja:'ギリシャ神話では、オリオンを刺したさそりとされ、オリオン座とは同じ空に並ばないという話が伝わっています。',
+          en:'In Greek myth, this is the scorpion that stung Orion — so the two are never in the sky together.'}
+};
+var SHOW_HINT={
+ 'Cygnus':['天の川の上に、大きな十字（北十字）','A big cross on the Milky Way — the Northern Cross'],
+ 'Canis Major':['シリウスは、太陽をのぞくと夜空でいちばん明るい星','Sirius — the brightest star of the night sky'],
+ 'Canis Minor':['プロキオン。ベテルギウス・シリウスと「冬の大三角」','Procyon — with Betelgeuse and Sirius, the Winter Triangle'],
+ 'Auriga':['明るい黄色の星カペラ','Bright yellow Capella'],
+ 'Pegasus':['大きな四角「秋の四辺形」','The Great Square of autumn'],
+ 'Boötes':['オレンジ色の明るい星アークトゥルス','Bright orange Arcturus'],
+ 'Virgo':['白い1等星スピカ','The white star Spica'],
+ 'Sagittarius':['ひしゃくの形「南斗六星」。この方向に天の川銀河の中心があります','The "Teapot" — the centre of the Milky Way lies this way'],
+ 'Crux':['南の空の小さな十字（南十字）','The Southern Cross']
+};
+var SHOW_PLANET={
+ Mercury:['太陽のすぐ近く。明け方か夕方の低い空だけで見えます','Close to the Sun — only low at dawn or dusk'],
+ Venus:['「明けの明星」「宵の明星」。いちばん明るい惑星です','The morning or evening star — the brightest planet'],
+ Mars:['赤っぽく光る惑星です','The reddish planet'],
+ Jupiter:['いちばん大きな惑星。明るく、ほとんどまたたきません','The largest planet — bright and steady'],
+ Saturn:['輪のある惑星。少し黄色っぽく見えます','The ringed planet — a little yellowish']
+};
+function showAlt(ra,dec){var v=radecVec(ra,dec);return altAzOf(v[0],v[1],v[2]);}
+function showFrame(names){                                   // centre + size from the actual line points
+  var sx=0,sy=0,sz=0,pts=[];
+  names.forEach(function(nm){var g=conByName[nm];if(g)g.lines.forEach(function(vs){vs.forEach(function(v){pts.push(v);sx+=v[0];sy+=v[1];sz+=v[2];});});});
+  if(!pts.length)return null;
+  var l=Math.hypot(sx,sy,sz),c=[sx/l,sy/l,sz/l],mx=0;
+  pts.forEach(function(v){var d=Math.acos(Math.max(-1,Math.min(1,v[0]*c[0]+v[1]*c[1]+v[2]*c[2])))/D2R;if(d>mx)mx=d;});
+  var low=90;pts.forEach(function(v){var a=altAzOf(v[0],v[1],v[2]).alt;if(a<low)low=a;});
+  return {v:c,ra:(Math.atan2(c[1],c[0])/D2R+360)%360,dec:Math.asin(c[2])/D2R,r:mx,low:low};
+}
+function showBuild(){
+  updateObserver();computeBodies(obsDate);
+  var L=[];
+  constellations.forEach(function(c){
+    var m=SHOW_MYTH[c.n],h=SHOW_HINT[c.n];if(!m&&!h)return;
+    var names=(m&&m.group)||[c.n],f;
+    if(m&&m.ra!=null&&!m.group){f={v:radecVec(m.ra*15,m.dec),ra:m.ra*15,dec:m.dec,r:6,low:0};f.low=altAzOf(f.v[0],f.v[1],f.v[2]).alt-6;}
+    else f=showFrame(names);
+    if(!f)return;
+    var aa=altAzOf(f.v[0],f.v[1],f.v[2]);
+    if(aa.alt<12||f.low<-f.r*0.35)return;                     // most of it must be above the horizon
+    var fv=Math.max(50,Math.min(150,f.r*4.2+18));
+    L.push({k:'c',c:c,m:m,h:h,ra:f.ra,dec:f.dec,az:aa.az,alt:aa.alt,fov:fv,r:f.r});
+  });
+  for(var i=2;i<=6;i++){var b=skyBodies[i];var aa=altAzOf(b.x,b.y,b.z);if(aa.alt<8)continue;L.push({k:'p',b:b,ra:b.ra,dec:b.dec,az:aa.az,alt:aa.alt,fov:50,r:4});}
+  L.sort(function(a,b){return a.az-b.az;});
+  return L;
+}
+function showToNight(){                                       // daytime or twilight → move the clock to the next dark sky
+  var moved=false;
+  for(var i=0;i<160;i++){updateObserver();computeBodies(obsDate);var S=skyBodies[0];
+    var alt=Math.asin(Math.max(-1,Math.min(1,S.x*ZEN[0]+S.y*ZEN[1]+S.z*ZEN[2])))/D2R;
+    if(alt<-15)break;obsDate=new Date(obsDate.getTime()+600000);moved=true;}
+  if(moved){if(typeof updateTimeUI==='function')updateTimeUI();showToast(J_()?'🌙 星が見える夜の時刻にしました（'+fmtJST(obsDate)+'）':'🌙 Moved to tonight\'s dark sky ('+fmtJST(obsDate)+')');}
+}
+function startShow(){
+  if(mode!=='sky')setMode('sky');
+  if(cam_.on)toggleCam();
+  if(!horizonMode)toggleHorizon();
+  closePanel();
+  showToNight();
+  var L=showBuild();
+  if(!L.length){showToast(J_()?'今は紹介できる星座が地平線の上にありません':'No skyShow constellations are above the horizon right now');return;}
+  skyShow={list:L,idx:-1,T:0,last:performance.now(),paused:false,met:[],nextMet:8000+Math.random()*12000,G:0,drift:0};
+  document.getElementById('showBar').classList.add('show');document.body.classList.add('showtop');resize();showNext();
+}
+
+function showSmall(){return window.innerHeight<820||window.innerWidth<700;}
+function showWake(){if(!skyShow)return;skyShow.idle=0;var b=document.getElementById('showBar'),pk=document.getElementById('showPeek');if(b&&b.classList.contains('autohide')){b.classList.remove('autohide');}if(pk)pk.classList.remove('on');}
+['mousemove','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){if(typeof skyShow!=='undefined'&&skyShow)showWake();},{passive:true});});
+function showIdle(dt){                                       // small screens only: the bar slides away after ~4 s of no input
+  if(!skyShow)return;var b=document.getElementById('showBar'),pk=document.getElementById('showPeek');
+  if(!showSmall()||skyShow.paused){if(b.classList.contains('autohide'))showWake();return;}
+  skyShow.idle=(skyShow.idle||0)+dt;
+  if(skyShow.idle>4000&&!b.classList.contains('autohide')){b.classList.add('autohide');if(pk){pk.classList.add('on');setTimeout(function(){pk.classList.remove('on');},3000);}}
+}
+function showTop(){document.body.classList.toggle('showtop');resize();}
+function showEnd(){var _b=document.getElementById('showBar');if(_b)_b.classList.remove('autohide');skyShow=null;if(document.body.classList.contains('showtop')){document.body.classList.remove('showtop');resize();}document.getElementById('showBar').classList.remove('show');if(document.body.classList.contains('viewonly'))viewMode(false);}
+function showPause(){if(!skyShow)return;skyShow.paused=!skyShow.paused;var b=document.getElementById('showPauseBtn');if(b)b.textContent=skyShow.paused?'▶ Play / 再開':'⏸ Pause / 一時停止';}
+function showNext(){
+  if(!skyShow)return;
+  skyShow.idx++;if(skyShow.idx>=skyShow.list.length){skyShow.list=showBuild();skyShow.idx=0;if(!skyShow.list.length){showEnd();return;}}
+  var it=skyShow.list[skyShow.idx];skyShow.T=0;skyShow.drift=0;
+  flyTo(it.ra,it.dec,it.fov);if(fly){fly.dur=3600;if(fly.h){var vh=it.fov/2*Math.min(1,H/W);fly.b1=Math.min(78,Math.max(it.alt+vh*0.25,vh*0.85));}}
+  var n=document.getElementById('showNow');if(n)n.textContent=(skyShow.idx+1)+' / '+skyShow.list.length;
+}
+function showE(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+function showWrap(s,maxW){                                       // wraps both English (spaces) and Japanese (any char)
+  var out=[],line='',parts=/[a-zA-Z]/.test(s)?s.split(/(\s+)/):s.split('');
+  for(var i=0;i<parts.length;i++){var tt=line+parts[i];if(ctx.measureText(tt).width>maxW&&line.trim()){out.push(line.trim());line=parts[i].trimStart?parts[i].trimStart():parts[i];}else line=tt;}
+  if(line.trim())out.push(line.trim());return out;
+}
+function drawSilhouette(){
+  var y0=H*0.885,col='rgb(3,4,10)';
+  if(!document.body.classList.contains('viewonly')&&!document.getElementById('showBar').classList.contains('autohide')){try{var br=document.getElementById('showBar').getBoundingClientRect(),cr=canvas.getBoundingClientRect();if(br.top>0)y0=Math.min(y0,br.top-cr.top-H*0.05);}catch(e){}}
+  y0=Math.max(H*0.6,y0);
+  var lowK=horizonMode?showE((viewAlt-30)/35):0;y0+=(H-y0)*0.7*lowK;   // looking up → the ground slips down
+  if(skyShow)skyShow.hillY=y0-H*0.05*(1-0.6*lowK);
+  ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,y0+H*0.03);
+  for(var x=0;x<=W;x+=W/40){var u=x/W;ctx.lineTo(x,y0+H*(0.035*Math.cos(u*3.1+0.4)+0.012*Math.sin(u*11.0)));}
+  ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(120,140,190,0.10)';ctx.lineWidth=1;ctx.stroke();
+  function gy(x){var u=x/W;return y0+H*(0.035*Math.cos(u*3.1+0.4)+0.012*Math.sin(u*11.0));}
+  var s=Math.max(0.55,Math.min(1.3,H/700))*(1-0.4*lowK);
+  // 🔭 telescope on a tripod
+  var tx=W*0.70,ty=gy(tx);
+  ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineWidth=3.2*s;
+  ctx.beginPath();ctx.moveTo(tx,ty-64*s);ctx.lineTo(tx-24*s,ty+2);ctx.moveTo(tx,ty-64*s);ctx.lineTo(tx+22*s,ty+2);ctx.moveTo(tx,ty-64*s);ctx.lineTo(tx+3*s,ty+2);ctx.stroke();
+  ctx.save();ctx.translate(tx,ty-70*s);ctx.rotate(-0.62);ctx.fillStyle=col;
+  ctx.fillRect(-34*s,-6*s,74*s,12*s);ctx.fillRect(40*s,-8*s,10*s,16*s);ctx.fillRect(-44*s,-3.5*s,12*s,7*s);ctx.restore();
+  ctx.beginPath();ctx.arc(tx,ty-68*s,6*s,0,6.2832);ctx.fill();
+  // 🐾 three cats, seen from behind, looking up (big sister grey in the middle)
+  function cat(cx,sz,tail){var b=gy(cx);ctx.save();ctx.translate(cx,b);ctx.scale(sz*s,sz*s);ctx.fillStyle=col;
+    ctx.beginPath();ctx.ellipse(0,-18,15,20,0,0,6.2832);ctx.fill();                      // body
+    ctx.beginPath();ctx.ellipse(0,-44,11,10,0,0,6.2832);ctx.fill();                      // head, tilted up
+    ctx.beginPath();ctx.moveTo(-10,-48);ctx.lineTo(-8,-63);ctx.lineTo(-2,-52);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(10,-48);ctx.lineTo(8,-63);ctx.lineTo(2,-52);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(10*tail,-4);ctx.quadraticCurveTo(30*tail,-2,26*tail,-22);ctx.stroke();
+    ctx.restore();}
+  cat(W*0.38,0.95,1);cat(W*0.43,1.12,-1);cat(W*0.48,0.95,1);
+  ctx.restore();
+}
+function drawShow(){
+  var now=performance.now(),dt=Math.min(100,now-skyShow.last);skyShow.last=now;
+  if(!skyShow.paused){skyShow.T+=dt;skyShow.G+=dt;}
+  showIdle(dt);
+  if(skyShow.T>=SHOW_MS){showNext();}
+  var it=skyShow.list[skyShow.idx];if(!it)return;
+  var tt=skyShow.T,a=showE((tt-3200)/2000)*(1-showE((tt-(SHOW_MS-2400))/2000));
+  if(!fly&&!skyShow.paused&&horizonMode&&tt>3600){viewAz=(viewAz+dt*0.0006)%360;}
+  if(!fly&&horizonMode&&it.k==='c'){                                          // gently fit the figure above the hill (no jumps)
+    var nm2=(it.m&&it.m.group)||[it.c.n],top=1e9,bot=-1e9,lf=1e9,rt=-1e9,off=0;
+    nm2.forEach(function(nm){var g=conByName[nm];if(g)g.lines.forEach(function(vs){vs.forEach(function(v){if(project(v[0],v[1],v[2])){if(P.y<top)top=P.y;if(P.y>bot)bot=P.y;if(P.x<lf)lf=P.x;if(P.x>rt)rt=P.x;}else off++;});});});
+    var hy=(skyShow.hillY||H*0.83)-14,cyT=(skyShow.capY||150)+6,k=Math.min(1,dt/16);
+    if(bot>-1e9){
+      var over=bot>hy,under=top<cyT,wide=(lf<12||rt>W-12);
+      var capped=viewAlt>=79.5;
+      if(over&&!under&&!capped)viewAlt=Math.min(80,viewAlt+0.05*k*Math.min(4,(bot-hy)/25+0.4));
+      else if(under&&!over&&viewAlt>8)viewAlt-=0.04*k;
+      if((over&&under)||(over&&capped)||wide||off>0)fov=Math.min(160,fov*(1+0.004*k));
+    }
+  }       // the sky turns very slowly
+  // ☄️ slow meteors (no flash: a soft ramp up and down over ~1.2 s)
+  if(!skyShow.paused){skyShow.nextMet-=dt;if(skyShow.nextMet<=0){skyShow.nextMet=20000+Math.random()*20000;var an=0.35+Math.random()*0.5;skyShow.met.push({x:W*(0.15+Math.random()*0.7),y:H*(0.08+Math.random()*0.3),dx:Math.cos(an)*(Math.random()<0.5?1:-1),dy:Math.sin(an),L:Math.min(W,H)*(0.18+Math.random()*0.12),t:0});}}
+  skyShow.met=skyShow.met.filter(function(m){if(!skyShow.paused)m.t+=dt;var k=m.t/1300;if(k>=1)return false;
+    var e=showE(k),hx=m.x+m.dx*m.L*e,hy=m.y+m.dy*m.L*e,tl=m.L*0.45*Math.sin(Math.PI*Math.min(1,k*1.2)),al=Math.sin(Math.PI*k)*0.75;
+    var g=ctx.createLinearGradient(hx,hy,hx-m.dx*tl,hy-m.dy*tl);g.addColorStop(0,'rgba(255,250,235,'+al.toFixed(3)+')');g.addColorStop(1,'rgba(180,200,255,0)');
+    ctx.strokeStyle=g;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx-m.dx*tl,hy-m.dy*tl);ctx.stroke();return true;});
+  drawSilhouette();
+  // constellation lines (gold, fading in and out)
+  if(it.k==='c'&&a>0){
+    var names=(it.m&&it.m.group)||[it.c.n];
+    ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='rgba(255,215,0,0.9)';ctx.lineWidth=2.2;ctx.shadowColor='rgba(255,200,80,0.6)';ctx.shadowBlur=8;
+    ctx.beginPath();names.forEach(function(nm){var g=conByName[nm];if(g)g.lines.forEach(function(vs){pathVecs(vs,false);});});ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle='rgba(255,240,200,0.95)';names.forEach(function(nm){var g=conByName[nm];if(g)g.lines.forEach(function(vs){[vs[0],vs[vs.length-1]].forEach(function(v){if(project(v[0],v[1],v[2])){ctx.beginPath();ctx.arc(P.x,P.y,2.2,0,6.2832);ctx.fill();}});});});ctx.restore();
+  }
+  if(it.k==='p'&&a>0&&project(it.b.x,it.b.y,it.b.z)){ctx.save();ctx.globalAlpha=a*0.8;ctx.strokeStyle='rgba(255,215,0,0.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(P.x,P.y,22,0,6.2832);ctx.stroke();ctx.restore();}
+  if(document.body.classList.contains('viewonly')||a<=0)return;
+  // caption at the top
+  var ja,en,tl,te;
+  if(it.k==='c'){var c=it.c;tl=(it.m&&it.m.tja)||((c.ja||'')+'');te=(it.m&&it.m.ten)||c.n;
+    ja=it.m?it.m.ja:it.h[0];en=it.m?it.m.en:it.h[1];if(!it.m){tl=(c.ja||c.n);}}
+  else{var b=it.b,ph=SHOW_PLANET[b.k];tl='🪐 '+b.ja;te='🪐 '+b.n;ja=ph[0];en=ph[1];}
+  var maxW=Math.min(W-40,760),cy=60;
+  ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';
+  var title=labelLang==='en'?te:labelLang==='ja'?tl:tl+'  '+te.replace('🪐 ','');
+  ctx.fillStyle='rgba(255,215,0,0.95)';ctx.font='bold '+(W<640?17:22)+'px "Segoe UI",sans-serif';
+  showWrap(title,maxW).forEach(function(l){ctx.fillText(l,W/2,cy);cy+=W<640?22:28;});
+  cy+=4;ctx.font=(W<640?13:15)+'px "Segoe UI",sans-serif';ctx.fillStyle='rgba(235,235,255,0.92)';ctx.shadowColor='rgba(0,0,0,0.9)';ctx.shadowBlur=6;
+  var body=labelLang==='en'?[en]:labelLang==='ja'?[ja]:[ja,en];
+  body.forEach(function(s,bi){if(bi===1){ctx.fillStyle='rgba(200,210,240,0.8)';ctx.font=(W<640?12:13)+'px "Segoe UI",sans-serif';cy+=4;}
+    showWrap(s,maxW).forEach(function(l){ctx.fillText(l,W/2,cy);cy+=W<640?18:21;});});
+  skyShow.capY=cy+10;
+  if(it.k==='c'&&it.m){ctx.fillStyle='rgba(170,180,210,0.6)';ctx.font='11px "Segoe UI",sans-serif';ctx.fillText(labelLang==='en'?'A story that has been passed down':'伝わっているお話です',W/2,cy+4);}
+  ctx.restore();
+}
+
 function animate(){
   var nowT=performance.now();
   if(lite&&nowT-lastDraw<31){requestAnimationFrame(animate);return;}
@@ -3291,6 +3521,7 @@ function animate(){
   if(mode==='sky'){
     stepFly();
     drawNightSky();
+    if(skyShow)drawShow();
     var where=horizonMode?(fmtJST(obsDate)+' | Az '+Math.round(viewAz)+'° Alt '+Math.round(viewAlt)+'°'):('Center RA '+fmtRA(viewRA)+' Dec '+fmtDec(viewDec));
     document.getElementById('hud').textContent='View: '+Math.round(fov)+'° | '+where
       +' | Stars: '+(drawNightSky.shown||0)+' / '+realStars.length+(dsoMode!=='off'?' | Deep sky: '+dsoShown:'')+(lite?' | 🪶':'')+' | '+(timePaused?'⏸ paused':'×'+timeSpeed)+(horizonMode?' | Sun alt '+sunAlt.toFixed(0)+'°':'');
