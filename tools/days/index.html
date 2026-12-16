@@ -8,14 +8,27 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
 <style>
 :root{--E:cubic-bezier(.22,1,.36,1);--bg:#030805;--ink:#d8ffd0;--sub:#8fbf8a;--line:#39ff1433;--card:#06120acc;--acc:#39ff14;--pink:#ff8ac8;--gold:#ffd36a;--calm:#9fb8d8}
-body.light{--bg:#f2efe8;--ink:#1f2a20;--sub:#5a6a58;--line:#2a6a3e33;--card:#ffffffdd;--acc:#1f7a3a;--pink:#c23c86;--gold:#9a6a00;--calm:#4a6a8a}
+body.kaisei{--bg:#f2f8fc;--ink:#1c2b36;--sub:#5d7180;--line:#0090b833;--card:#ffffffe6;--acc:#0090b8;--pink:#c23c86;--gold:#9a6a00;--calm:#3d6a8a}
+body.yasashii{--bg:#faf5ea;--ink:#3b2f24;--sub:#7a6a58;--line:#8a5a3c33;--card:#fffdf7e6;--acc:#8a5a3c;--pink:#b8487e;--gold:#946200;--calm:#5a6a80}
+body.shinryoku{--bg:#f3f8f0;--ink:#24331f;--sub:#5f7357;--line:#4f8a3a33;--card:#ffffffe6;--acc:#4f8a3a;--pink:#b8487e;--gold:#8a6a00;--calm:#3d6a7a}
+body.hoshi{--bg:#0e1630;--ink:#e6e9f5;--sub:#9aa3c4;--line:#e6c46a33;--card:#17213fe6;--acc:#e6c46a;--pink:#ff9ccf;--gold:#ffd36a;--calm:#8fb4ff}
+body.yugure{--bg:#221722;--ink:#f2e6e0;--sub:#b8a19c;--line:#e0915a33;--card:#2e1f2be6;--acc:#e0915a;--pink:#ff9cc0;--gold:#f2c46a;--calm:#c9a0e0}
+body.hotaru{--bg:#030805;--ink:#d8ffd0;--sub:#8fbf8a;--line:#39ff1433;--card:#06120acc;--acc:#39ff14;--pink:#ff8ac8;--gold:#ffd36a;--calm:#9fb8d8}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(110px,170px));gap:10px 12px;justify-content:center;margin:16px auto 0}
+.themes .tcap{grid-column:1/-1;font-size:12.5px;color:var(--sub);padding-left:4px}
+.thb{min-height:52px;width:100%;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;font-size:15px;cursor:pointer;transition:transform .35s var(--E),border-color .3s,box-shadow .35s var(--E)}
+.thb:hover{border-color:var(--acc);transform:translateY(-2px)}
+.thb:active{transform:translateY(1px)}
+.thb.on{border:2px solid var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent);font-weight:bold}
+.thb:focus-visible,.tg:focus-visible,.home:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (max-width:520px){.themes{grid-template-columns:repeat(3,1fr);gap:8px;width:94%}.thb{font-size:13.5px;padding:0 4px}}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:'Hiragino Sans','Yu Gothic','Meiryo',sans-serif;min-height:100vh;transition:background .6s var(--E),color .6s var(--E)}
 button,input,select{font:inherit;color:inherit}
 header{display:flex;align-items:center;gap:7px;padding:10px 16px;flex-wrap:wrap}
-.home{font:12px 'Courier New',monospace;opacity:.7;color:inherit;text-decoration:none}.home:hover{opacity:1;color:var(--acc)}
+.home{display:inline-flex;align-items:center;min-height:48px;font:12px 'Courier New',monospace;opacity:.7;color:inherit;text-decoration:none}.home:hover{opacity:1;color:var(--acc)}
 .sp{margin-right:auto}
-.tg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 11px;font:12px 'Courier New',monospace;cursor:pointer;white-space:nowrap;transition:border-color .3s}
+.tg{min-height:48px;min-width:48px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px;font:12px 'Courier New',monospace;cursor:pointer;white-space:nowrap;transition:border-color .3s}
 .tg:hover{border-color:var(--acc)}
 h1{text-align:center;font:bold clamp(22px,4.4vw,34px) 'Courier New',monospace;letter-spacing:5px;color:var(--acc);margin-top:10px}
 .lead{text-align:center;color:var(--sub);font-size:13px;line-height:1.8;margin:6px 16px 0}
@@ -76,19 +89,19 @@ footer{text-align:center;font-size:11px;color:var(--sub);padding:20px 10px 30px}
 <body>
 <header>
   <a class="home" href="../">← Meridi Tools</a><span class="sp"></span>
-  <button class="tg" id="tInfo">v1.0.0</button>
+  <button class="tg" id="tInfo">v1.1.0</button>
   <button class="tg" id="tLang">🌐 EN</button>
-  <button class="tg" id="tTheme">☀️</button>
 </header>
 <h1>📅 <span id="tTitle"></span></h1>
 <p class="lead" id="tLead"></p>
+<div class="themes" id="themes" role="group"></div>
 <div class="tabs" id="tabs"></div>
 <div class="wrap">
   <div class="panel" id="form"></div>
   <div class="panel"><h2 id="hRight"></h2><div id="right"></div></div>
 </div>
 <div id="toast"></div>
-<footer>© 2026 Meridi Brand · <span id="fVer">Meridi Days v1.0.0</span> · 🐾 Built by one person and three cats</footer>
+<footer>© 2026 Meridi Brand · <span id="fVer">Meridi Days v1.1.0</span> · 🐾 Built by one person and three cats</footer>
 
 <script>
 (() => {
@@ -98,7 +111,11 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return nu
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
 const LS = 'meridi_days_v1';
 let lang = lsGet('meridiplay_lang') || ((navigator.language || 'en').startsWith('ja') ? 'ja' : 'en');
-let theme = lsGet('meridiplay_theme') === 'light' ? 'light' : 'dark';
+const TH = [['kaisei','☀️','快晴','Clear Sky'],['yasashii','🍵','やさしい','Gentle'],['shinryoku','🌿','新緑','Fresh Green'],['hoshi','🌙','星あかり','Starlight'],['yugure','🌇','夕暮れ','Dusk'],['hotaru','✨','蛍火','Firefly']];
+const IDS = TH.map(x => x[0]);
+let theme = lsGet('meridi_theme');
+if (!IDS.includes(theme)) theme = lsGet('meridiplay_theme') === 'light' ? 'yasashii' : 'hotaru';
+const thBtn = x => `<button class="thb${x[0]===theme?' on':''}" data-th="${x[0]}" aria-pressed="${x[0]===theme}">${x[1]} ${J()?x[2]:x[3]}</button>`;
 const J = () => lang === 'ja';
 const t = (ja, en) => J() ? ja : en;
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -394,10 +411,13 @@ function calc(){
 
 // ---------- render ----------
 function render(){
-  document.body.classList.toggle('light', theme === 'light'); document.documentElement.lang = J() ? 'ja' : 'en';
+  IDS.forEach(c => document.body.classList.toggle(c, c === theme));
+  $('themes').setAttribute('aria-label', t('テーマ','Theme'));
+  $('themes').innerHTML = `<span class="tcap">${t('☀ 明るい','☀ Bright')}</span>` + TH.slice(0,3).map(thBtn).join('') + `<span class="tcap">${t('🌙 暗い','🌙 Dark')}</span>` + TH.slice(3).map(thBtn).join('');
+  document.documentElement.lang = J() ? 'ja' : 'en';
   $('tTitle').textContent = 'DAYS';
   $('tLead').innerHTML = t('あと何日・記念日・うちの子・月命日・日数・和暦を、1ページで。<br>入れた日付は、この端末の中だけに保存されます（通信なし・登録なし）。','Countdowns, anniversaries, pets, memorial days, days between dates and Japanese eras — in one page.<br>Everything stays on this device (no upload, no sign-up).');
-  $('tLang').textContent = J() ? '🌐 EN' : '🌐 日本語'; $('tTheme').textContent = theme === 'light' ? '🌙' : '☀️';
+  $('tLang').textContent = J() ? '🌐 EN' : '🌐 日本語';
   $('tabs').innerHTML = TABS.map(x => `<button class="tab${x.k === tab ? ' on' : ''}" data-k="${x.k}">${x.i} ${J() ? x.ja : x.en}</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { editId = null; setTab(b.dataset.k); });
   $('form').innerHTML = formHTML(); bindForm();
@@ -406,8 +426,8 @@ function render(){
   if (isCards){ $('right').innerHTML = cardsHTML(); bindCards(); } else calc();
 }
 $('tLang').onclick = () => { lang = J() ? 'en' : 'ja'; lsSet('meridiplay_lang', lang); render(); };
-$('tTheme').onclick = () => { theme = theme === 'light' ? 'dark' : 'light'; lsSet('meridiplay_theme', theme); render(); };
-$('tInfo').onclick = () => alert(t('📅 Meridi Days v1.0.0\n\n・6つのタブ：あと何日／記念日／うちの子／月命日・命日／日数・曜日／和暦・年齢・干支\n・カードは端末の中だけに保存\n・📅 でカレンダーに追加（毎年・毎月のくり返し）\n・アドレスに #countdown などを付けると、そのタブで開きます','📅 Meridi Days v1.0.0\n\n• 6 tabs: countdown / anniversary / our pet / memorial / days between / era, age & zodiac\n• Cards are saved on this device only\n• 📅 adds to your calendar (yearly / monthly repeat)\n• Add #countdown etc. to the address to open a tab directly'));
+$('themes').addEventListener('click', e => { const b = e.target.closest('.thb'); if (!b) return; theme = b.dataset.th; lsSet('meridi_theme', theme); lsSet('meridiplay_theme', ['hoshi','yugure','hotaru'].includes(theme) ? 'dark' : 'light'); render(); const nb = document.querySelector(`.thb[data-th="${theme}"]`); if (nb) nb.focus(); });
+$('tInfo').onclick = () => alert(t('📅 Meridi Days v1.1.0\n\n🎨 v1.1.0：テーマが6つに（☀️ 快晴・🍵 やさしい・🌿 新緑／🌙 星あかり・🌇 夕暮れ・✨ 蛍火）。Meridi Tools・Forecast と同じ色で開きます\n\n・6つのタブ：あと何日／記念日／うちの子／月命日・命日／日数・曜日／和暦・年齢・干支\n・カードは端末の中だけに保存\n・📅 でカレンダーに追加（毎年・毎月のくり返し）\n・アドレスに #countdown などを付けると、そのタブで開きます','📅 Meridi Days v1.1.0\n\n🎨 v1.1.0: 6 themes (☀️ Clear Sky · 🍵 Gentle · 🌿 Fresh Green / 🌙 Starlight · 🌇 Dusk · ✨ Firefly), shared with Meridi Tools and Forecast\n\n• 6 tabs: countdown / anniversary / our pet / memorial / days between / era, age & zodiac\n• Cards are saved on this device only\n• 📅 adds to your calendar (yearly / monthly repeat)\n• Add #countdown etc. to the address to open a tab directly'));
 setInterval(() => { if (tab === 'countdown' && !editId) { const r = $('right'); if (r) { r.innerHTML = cardsHTML(); bindCards(); } } }, 30000);
 render();
 })();
