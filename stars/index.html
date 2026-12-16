@@ -3420,10 +3420,13 @@ function showNext(){
   var n=document.getElementById('showNow');if(n)n.textContent=(skyShow.idx+1)+' / '+skyShow.list.length;
 }
 function showE(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
-function showWrap(s,maxW){                                       // wraps both English (spaces) and Japanese (any char)
-  var out=[],line='',parts=/[a-zA-Z]/.test(s)?s.split(/(\s+)/):s.split('');
-  for(var i=0;i<parts.length;i++){var tt=line+parts[i];if(ctx.measureText(tt).width>maxW&&line.trim()){out.push(line.trim());line=parts[i].trimStart?parts[i].trimStart():parts[i];}else line=tt;}
-  if(line.trim())out.push(line.trim());return out;
+function showWrap(s,maxW){                                       // Latin words stay whole; Japanese can break between any characters
+  var out=[],line='',parts=s.match(/[A-Za-z0-9\u00C0-\u024F'’".,:;!?()\-*&\/]+|\s+|[\s\S]/g)||[];
+  for(var i=0;i<parts.length;i++){var tt=line+parts[i];
+    if(ctx.measureText(tt).width>maxW&&line.trim()){out.push(line.trim());line=/^\s+$/.test(parts[i])?'':parts[i];}
+    else line=tt;}
+  if(line.trim())out.push(line.trim());
+  return out.map(function(l){if(ctx.measureText(l).width<=maxW)return l;var r='';for(var c of l){if(ctx.measureText(r+c+'…').width>maxW)return r+'…';r+=c;}return r;});
 }
 function drawSilhouette(){
   var y0=H*0.885,col='rgb(3,4,10)';
@@ -3496,17 +3499,21 @@ function drawShow(){
   if(it.k==='c'){var c=it.c;tl=(it.m&&it.m.tja)||((c.ja||'')+'');te=(it.m&&it.m.ten)||c.n;
     ja=it.m?it.m.ja:it.h[0];en=it.m?it.m.en:it.h[1];if(!it.m){tl=(c.ja||c.n);}}
   else{var b=it.b,ph=SHOW_PLANET[b.k];tl='🪐 '+b.ja;te='🪐 '+b.n;ja=ph[0];en=ph[1];}
-  var maxW=Math.min(W-40,760),cy=60;
+  var small=W<640,maxW=Math.min(W-(small?28:40),760),cy=small?46:60,L=[];
   ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';
-  var title=labelLang==='en'?te:labelLang==='ja'?tl:tl+'  '+te.replace('🪐 ','');
-  ctx.fillStyle='rgba(255,215,0,0.95)';ctx.font='bold '+(W<640?17:22)+'px "Segoe UI",sans-serif';
-  showWrap(title,maxW).forEach(function(l){ctx.fillText(l,W/2,cy);cy+=W<640?22:28;});
-  cy+=4;ctx.font=(W<640?13:15)+'px "Segoe UI",sans-serif';ctx.fillStyle='rgba(235,235,255,0.92)';ctx.shadowColor='rgba(0,0,0,0.9)';ctx.shadowBlur=6;
+  var tf='bold '+(small?16:22)+'px "Segoe UI",sans-serif',bf=(small?13:15)+'px "Segoe UI",sans-serif',ef=(small?11.5:13)+'px "Segoe UI",sans-serif';
+  var titles=labelLang==='en'?[te]:labelLang==='ja'?[tl]:[tl,te.replace('🪐 ','')];
+  titles.forEach(function(s,ti){ctx.font=ti?'bold '+(small?13:17)+'px "Segoe UI",sans-serif':tf;var f=ctx.font;showWrap(s,maxW).forEach(function(l){L.push([l,f,ti?'rgba(255,225,120,0.9)':'rgba(255,215,0,0.97)',ti?(small?18:23):(small?21:28)]);});});
+  L.push(['',bf,'',4]);
   var body=labelLang==='en'?[en]:labelLang==='ja'?[ja]:[ja,en];
-  body.forEach(function(s,bi){if(bi===1){ctx.fillStyle='rgba(200,210,240,0.8)';ctx.font=(W<640?12:13)+'px "Segoe UI",sans-serif';cy+=4;}
-    showWrap(s,maxW).forEach(function(l){ctx.fillText(l,W/2,cy);cy+=W<640?18:21;});});
-  skyShow.capY=cy+10;
-  if(it.k==='c'&&it.m){ctx.fillStyle='rgba(170,180,210,0.6)';ctx.font='11px "Segoe UI",sans-serif';ctx.fillText(labelLang==='en'?'A story that has been passed down':'伝わっているお話です',W/2,cy+4);}
+  body.forEach(function(s,bi){ctx.font=bi?ef:bf;var f=ctx.font;if(bi)L.push(['',f,'',4]);showWrap(s,maxW).forEach(function(l){L.push([l,f,bi?'rgba(205,215,240,0.85)':'rgba(240,240,255,0.95)',bi?(small?16:19):(small?18:21)]);});});
+  if(it.k==='c'&&it.m)L.push([labelLang==='en'?'A story that has been passed down':'伝わっているお話です','11px "Segoe UI",sans-serif','rgba(170,180,210,0.7)',16]);
+  var hgt=L.reduce(function(s,x){return s+x[3];},0),wd=0;L.forEach(function(x){ctx.font=x[1];wd=Math.max(wd,ctx.measureText(x[0]).width);});
+  var px=Math.max(6,(W-wd)/2-14),py=cy-(small?20:26),pw=Math.min(W-12,wd+28),ph=hgt+(small?14:18);px=(W-pw)/2;
+  ctx.fillStyle='rgba(2,3,14,0.84)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,14);else ctx.rect(px,py,pw,ph);ctx.fill();   // a soft dark panel so star names underneath don't get in the way
+  ctx.shadowColor='rgba(0,0,0,0.9)';ctx.shadowBlur=4;
+  L.forEach(function(x){if(x[0]){ctx.font=x[1];ctx.fillStyle=x[2];ctx.fillText(x[0],W/2,cy);}cy+=x[3];});
+  skyShow.capY=py+ph+6;
   ctx.restore();
 }
 
