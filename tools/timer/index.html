@@ -16,8 +16,8 @@ body.hotaru{--bg:#030805;--ink:#d8ffd0;--sub:#8fbf8a;--line:#39ff1433;--card:#06
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Hiragino Sans','Yu Gothic','Meiryo',sans-serif;overflow:hidden;transition:background .8s var(--E)}
 a{color:inherit;text-decoration:none}
-header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:7px;padding:10px 16px;transition:opacity .6s var(--E);flex-wrap:wrap}
-.home{display:inline-flex;align-items:center;min-height:48px;font:12px 'Courier New',monospace;opacity:.7}.home:hover{opacity:1;color:var(--acc)}
+header{position:fixed;top:0;left:0;right:0;z-index:20;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 88%,transparent) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,transparent 100%);padding-bottom:22px!important;display:flex;align-items:center;gap:7px;padding:10px 16px;transition:opacity .6s var(--E);flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;min-height:48px;font:13px 'Courier New',monospace;opacity:.85;color:var(--ink)}.home:hover{opacity:1;color:var(--acc)}
 .brand{margin-right:auto;font:bold 16px 'Courier New',monospace;letter-spacing:4px;color:var(--acc)}
 .tg{min-height:48px;min-width:48px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:6px 14px;font:12px 'Courier New',monospace;cursor:pointer;white-space:nowrap}
 .tg:hover{border-color:var(--acc)}
@@ -28,6 +28,7 @@ body.keep.run #stage{padding:var(--hdrH,64px) 12px calc(var(--panH,200px) + 12px
 body.keep.run .mini{display:none}
 body.keep.run .team .pm{opacity:1!important}
 .in input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
+.in:has(input[type=checkbox]){min-height:48px;padding:0 10px;margin-left:10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;gap:8px;color:var(--ink)}
 .mini{position:fixed;left:50%;bottom:18px;transform:translate(-50%,12px);z-index:18;display:flex;gap:14px;opacity:0;pointer-events:none;transition:opacity .6s var(--E),transform .6s var(--E)}
 body.run .mini{opacity:.35;pointer-events:auto;transform:translate(-50%,0)}
 body.run.awake .mini{opacity:1}
@@ -132,18 +133,18 @@ body.paused #disp{opacity:.55}
 <header>
   <a class="home" href="https://meridibrand.com/tools/">← Meridi Tools</a>
   <div class="brand">MERIDITIMER</div>
-  <button class="tg" id="tInfo" title="About MeridiTimer">v1.0.1</button>
+  <button class="tg" id="tInfo" title="About MeridiTimer">v1.0.2</button>
   <button class="tg" id="tFull">⛶</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tLang">🌐 EN</button>
 </header>
 <div class="info" id="info"><div class="ibox">
-  <div class="ih"><b>⏱ MeridiTimer</b><span>v1.0.1</span><button class="tg" id="iClose">✕</button></div>
+  <div class="ih"><b>⏱ MeridiTimer</b><span>v1.0.2</span><button class="tg" id="iClose">✕</button></div>
   <p id="iP"></p>
   <div class="ifam" id="iFam"></div>
   <div class="icof"><p id="iCof"></p><a href="https://buymeacoffee.com/meridius" target="_blank" rel="noopener">☕ Buy Me a Coffee</a></div>
   <div class="ilinks"><a href="https://github.com/meridi-support/meridi-square/discussions" target="_blank" rel="noopener">💬 Feedback</a> · <a href="https://github.com/meridi-support" target="_blank" rel="noopener">🐱 GitHub</a> · <a href="https://meridistore.booth.pm/" target="_blank" rel="noopener">🛒 BOOTH</a> · <a href="https://meridius4.gumroad.com/" target="_blank" rel="noopener">🛒 Gumroad</a> · <a href="mailto:meridisupport@gmail.com">✉️ Contact</a></div>
-  <div class="icopy">© 2026 Meridi Brand · No Ads. No Subscriptions. Just Time. 🐾<br>⏳ v1.0.1：6テーマ・本物みたいな砂時計・スコアボードが切れないように</div>
+  <div class="icopy">© 2026 Meridi Brand · No Ads. No Subscriptions. Just Time. 🐾<br>⏳ v1.0.2：上の文字を読みやすく・チェックの間を広く／v1.0.1：6テーマ・本物みたいな砂時計・スコアボードが切れないように</div>
 </div></div>
 
 <div id="stage"><div id="fitbox">
