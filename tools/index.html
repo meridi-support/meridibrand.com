@@ -77,7 +77,7 @@ footer{text-align:center;padding:16px;font:11px 'Courier New',monospace;color:va
 <header>
   <a class="home" href="https://meridibrand.com/">← Meridi Brand</a>
   <span class="sp"></span>
-  <button class="tg" id="tInfo">v1.4.0</button>
+  <button class="tg" id="tInfo">v1.4.1</button>
   <button class="tg" id="tLang"></button>
 </header>
 
@@ -111,12 +111,12 @@ footer{text-align:center;padding:16px;font:11px 'Courier New',monospace;color:va
   </div>
 </main>
 <div class="info" id="info"><div class="ibox">
-  <div class="ih"><b>🧰 Meridi Tools</b><span>v1.4.0</span><button class="tg" id="iClose">✕</button></div>
+  <div class="ih"><b>🧰 Meridi Tools</b><span>v1.4.1</span><button class="tg" id="iClose">✕</button></div>
   <div class="mani" id="mani"></div>
   <div class="itag">No Ads. No Subscriptions. Just Tools.</div>
   <div class="icl" id="iCl"></div>
 </div></div>
-<footer>© 2026 Meridi Brand · Meridi Tools v1.4.0 · 🐾 Built by one person and three cats</footer>
+<footer>© 2026 Meridi Brand · Meridi Tools v1.4.1 · 🐾 Built by one person and three cats</footer>
 
 <script>
 (() => {
@@ -136,30 +136,30 @@ const TOOLS = [
   { ic:'💸', url:'split/', name:['割り勘・精算＆チップ','Split Bill & Tip'],
     d:['金額÷人数のかんたん割り勘、100 円・500 円単位の切り上げ、払った人に ✅。誰が誰にいくら払うかを、いちばん少ない回数で。海外のチップの目安も。忘年会・飲み会の幹事さんに。','Quick split, round up for easy cash, tick off who paid — and who owes whom in the fewest payments. Plus a tipping guide by country.'],
     chips:['⚡ かんたん','✅','Tip','忘年会'], k:'split bill splitter tip tipping calculator settle up warikan 割り勘 わりかん 精算 チップ 幹事 忘年会 新年会 飲み会 コート代 集金' },
+  { ic:'📇', url:'punch/', name:['Punch — 勤怠と時給計算','Punch — Timecard & Pay'],
+    d:['時給と働いた日・時間を入れるだけで、深夜・残業・休日出勤の割増を分けて、今月の給料の目安を出します。シフト表が出たら Shift＋クリックでまとめて予定、仕事が終わったら「✅ 予定どおり」を 1 回押すだけ。掛け持ちも、世界の 32 通貨も。','Enter your wage and the hours you work — night, overtime and holiday premiums are split out and you see this month’s pay at a glance. Shift-click to plan a whole rota, then one tap when you clock out. Multiple jobs, 32 currencies.'],
+    chips:['1 tap','🇯🇵 JP / Custom','32 💱','CSV'], k:'punch timecard time card timesheet hourly wage pay calculator shift overtime night premium holiday multiple jobs currency 勤怠 時給 給料 計算 深夜 残業 休日出勤 シフト 掛け持ち バイト パート' },
+  { ic:'🌤', url:'forecast/', name:['Forecast — 払う予定と手元のお金の見通し','Forecast — Payment & Cash Outlook'],
+    d:['分割払い・家賃・税金・日々の出費を入れると、この先いつ・いくら残りそうかを天気予報のように見通します。日ごとに動くグラフ、残しておきたい額の赤い線、3か月ごとの貯金目標。入れた数字から出す目安で、お金の助言ではありません。データはこの端末の中だけ、JSON・CSV で持ち出せます。実際の暮らしをもとに、AI と一緒に試行錯誤して作りました。','Add installments, rent, taxes and everyday spending to see how much you are likely to have left, and when — like a weather forecast. A day-by-day chart, a red line for money you want to keep, and quarterly savings goals. An estimate from your own numbers, not financial advice. Data stays on this device; export to JSON or CSV anytime. Built from real life, by trial and error together with AI. (Japanese only for now)'],
+    chips:['📈 Daily','🎯 Goals','🎨 6 themes','JSON / CSV'], k:'forecast budget cash flow money outlook installment loan payoff rent tax savings goal 家計 見通し 分割 ローン 返済 家賃 税金 固定資産税 住民税 自動車税 貯金 目標 出費 手取り 予報' },
   { ic:'⏱', url:'timer/', name:['タイマー＆スコアボード','Timer & Scoreboard'],
     d:['F1・アイスホッケー・バスケ・陸上・パタパタ時計・砂時計の 6 つの見た目。カウントダウン、ラップ付きストップウォッチ、タバタや HIIT のインターバル、2 チームのスコアボード。','Six looks — F1, hockey, basketball, track, flip clock, hourglass. Countdown, lap stopwatch, Tabata / HIIT intervals and a two-team scoreboard.'],
     chips:['F1','HIIT','Tabata','Scoreboard'], k:'timer stopwatch countdown interval tabata hiit boxing scoreboard タイマー ストップウォッチ インターバル スコア' },
-  { ic:'✂️', url:'text/', name:['テキスト整形','Text Cleaner'],
-    d:['Google Maps の住所を半角に、コードに混ざる見えない文字（ゼロ幅スペースなど）を色付きで見つけて消す、PDF の改行を直す、文字数を数える。文章は端末の外に出ません。','Fix full-width addresses, find & remove invisible characters (zero-width spaces, BOM, smart quotes), join PDF line breaks, count characters. Nothing is uploaded.'],
-    chips:['全角⇔半角','ZWSP','Regex','Accents'], k:'text cleaner full-width half-width zenkaku hankaku invisible zero width space bom regex accent 全角 半角 住所 見えない 文字数' },
+  { ic:'📅', url:'days/', name:['Days — あと何日・記念日','Days — Countdown & Anniversaries'],
+    d:['大会や旅行まであと何日、お付き合いや結婚の記念日（○日目・○周年）、うちの子のお家記念日と人間でいうと何歳、月命日、2つの日付の間の日数、和暦・年齢・干支まで、日付のことを1ページで。カレンダーにも入れられます。','Countdowns to trips and big days, anniversaries (day 1,000, 5th year…), your pet’s gotcha day and age in human years, memorial days, days between two dates, and Japanese era, age & zodiac — all in one page. Add any of them to your calendar.'],
+    chips:['6 tabs','📅 .ics','🐾 Pets','🎨 6 themes'], k:'days countdown anniversary days until how many days pet gotcha day birthday age human years memorial date calculator weekday era japanese zodiac ics calendar あと何日 カウントダウン 記念日 付き合って何日 結婚記念日 うちの子 ペット 年齢 月命日 命日 日数 曜日 和暦 干支 年齢計算' },
   { ic:'🎲', url:'dice/', name:['TRPG ダイス','TRPG Dice Roller'],
     d:['2d6+3、4d6kh3、d20 の有利・不利、クトゥルフ第 7 版の技能判定、爆発ダイス。確率のグラフ付き。6 面ダイスは桃鉄風の立体でころころ転がります。','2d6+3, 4d6kh3, d20 advantage / disadvantage, Call of Cthulhu 7e skill rolls, exploding dice — with live probability charts and 3D rolling d6.'],
     chips:['D&D','CoC 7e','d20','Probability'], k:'dice roller trpg d20 d6 dnd d&d call of cthulhu coc advantage probability ダイス サイコロ クトゥルフ' },
+  { ic:'✂️', url:'text/', name:['テキスト整形','Text Cleaner'],
+    d:['Google Maps の住所を半角に、コードに混ざる見えない文字（ゼロ幅スペースなど）を色付きで見つけて消す、PDF の改行を直す、文字数を数える。文章は端末の外に出ません。','Fix full-width addresses, find & remove invisible characters (zero-width spaces, BOM, smart quotes), join PDF line breaks, count characters. Nothing is uploaded.'],
+    chips:['全角⇔半角','ZWSP','Regex','Accents'], k:'text cleaner full-width half-width zenkaku hankaku invisible zero width space bom regex accent 全角 半角 住所 見えない 文字数' },
   { ic:'🔳', url:'qr/', name:['QR コードを作る','QR Code Maker'],
     d:['広告ページを通らない「直接の QR」。期限切れにならず、ずっと使えます。Wi-Fi・連絡先・URL。真ん中に 🐾 も入れられます。','Direct QR codes that never expire and never pass through ad pages. URL, Wi-Fi, contacts — and a 🐾 in the middle.'],
     chips:['🐾','Wi-Fi','vCard','SVG'], k:'qr code qrcode wifi vcard contact direct never expire QRコード 二次元 名刺' },
   { ic:'📍', url:'photo/', name:['写真の位置情報を消す','Photo Location Remover'],
     d:['写真に残っている撮影場所や機種の情報を一覧で見せて、ボタン 1 つで消します。写真は端末の外に一切出しません。','See the GPS location and camera info hidden in your photos, then remove it with one click. Photos never leave your device.'],
     chips:['EXIF','GPS','Privacy'], k:'exif gps photo location privacy metadata remove strip 位置情報 写真 画像 撮影場所' },
-  { ic:'📇', url:'punch/', name:['Punch — 勤怠と時給計算','Punch — Timecard & Pay'],
-    d:['時給と働いた日・時間を入れるだけで、深夜・残業・休日出勤の割増を分けて、今月の給料の目安を出します。シフト表が出たら Shift＋クリックでまとめて予定、仕事が終わったら「✅ 予定どおり」を 1 回押すだけ。掛け持ちも、世界の 32 通貨も。','Enter your wage and the hours you work — night, overtime and holiday premiums are split out and you see this month’s pay at a glance. Shift-click to plan a whole rota, then one tap when you clock out. Multiple jobs, 32 currencies.'],
-    chips:['1 tap','🇯🇵 JP / Custom','32 💱','CSV'], k:'punch timecard time card timesheet hourly wage pay calculator shift overtime night premium holiday multiple jobs currency 勤怠 時給 給料 計算 深夜 残業 休日出勤 シフト 掛け持ち バイト パート' },
-  { ic:'📅', url:'days/', name:['Days — あと何日・記念日','Days — Countdown & Anniversaries'],
-    d:['大会や旅行まであと何日、お付き合いや結婚の記念日（○日目・○周年）、うちの子のお家記念日と人間でいうと何歳、月命日、2つの日付の間の日数、和暦・年齢・干支まで、日付のことを1ページで。カレンダーにも入れられます。','Countdowns to trips and big days, anniversaries (day 1,000, 5th year…), your pet’s gotcha day and age in human years, memorial days, days between two dates, and Japanese era, age & zodiac — all in one page. Add any of them to your calendar.'],
-    chips:['6 tabs','📅 .ics','🐾 Pets','🎌 和暦'], k:'days countdown anniversary days until how many days pet gotcha day birthday age human years memorial date calculator weekday era japanese zodiac ics calendar あと何日 カウントダウン 記念日 付き合って何日 結婚記念日 うちの子 ペット 年齢 月命日 命日 日数 曜日 和暦 干支 年齢計算' },
-  { ic:'🌤', url:'forecast/', name:['Forecast — 払う予定と手元のお金の見通し','Forecast — Payment & Cash Outlook'],
-    d:['分割払い・家賃・税金・日々の出費を入れると、この先いつ・いくら残りそうかを天気予報のように見通します。日ごとに動くグラフ、残しておきたい額の赤い線、3か月ごとの貯金目標。入れた数字から出す目安で、お金の助言ではありません。データはこの端末の中だけ、JSON・CSV で持ち出せます。実際の暮らしをもとに、AI と一緒に試行錯誤して作りました。','Add installments, rent, taxes and everyday spending to see how much you are likely to have left, and when — like a weather forecast. A day-by-day chart, a red line for money you want to keep, and quarterly savings goals. An estimate from your own numbers, not financial advice. Data stays on this device; export to JSON or CSV anytime. Built from real life, by trial and error together with AI. (Japanese only for now)'],
-    chips:['📈 Daily','🎯 Goals','🎨 6 themes','JSON / CSV'], k:'forecast budget cash flow money outlook installment loan payoff rent tax savings goal 家計 見通し 分割 ローン 返済 家賃 税金 固定資産税 住民税 自動車税 貯金 目標 出費 手取り 予報' },
 ];
 function btn(x){ return `<button class="thb${x[0]===theme?' on':''}" data-th="${x[0]}" aria-pressed="${x[0]===theme}">${x[1]} ${J()?x[2]:x[3]}</button>`; }
 function render(){
@@ -170,7 +170,7 @@ function render(){
   $('tLang').textContent = J() ? '🌐 EN' : '🌐 日本語';
   $('lead').innerHTML = t('広告なし・登録なし・通信なしの、小さな道具箱。<br>アプリが有料になったり、広告だらけになったりして困った人のための道具を、少しずつ詰めていきます。', 'A little toolbox with no ads, no sign-up and no uploads.<br>Simple tools for anyone tired of apps that went paid or got buried in ads — added one by one.');
   $('mani').innerHTML = t('<span class="dare">月額 980 円の電卓。<br>3 回押すと出てくる広告。<br>×ボタンが見つからない画面。</span><br><b class="no">— もう、いりません。</b><br>広告なし・登録なし・通信なし。買い切りでも、月額でもなく、<b>ずっと無料</b>の道具を、ひとつずつ詰めていきます。', '<span class="dare">A $9.99/month calculator.<br>An ad every third tap.<br>A close button you can never find.</span><br><b class="no">— Enough.</b><br>No ads. No sign-up. No uploads. Not a trial, not a subscription — <b>free tools that stay free</b>, added one by one.');
-  $('iCl').innerHTML = '📜 <b>v1.4.0 — 2026-12-15</b><br>' + t('・🌤 Forecast（払う予定と手元のお金の見通し）を足しました（9 本目）', '• Added 🌤 Forecast — Payment & Cash Outlook (tool #9)') + '<br>' + t('・テーマが 6 つに：☀️ 快晴・🍵 やさしい・🌿 新緑／🌙 星あかり・🌇 夕暮れ・✨ 蛍火', '• 6 themes: ☀️ Clear Sky · 🍵 Gentle · 🌿 Fresh Green / 🌙 Starlight · 🌇 Dusk · ✨ Firefly') + '<br>' + t('・選んだテーマは Forecast と同じ色で開きます', '• Your theme carries over to Forecast (and back)') + '<br>' + t('・上のボタンを大きく（48px 以上）、キーボードでも選べるように', '• Bigger header buttons (48px+), keyboard friendly') + '<br><br>📜 <b>v1.3.0 — 2026-11-27</b><br>' + t('・📅 Days（あと何日・記念日・うちの子・月命日・日数・和暦）を足しました（8 本目）', '• Added 📅 Days — countdowns, anniversaries, pets, memorial days, days between and Japanese era (tool #8)') + '<br><br>📜 <b>v1.2.0 — 2026-11-24</b><br>' + t('・📇 Punch（勤怠と時給計算）を足しました（7 本目）', '• Added 📇 Punch — Timecard & Pay (tool #7)') + '<br>' + t('・お知らせ欄の見出しと一番下の版の表記が v1.0.0 のままだったのを直しました', '• Fixed: the version shown in this panel and the footer was still v1.0.0') + '<br><br>📜 <b>v1.1.0 — 2026-11-17</b><br>' + t('・💸 割り勘・精算＆チップを足しました（6 本目）', '• Added 💸 Split Bill & Tip (tool #6)') + '<br><br>📜 <b>v1.0.0 — 2026-11-16</b><br>' + t('・道具箱を開きました：⏱ タイマー＆スコアボード、✂️ テキスト整形、🎲 TRPG ダイス、🔳 QR コードを作る、📍 写真の位置情報を消す', '• Toolbox opened: ⏱ Timer & Scoreboard, ✂️ Text Cleaner, 🎲 TRPG Dice, 🔳 QR Code Maker, 📍 Photo Location Remover');
+  $('iCl').innerHTML = '📜 <b>v1.4.1 — 2026-12-16</b><br>' + t('・道具を種類ごとに並べかえました：💰 お金（割り勘・Punch・Forecast）／⏰ 時間・遊び（タイマー・Days・ダイス）／🔒 文字・写真（テキスト・QR・写真）', '• Tools are now grouped by kind: 💰 money (Split, Punch, Forecast) / ⏰ time & play (Timer, Days, Dice) / 🔒 text & photos (Text, QR, Photo)') + '<br>' + t('・📅 Days が 6 つのテーマに（v1.1.0）。ここで選んだ色のまま開きます', '• 📅 Days now has the 6 themes too (v1.1.0) and opens in the color you chose here') + '<br><br>📜 <b>v1.4.0 — 2026-12-15</b><br>' + t('・🌤 Forecast（払う予定と手元のお金の見通し）を足しました（9 本目）', '• Added 🌤 Forecast — Payment & Cash Outlook (tool #9)') + '<br>' + t('・テーマが 6 つに：☀️ 快晴・🍵 やさしい・🌿 新緑／🌙 星あかり・🌇 夕暮れ・✨ 蛍火', '• 6 themes: ☀️ Clear Sky · 🍵 Gentle · 🌿 Fresh Green / 🌙 Starlight · 🌇 Dusk · ✨ Firefly') + '<br>' + t('・選んだテーマは Forecast と同じ色で開きます', '• Your theme carries over to Forecast (and back)') + '<br>' + t('・上のボタンを大きく（48px 以上）、キーボードでも選べるように', '• Bigger header buttons (48px+), keyboard friendly') + '<br><br>📜 <b>v1.3.0 — 2026-11-27</b><br>' + t('・📅 Days（あと何日・記念日・うちの子・月命日・日数・和暦）を足しました（8 本目）', '• Added 📅 Days — countdowns, anniversaries, pets, memorial days, days between and Japanese era (tool #8)') + '<br><br>📜 <b>v1.2.0 — 2026-11-24</b><br>' + t('・📇 Punch（勤怠と時給計算）を足しました（7 本目）', '• Added 📇 Punch — Timecard & Pay (tool #7)') + '<br>' + t('・お知らせ欄の見出しと一番下の版の表記が v1.0.0 のままだったのを直しました', '• Fixed: the version shown in this panel and the footer was still v1.0.0') + '<br><br>📜 <b>v1.1.0 — 2026-11-17</b><br>' + t('・💸 割り勘・精算＆チップを足しました（6 本目）', '• Added 💸 Split Bill & Tip (tool #6)') + '<br><br>📜 <b>v1.0.0 — 2026-11-16</b><br>' + t('・道具箱を開きました：⏱ タイマー＆スコアボード、✂️ テキスト整形、🎲 TRPG ダイス、🔳 QR コードを作る、📍 写真の位置情報を消す', '• Toolbox opened: ⏱ Timer & Scoreboard, ✂️ Text Cleaner, 🎲 TRPG Dice, 🔳 QR Code Maker, 📍 Photo Location Remover');
   $('q').placeholder = t('🔍 道具を探す（例：住所、d20、タバタ）', '🔍 Find a tool (e.g. d20, tabata, zero-width)');
   const q = $('q').value.trim().toLowerCase();
   const g = $('grid'); g.innerHTML = '';
