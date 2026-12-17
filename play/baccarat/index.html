@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MeridiPlay — バカラ | Baccarat</title>
-<meta name="description" content="無料のバカラ。8デッキ、カードの絞り、3枚目のルール説明、罫線（大路・珠盤路）。Free baccarat with squeeze and roads.">
 <style>
 :root{--E:cubic-bezier(.22,1,.36,1);--g:#39ff14;--pg:#020604;--ink:#d8ffd0;--line:#39ff1433;--panel:#000b;--acc:#39ff14;--felt1:#0b3a1c;--felt2:#021208;--gold:#e8c26a;--pl:#2f7ae8;--bk:#e0392e;--tie:#2fbf5a}
 body.light{--pg:#ece8df;--ink:#24201a;--line:#7a5a3a44;--panel:#fffaf0dd;--acc:#1f7a3a;--felt1:#2f7a46;--felt2:#174d2a}
@@ -122,20 +121,143 @@ body.light .hbox{background:#fffaf0f6;color:#24201a}
 .toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-10px);background:#020604ee;border:1px solid var(--acc);color:#d8ffd0;padding:10px 22px;border-radius:22px;font-size:14px;opacity:0;transition:opacity .5s,transform .7s var(--E);z-index:90;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:620px){.cd{width:62px;height:88px}.cards{height:98px;gap:5px}.fc .ix{font-size:15px}.fc .ix i{font-size:11px}.fc .pp{inset:16px 10px;font-size:11px}.fc .face{inset:15px 10px;font-size:20px}.fc .big{font-size:32px}.bets{grid-template-columns:1fr 1fr 1fr}.spot.pp,.spot.bp{order:5}.shoe{display:none}}
+
+
+/* ===== v1.1: 見た目（カジノ21 v8.2 と同じ道具） ===== */
+.table{border:20px solid #5a3519!important;border-radius:210px 210px 40px 40px / 130px 130px 40px 40px!important;
+  background:radial-gradient(ellipse 60% 50% at 50% 38%,#ffffff0c,transparent 70%),radial-gradient(ellipse at 50% 40%,#0f5a2e 0%,#0b4423 48%,#063018 86%,#021208 100%)!important;
+  box-shadow:inset 0 0 0 2px #2a1608,inset 0 0 0 9px #7a1a1f,inset 0 0 0 10px #ffffff14,inset 0 12px 20px 6px #0009,inset 0 0 90px #000a,
+    0 0 0 2px #8a5a2c,0 0 0 5px #3a2210,0 0 0 9px #6b4423,0 0 0 11px #9a6a38,0 0 0 13px #1a0e06,0 26px 60px #000c!important;
+  background-clip:padding-box}
+.table::after{display:none}
+body.light .table{background:radial-gradient(ellipse 60% 50% at 50% 38%,#ffffff18,transparent 70%),radial-gradient(ellipse at 50% 40%,#2f7a46,#174d2a 80%)!important}
+.felt-weave{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:.55;mix-blend-mode:soft-light;background:repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#0000001a 0 1px,transparent 1px 3px)}
+.felt-sheen{position:absolute;left:-6%;right:-6%;top:-20%;height:80%;pointer-events:none;z-index:0;background:radial-gradient(ellipse 45% 40% at 50% 40%,#ffffff10,transparent 70%)}
+.cush-stitch{position:absolute;inset:6px;border:1px dashed #ffd7a038;border-radius:200px 200px 32px 32px / 120px 120px 32px 32px;pointer-events:none;z-index:0}
+.table > *:not(.felt-weave):not(.felt-sheen):not(.cush-stitch):not(.shoeBox):not(.shoe){position:relative;z-index:1}
+.logo{color:#f2d58acc!important;text-shadow:0 1px 0 #0008,0 0 10px #e8c26a33}
+.rule{color:#f2d58a99!important}
+/* シュー */
+.shoe{position:absolute!important;right:34px;top:80px;width:72px;height:22px;background:none!important;border:none!important;font:bold 10px 'Courier New',monospace;color:#c9a46e;z-index:3;display:flex;align-items:center;justify-content:center;padding:0!important}
+.shoeBox{position:absolute;right:22px;top:12px;width:100px;height:72px;z-index:2;pointer-events:none}
+.sbBody{position:absolute;right:0;top:0;width:86px;height:56px;background:linear-gradient(145deg,#3a3a3a,#141414);border:2px solid #555;border-radius:7px 7px 7px 24px;box-shadow:0 8px 18px #000b,inset 0 1px 0 #fff2;transform:skewX(-8deg);overflow:hidden}
+.sbStack{position:absolute;left:28px;right:8px;top:10px;height:34px;border-radius:2px;background:repeating-linear-gradient(90deg,#f4f4ee 0 1px,#c9c9bf 1px 2px);box-shadow:inset 0 0 6px #0007;transform-origin:right center;transition:transform .6s var(--E)}
+.sbFace{position:absolute;left:4px;bottom:4px;width:26px;height:40px;border-radius:4px;background:linear-gradient(180deg,#2a2a2a,#111);border:1px solid #666}
+.sbMeter{position:absolute;left:0;top:4px;width:7px;height:48px;background:#000a;border:1px solid #39ff1444;border-radius:4px;overflow:hidden}
+.sbMeter i{position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(#39ff14,#1c8a0a);transition:height .6s var(--E)}
+.sbLbl{position:absolute;right:0;bottom:-2px;font:9px 'Courier New',monospace;letter-spacing:1px;color:#f2d58a77}
+/* カードの裏（カジノ21 と同じ：白いふち・細い格子・まん中に 🐾） */
+.bkk{background:#f6f4ee!important;border:1px solid #cfcab9!important;box-shadow:-2px 3px 10px #0007!important}
+.bkk::before{content:'';position:absolute;inset:6px;border-radius:4px;background-color:var(--bk1,#b3202c);background-image:repeating-linear-gradient(45deg,var(--bk2,#e9c7c4) 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,var(--bk2,#e9c7c4) 0 1px,transparent 1px 6px);box-shadow:inset 0 0 0 2px var(--bk1,#b3202c),inset 0 0 0 3px #f6f4ee,inset 0 0 0 4px var(--bk1,#b3202c)}
+.bkk::after{content:'🐾'!important;position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;display:flex;align-items:center;justify-content:center;font-size:16px!important;opacity:.95!important;background:#f6f4ee;border-radius:50%;box-shadow:0 0 0 1.5px var(--bk1,#b3202c)}
+body.bkblue{--bk1:#1c3f8f;--bk2:#c8d4ef}
+.fc{background:linear-gradient(135deg,#fff,#f3f1ea)!important;border:1px solid #ddd;box-shadow:-2px 4px 10px #0008!important}
+
+/* ===== v1.1: 🪑 AI の人たちの席・🏆 大会・💰 テーブルリミット・🥤 ドリンク ===== */
+.seats{display:flex;justify-content:center;gap:8px;margin:12px 0 6px;flex-wrap:nowrap}
+.seat{position:relative;width:96px;min-height:74px;padding:6px 4px 5px;border-radius:14px;background:#00000038;border:1px solid #f2d58a33;text-align:center;color:#f2dca0;font:11px 'Courier New',monospace;transition:opacity .6s,filter .6s,box-shadow .4s var(--E)}
+.seat.me{border-color:#39ff1488;background:#39ff1410}
+.seat .ic{font-size:22px;line-height:1.1;cursor:default;background:none;border:none;padding:0}
+.seat.me .ic{cursor:pointer}
+.seat .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.seat .ty{font-size:9px;opacity:.6;white-space:nowrap}
+.seat .ch{font-weight:bold;color:#ffd77a;font-size:12px}
+.seat .bt{min-height:16px;margin-top:2px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.seat .bt i{font-style:normal;font-size:9.5px;padding:1px 5px;border-radius:8px;background:#000a;border:1px solid #fff3;animation:btIn .45s var(--E)}
+.seat .bt i.P{border-color:var(--pl);color:#9cc4ff}.seat .bt i.B{border-color:var(--bk);color:#ffaaa3}.seat .bt i.T{border-color:var(--tie);color:#9fe8b3}
+.seat .bt i.w{background:#39ff1426}.seat .bt i.l{opacity:.45;text-decoration:line-through}
+@keyframes btIn{from{opacity:0;transform:translateY(-8px) scale(.8)}to{opacity:1;transform:none}}
+.seat.out{opacity:.32;filter:grayscale(1)}
+.seat .drink{position:absolute;right:4px;top:3px;font-size:14px;background:none;border:none;cursor:pointer;padding:0;line-height:1}
+.seat .drink.empty{opacity:.35;font-size:13px}
+.placard{position:absolute!important;z-index:3!important;left:28px;top:16px;min-width:104px;padding:5px 8px;border-radius:8px;border:1px solid #ffffff55;background:linear-gradient(180deg,#ffffff1f,#ffffff08);color:#f6eedc;font:10px 'Courier New',monospace;line-height:1.35;cursor:pointer;text-align:center;box-shadow:0 4px 10px #0007;transition:transform .6s var(--E)}
+.placard small{display:block;font-size:9px;letter-spacing:1px;color:#f2d58a}
+.placard b{color:#ffd77a}.placard i{display:block;font-style:normal;color:#9fd8ff;font-size:9px}
+.placard.spin{transform:rotateY(360deg)}
+#tourPanel .th{display:flex;flex-direction:column;align-items:center;color:#ffd700;font:bold 14px 'Courier New',monospace;margin-bottom:6px}
+#tourPanel .th .lf{font-size:18px}
+#tourPanel .th.last .lf{color:#ff6b6b}
+#tourPanel .tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:4px 4px;border-bottom:1px solid #ffd7001a;font:13px 'Courier New',monospace;color:#f6dfa8}
+#tourPanel .tr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tourPanel .tr.me{color:#39ff14;background:#39ff1414;border-radius:8px}
+#tourPanel .tr.out{opacity:.4;text-decoration:line-through}
+#tourPanel .mv{display:inline-block;width:14px;font-style:normal;font-size:10px}
+#tourPanel .mv.up{color:#39ff14;animation:mvUp .7s var(--E)}#tourPanel .mv.dn{color:#ff6b6b;animation:mvDn .7s var(--E)}
+@keyframes mvUp{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+@keyframes mvDn{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+#tourPanel .gpf{text-align:center;color:#ffd700;font-size:12px;margin-top:6px}
+#roadBox #tourPanel{margin-bottom:10px}
+.dlg{position:fixed;inset:0;z-index:10000;background:#000b;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s var(--E);padding:14px}
+.dlg.show{opacity:1;pointer-events:auto}
+.dlg .db{width:min(460px,100%);max-height:90vh;overflow:auto;background:#030a05f4;color:#e8ffe0;border:1px solid #ffd70088;border-radius:16px;padding:18px 20px;transform:translateY(10px) scale(.98);transition:transform .45s var(--E);font-size:14px;line-height:1.6}
+.dlg.show .db{transform:none}
+.dlg h3{color:#ffd700;text-align:center;margin-bottom:8px;font:bold 18px 'Courier New',monospace;letter-spacing:2px}
+.dlg ul{margin:6px 0 10px 18px}
+.dlg .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dlg .row button,.dmenu button{flex:1;min-height:48px;border-radius:14px;border:1px solid #39ff1466;background:#0b1a10;color:#cfe;font:bold 14px 'Hiragino Sans','Yu Gothic',sans-serif;cursor:pointer;padding:6px 10px}
+.dlg .row button.go{background:linear-gradient(180deg,#2bd94a,#16902a);color:#031;border-color:#39ff14}
+.dlg .rk{display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid #ffffff14}
+.dlg .rk.me{color:#39ff14}
+.dmenu{position:fixed;z-index:10001;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;width:250px;background:#071209f2;border:1px solid #39ff1455;border-radius:14px;box-shadow:0 12px 30px #000c;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s var(--E),transform .4s var(--E)}
+.dmenu.show{opacity:1;transform:none;pointer-events:auto}
+.dmenu .ttl{grid-column:1/-1;font:bold 12px 'Hiragino Sans',sans-serif;color:#9fdc9f;text-align:center}
+.dmenu button{font-size:12px;min-height:56px;line-height:1.2}
+.dmenu button b{display:block;font-size:20px}
+.dmenu .x{grid-column:1/-1}
+/* ===== v1.1: スマホ対応（カジノ21 v8.4 と同じ作り） ===== */
+#mainBox{position:relative;width:100%;display:flex;justify-content:center;min-width:0}
+#main{position:relative;width:800px!important;flex:none}
+.wrap{flex-direction:column;align-items:center}
+.side{width:min(800px,97vw)!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+#zBox{position:fixed;right:10px;bottom:10px;z-index:9998;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;background:#000c;border:1px solid #39ff1455;border-radius:30px;backdrop-filter:blur(4px);transition:box-shadow .4s var(--E)}
+#zBox.zoomed{box-shadow:0 0 0 1px #39ff1488,0 0 14px #39ff1433}
+#zBox button{min-width:52px;height:52px;border-radius:26px;border:1px solid #39ff1440;background:#0b1a10;color:#9fdc9f;font:bold 20px 'Courier New',monospace;cursor:pointer;touch-action:manipulation;transition:transform .3s var(--E),background .3s,opacity .3s}
+#zBox button:active{transform:scale(.92)}
+#zBox button:disabled{opacity:.35;cursor:default}
+#zBox #zLv{min-width:64px;font-size:16px}
+#zBox #zFull{font-size:24px;color:#39ff14;border-color:#39ff1488}
+#zBox #zFull.on{background:#39ff1420}
+@media (hover:hover){#zBox button:hover:not(:disabled){background:#123a1e;color:#39ff14}}
+#sideBar{position:fixed;right:10px;top:10px;z-index:9997;display:none;gap:8px;align-content:start;overflow-y:auto;padding:8px;background:#000a;border:1px solid #39ff1433;border-radius:18px}
+#sideBar.show{display:grid;animation:sbIn .45s var(--E)}
+@keyframes sbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+#sideBar .tg{min-height:48px;padding:6px 4px;font-size:14px;border-radius:14px;white-space:normal;line-height:1.15;touch-action:manipulation}
+#roadBox{position:fixed;left:10px;top:10px;z-index:9997;display:none;overflow:auto;padding:0}
+#roadBox.show{display:block;animation:rbIn .45s var(--E)}
+@keyframes rbIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+#roadBox .panel{margin:0}
+#roadBox .road{grid-template-rows:repeat(6,var(--rc,20px));grid-auto-columns:var(--rc,20px);min-height:0}
+#roadBox .road i{font-size:calc(var(--rc,20px) * .5)}
+#setDrawer{position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s var(--E);padding:14px}
+#setDrawer.show{opacity:1;pointer-events:auto}
+#setDrawer .sdIn{width:min(560px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px;transform:translateY(10px);transition:transform .45s var(--E)}
+#setDrawer.show .sdIn{transform:none}
+#setDrawer .sdX{min-height:48px;border-radius:14px;border:1px solid #39ff1466;background:#0b1a10;color:#9fdc9f;font:bold 15px 'Hiragino Sans','Yu Gothic',sans-serif;cursor:pointer}
+body.sidemode header{justify-content:center}
+body.sidemode .brand{margin-right:0}
+body.sidemode #sidePanels{display:none!important}
+body.sidemode .wrap{padding:4px 0 0}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span>BACCARAT</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span>BACCARAT · v1.1</span></div>
   <button class="tg" id="tHelp">📖</button>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tTheme"></button>
+  <button class="tg" id="tBack">🂠 赤</button>
+  <button class="tg" id="tAI" title="AI の人たち｜AI players">👥 0</button>
+  <button class="tg" id="tTour" title="大会モード｜Tournament">🏆</button>
+  <button class="tg" id="tSet" title="設定と成績｜Settings & stats">⚙️</button>
+  <button class="tg" id="tFull" title="全画面・横向き｜Full screen">⛶</button>
 </header>
 <div class="wrap">
-  <div class="main">
+  <div id="mainBox"><div class="main" id="main">
     <div class="table" id="table">
-      <div class="shoe" id="shoe">SHOE</div>
+      <div class="felt-weave"></div><div class="felt-sheen"></div><div class="cush-stitch"></div>
+      <div class="shoe" id="shoe"></div><div class="shoeBox" aria-hidden="true"><div class="sbBody"><div class="sbStack" id="sbStack"></div><div class="sbFace"></div></div><div class="sbMeter"><i id="sbFill"></i></div><div class="sbLbl">SHOE · 8 DECKS</div></div>
+      <button class="placard" id="placard" title="押すとテーブルを変えられます｜Change table"></button>
       <div class="logo">MERIDI · BACCARAT</div>
       <div class="rule" id="rule"></div>
       <div class="hands">
@@ -145,6 +267,7 @@ body.light .hbox{background:#fffaf0f6;color:#24201a}
       <div class="log" id="log"></div>
       <div class="bets" id="bets"></div>
       <div class="chips" id="chips"></div>
+      <div class="seats" id="seats"></div>
       <div class="ctl">
         <button class="btn" id="bClear"></button>
         <button class="btn" id="bRebet"></button>
@@ -153,16 +276,16 @@ body.light .hbox{background:#fffaf0f6;color:#24201a}
       </div>
       <div class="bank"><span><span id="lBank"></span> <b id="bank">0</b></span><span><span id="lBet"></span> <b id="betSum">0</b></span></div>
     </div>
-  </div>
-  <div class="side">
-    <div class="panel"><h3 id="hRoad"></h3><div class="lbl" id="lBig"></div><div class="road" id="bigRoad"></div><div class="lbl" id="lBead"></div><div class="road" id="bead"></div></div>
-    <div class="panel"><h3 id="hSet"></h3>
+  </div></div>
+  <div class="side" id="sidePanels">
+    <div class="panel" id="pRoad"><h3 id="hRoad"></h3><div class="lbl" id="lBig"></div><div class="road" id="bigRoad"></div><div class="lbl" id="lBead"></div><div class="road" id="bead"></div></div>
+    <div class="panel" id="pSet"><h3 id="hSet"></h3>
       <div class="lbl" id="lComm"></div><div class="seg" id="sComm"></div>
       <div class="lbl" id="lSq"></div><div class="seg" id="sSq"></div>
       <div class="lbl" id="lSpd"></div><div class="seg" id="sSpd"></div>
       <div class="lbl" id="lExp"></div><div class="seg" id="sExp"></div>
     </div>
-    <div class="panel"><h3 id="hSt"></h3><div class="st" id="st"></div><button class="mini" id="bRefill" style="display:none"></button></div>
+    <div class="panel" id="pSt"><h3 id="hSt"></h3><div class="st" id="st"></div><button class="mini" id="bRefill" style="display:none"></button></div>
     <div class="kb" id="kb"></div>
   </div>
 </div>
@@ -253,7 +376,9 @@ const valOf = c => Math.min(rankOf(c) + 1, 10) % 10;
 const RK = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'], SU = ['♠','♥','♦','♣'];
 const red = c => { const s = (c / 13) | 0; return s === 1 || s === 2; };
 function draw(){ const c = shoe.pop(); if (shoe.length <= cutAt && !lastShoeHand){ lastShoeHand = true; setTimeout(() => toast('✂️ ' + T('cut')), 300); } updShoe(); return c; }
-function updShoe(){ $('shoe').textContent = T('left')(shoe.length); }
+function updShoe(){ $('shoe').textContent = T('left')(shoe.length);
+  try { const tot = 416, r = Math.max(0, Math.min(1, shoe.length / tot));
+    $('sbFill').style.height = (r * 100) + '%'; $('sbStack').style.transform = `scaleX(${(.18 + .82 * r).toFixed(3)})`; } catch(e){} }
 
 /* ================= カード ================= */
 const PIP = { 1:[[2,3]], 2:[[2,1],[2,5]], 3:[[2,1],[2,3],[2,5]], 4:[[1,1],[3,1],[1,5],[3,5]], 5:[[1,1],[3,1],[2,3],[1,5],[3,5]], 6:[[1,1],[3,1],[1,3],[3,3],[1,5],[3,5]], 7:[[1,1],[3,1],[2,2],[1,3],[3,3],[1,5],[3,5]], 8:[[1,1],[3,1],[2,2],[1,3],[3,3],[2,4],[1,5],[3,5]], 9:[[1,1],[3,1],[1,2],[3,2],[2,3],[1,4],[3,4],[1,5],[3,5]], 10:[[1,1],[3,1],[2,2],[1,2],[3,2],[1,4],[3,4],[2,4],[1,5],[3,5]] };
@@ -275,7 +400,7 @@ async function placeCard(side, c, third){
   const dx = sr.left - er.left, dy = sr.top - er.top;
   sfx('slide');
   const base = third ? 'rotate(90deg) translateX(8px)' : '';
-  try { await el.animate([{ transform:`translate(${dx}px,${dy}px) rotate(-20deg) scale(.7)`, opacity:.4 }, { transform:base || 'none', opacity:1 }], { duration:480 * spd(), easing:'cubic-bezier(.22,1,.36,1)' }).finished; } catch(e){}
+  try { await el.animate([{ transform:`translate(${dx}px,${dy}px) rotate(-24deg) scale(.72)`, opacity:.3, filter:'drop-shadow(0 18px 14px #000a)' }, { offset:.78, transform:`translate(${(-dx*.03).toFixed(1)}px,${(-dy*.03).toFixed(1)}px) ${base} rotate(1.5deg)`, opacity:1, filter:'drop-shadow(0 6px 6px #0008)' }, { transform:base || 'none', opacity:1, filter:'drop-shadow(0 3px 4px #0007)' }], { duration:560 * spd(), easing:'cubic-bezier(.22,1,.36,1)' }).finished; } catch(e){}
   return el;
 }
 async function flipOpen(el){
@@ -314,6 +439,7 @@ const CHIPS = [[10,'#e8e8e8','#333'],[50,'#e86a1a','#fff'],[100,'#141414','#fff'
 let bets = {}, phase = 'bet';
 const total = () => Object.values(bets).reduce((a, b) => a + b, 0);
 function renderBets(){
+  try { if (typeof renderSeats === 'function') setTimeout(renderSeats, 0); } catch(e){}
   const box = $('bets'); box.replaceChildren();
   SPOTS.forEach(k => {
     const s = T('spots')[k], el = document.createElement('div'); el.className = 'spot ' + k + (phase !== 'bet' ? ' lock' : ''); el.dataset.k = k;
@@ -327,7 +453,7 @@ function renderBets(){
     box.append(el);
   });
 }
-function addBet(k){ if (phase !== 'bet') return; ac(); if (D.chip > D.bank - total()){ toast(T('short')); return; } bets[k] = (bets[k] || 0) + D.chip; sfx('chip'); renderBets(); updBank(); }
+function addBet(k){ if (phase !== 'bet') return; ac(); if (D.chip > D.bank - total()){ toast(T('short')); return; } { const L = LIM(), cap = isSide(k) ? L.side : L.max; if ((bets[k] || 0) + D.chip > cap){ toast(JA() ? `このテーブルの上限は ${fmtN(cap)} です` : `Table maximum is ${fmtN(cap)}`); return; } } if (TOUR.on && TOUR.out.me) return; bets[k] = (bets[k] || 0) + D.chip; sfx('chip'); renderBets(); updBank(); }
 function removeBet(k){ if (phase !== 'bet' || !bets[k]) return; bets[k] = Math.max(0, bets[k] - D.chip); if (!bets[k]) delete bets[k]; sfx('chip'); renderBets(); updBank(); }
 function renderChips(){ const box = $('chips'); box.replaceChildren(); CHIPS.forEach(([v, c, t]) => { const el = document.createElement('button'); el.className = 'chip' + (D.chip === v ? ' on' : ''); el.style.background = c; el.style.color = t; el.textContent = v >= 1000 ? '1K' : v; el.onclick = () => { D.chip = v; save(); sfx('chip'); renderChips(); }; box.append(el); }); }
 let shownBank = D.bank;
@@ -339,7 +465,7 @@ function updBank(anim){
   $('bClear').disabled = phase !== 'bet' || !total();
   const lt = Object.values(D.last).reduce((a, b) => a + b, 0); $('bRebet').disabled = phase !== 'bet' || !lt || lt > D.bank;
   $('bDeal').disabled = phase !== 'bet';
-  $('bRefill').style.display = phase === 'bet' && D.bank < 10 ? '' : 'none';
+  $('bRefill').style.display = phase === 'bet' && D.bank < 10 && !(typeof TOUR !== 'undefined' && TOUR.on) ? '' : 'none';
 }
 
 /* ================= 進行 ================= */
@@ -361,7 +487,10 @@ async function deal(){
   stake = total(); if (stake > D.bank){ toast(T('short')); return; }
   if (!shoe.length || lastShoeHand){ toast('🃏 ' + T('shoeNew')); newShoe(); await sleep(900); }
   playBets = Object.assign({}, bets); if (stake) D.last = Object.assign({}, bets);
+  if (stake){ const L = LIM(); if (stake < L.min){ toast(JA() ? `このテーブルの最低は ${fmtN(L.min)} です` : `Table minimum is ${fmtN(L.min)}`); return; } }
+  if (TOUR.on && !TOUR.out.me && !stake){ toast(JA() ? '🏆 大会中はチップを置いてください' : '🏆 Place a bet during the tournament'); return; }
   D.bank -= stake; phase = 'deal'; save(); renderBets(); updBank();
+  try { aiBet(); } catch(e){}
   ['sideP','sideB'].forEach(i => $(i).classList.remove('win','P','B','T')); $('sideP').classList.add('P'); $('sideB').classList.add('B');
   document.querySelectorAll('.spot').forEach(s => s.classList.remove('win'));
   $('cardsP').replaceChildren(); $('cardsB').replaceChildren(); $('totP').textContent = '–'; $('totB').textContent = '–';
@@ -420,6 +549,7 @@ function settle(P, B, pt, bt){
   if (stake && net > 0) toast(T('net')(net));
   road.push({ w, pp:ppair, bp:bpair, n:w === 'P' ? pt : bt }); renderRoads();
   phase = 'bet'; bets = {}; renderBets(); updBank(true); renderStats();
+  try { aiSettle(w, bt, ppair, bpair); tourAfter(); } catch(e){}
 }
 
 /* ================= 罫線 ================= */
@@ -457,7 +587,7 @@ function renderStats(){
 /* ================= 設定 ================= */
 function seg(id, opts, key, after){
   const box = $(id); box.replaceChildren();
-  opts.forEach(([v, l, s]) => { const b = document.createElement('button'); b.innerHTML = l + (s ? `<small>${s}</small>` : ''); b.className = D[key] === v ? 'on' : ''; b.onclick = () => { if (key === 'comm' && phase !== 'bet') return; ac(); sfx('chip'); D[key] = v; save(); renderSettings(); after && after(); }; box.append(b); });
+  opts.forEach(([v, l, s]) => { const b = document.createElement('button'); b.innerHTML = l + (s ? `<small>${s}</small>` : ''); b.className = D[key] === v ? 'on' : ''; b.onclick = () => { if (key === 'comm' && (phase !== 'bet' || (typeof TOUR !== 'undefined' && TOUR.on))) return; ac(); sfx('chip'); D[key] = v; save(); renderSettings(); after && after(); }; box.append(b); });
 }
 function renderSettings(){
   seg('sComm', Object.entries(T('comms')).map(([k, v]) => [k, v[0], v[1]]), 'comm', () => { renderBets(); $('rule').textContent = T('rule')(D.comm); });
@@ -554,6 +684,332 @@ document.addEventListener('keydown', e => {
 
 newShoe(); apply(); setLog(T('placeBets'));
 if (!D.seenHelp) setTimeout(openHelp, 500);
+
+
+/* v1.1: 🂠 カードの裏 赤／青（カジノ21 と同じ模様） */
+let BACK = lsGet('meridiplay_baccarat_back') === 'blue' ? 'blue' : 'red';
+function applyBack(){ document.body.classList.toggle('bkblue', BACK === 'blue'); const b = $('tBack'); if (b) b.textContent = '🂠 ' + (D.lang === 'ja' ? (BACK === 'blue' ? '青' : '赤') : (BACK === 'blue' ? 'Blue' : 'Red')); }
+$('tBack').onclick = () => { BACK = BACK === 'blue' ? 'red' : 'blue'; lsSet('meridiplay_baccarat_back', BACK); applyBack(); try { sfx('flip'); } catch(e){} };
+applyBack(); $('tLang').addEventListener('click', () => setTimeout(() => { applyBack(); try { renderPlacard(); renderSeats(); tourPanel(); } catch(e){} }, 0));
+
+/* ================= v1.1: 🪑 AI の人たち・🏆 大会・💰 テーブルリミット・🥤 ドリンク ================= */
+const JA = () => D.lang === 'ja';
+const PERS = {
+  luna:{ icon:'🍀', name:'Luna', ty:['気まぐれ','Whimsical'] },
+  rex: { icon:'🕶', name:'Rex',  ty:['流れに乗る','Follows the streak'] },
+  mia: { icon:'🎲', name:'Mia',  ty:['ギャンブラー','Gambler'] },
+  ken: { icon:'🎩', name:'Ken',  ty:['理論派','By the numbers'] },
+  taro:{ icon:'🐢', name:'Taro', ty:['慎重派','Careful'] },
+  mike:{ icon:'🐈', name:'Mike', ty:['のんびり猫','Lazy cat'] }
+};
+const AI_ORDER = ['luna', 'ken', 'mia', 'rex', 'taro', 'mike'];
+const AIBANK = {}; AI_ORDER.forEach(k => AIBANK[k] = 10000);
+let AIBETS = {};
+if (typeof D.ai !== 'number') D.ai = 3;
+if (typeof D.lim !== 'number') D.lim = 0;
+if (typeof D.shades !== 'boolean') D.shades = false;
+if (typeof D.drink !== 'string') D.drink = '';
+const LIMITS = [
+  { min:10,  max:5000, side:500, ja:'ふつう', en:'Normal' },
+  { min:10,  max:500,  side:100, ja:'低め', en:'Low' },
+  { min:100, max:5000, side:500, ja:'ハイリミット', en:'High limit' }
+];
+const LIM = () => LIMITS[D.lim] || LIMITS[0];
+const isSide = k => k === 'pp' || k === 'bp' || k === 'T';
+var TOUR = { on:false, hand:0, total:20, out:{}, saveBank:null, saveAI:null };
+const TSAVE = 'meridiplay_baccarat_tour_save';
+(() => { const sv = lsGet(TSAVE); if (sv){ const n = +sv; if (isFinite(n)){ D.bank = n; save(); } lsSet(TSAVE, ''); } })();
+const aiList = () => AI_ORDER.slice(0, TOUR.on ? 6 : D.ai);
+const fmtN = n => Math.round(n).toLocaleString();
+const meName = () => (D.shades ? '😎' : '🧑') + ' ' + (JA() ? 'あなた' : 'YOU');
+
+/* 席：あなたはまん中 */
+function seatOrder(){ const a = aiList(), left = a.filter((_, i) => i % 2 === 0), right = a.filter((_, i) => i % 2 === 1); return [...left.reverse(), 'me', ...right]; }
+function renderSeats(){
+  const box = $('seats'); if (!box) return;
+  box.replaceChildren();
+  seatOrder().forEach(id => {
+    const el = document.createElement('div'); el.className = 'seat' + (id === 'me' ? ' me' : '') + (TOUR.on && TOUR.out[id] ? ' out' : ''); el.id = 'seat_' + id;
+    const bt = id === 'me' ? (phase === 'bet' ? bets : playBets) : (AIBETS[id] || {});
+    const tags = Object.entries(bt || {}).filter(([, v]) => v > 0).map(([k, v]) => `<i class="${k === 'pp' || k === 'bp' ? 'T' : k}" data-k="${k}">${({ P:'P', B:'B', T:'T', pp:'Pペア', bp:'Bペア' })[k]} ${fmtN(v)}</i>`).join('');
+    if (id === 'me'){
+      el.innerHTML = `<button class="drink${D.drink ? '' : ' empty'}" id="myCup" title="${JA() ? 'ドリンクを頼む（無料）' : 'Order a drink (free)'}">${D.drink || '🥤'}</button><button class="ic" id="myIcon" title="${JA() ? 'サングラス（押すと切りかえ）' : 'Sunglasses (tap)'}">${D.shades ? '😎' : '🧑'}</button><div class="nm">${JA() ? 'あなた' : 'YOU'}</div><div class="ch">${fmtN(D.bank - (phase === 'bet' ? total() : 0))}</div><div class="bt">${tags}</div>`;
+    } else {
+      const P = PERS[id];
+      el.innerHTML = `<div class="ic">${P.icon}</div><div class="nm">${P.name}</div><div class="ty">${P.ty[JA() ? 0 : 1]}</div><div class="ch">${fmtN(AIBANK[id])}</div><div class="bt">${tags}</div>`;
+    }
+    box.append(el);
+  });
+  const ic = $('myIcon'); if (ic) ic.onclick = e => { e.stopPropagation(); D.shades = !D.shades; save(); renderSeats(); tourPanel(); try { sfx('chip'); } catch(x){} };
+  const cup = $('myCup'); if (cup) cup.onclick = e => { e.stopPropagation(); openDrink(cup); };
+}
+
+/* AI の賭け方（性格ごと） */
+function lastWin(){ for (let i = road.length - 1; i >= 0; i--) if (road[i].w !== 'T') return road[i].w; return null; }
+function streak(){ let w = null, n = 0; for (let i = road.length - 1; i >= 0; i--){ const x = road[i].w; if (x === 'T') continue; if (!w) w = x; if (x === w) n++; else break; } return { w, n }; }
+const roundTo = (v, u) => Math.max(u, Math.round(v / u) * u);
+function aiBet(){
+  AIBETS = {};
+  const L = LIM(), left = TOUR.total - TOUR.hand;
+  let lead = 0; if (TOUR.on) lead = Math.max(D.bank, ...aiList().map(k => AIBANK[k]));
+  aiList().forEach(id => {
+    if (TOUR.on && TOUR.out[id]) return;
+    const bank = AIBANK[id]; if (bank < L.min) return;
+    const b = {}, st = streak(), lw = lastWin() || 'B';
+    let unit = Math.min(L.max, Math.max(L.min, bank * 0.04));
+    if (id === 'luna'){ b[rnd() < .5 ? 'P' : 'B'] = roundTo(unit * (0.5 + rnd()), 10); if (rnd() < .12) b.T = roundTo(L.min, 10); }
+    else if (id === 'rex'){ b[st.n >= 2 ? st.w : lw] = roundTo(unit * (1 + Math.min(st.n, 4) * .25), 10); }
+    else if (id === 'mia'){ b[rnd() < .55 ? 'B' : 'P'] = roundTo(unit * 2, 50); if (rnd() < .3) b.T = roundTo(unit * .3, 10); if (rnd() < .2) b[rnd() < .5 ? 'pp' : 'bp'] = roundTo(L.min, 10); }
+    else if (id === 'ken'){ b.B = roundTo(unit, 10); }
+    else if (id === 'taro'){ b[road.length % 2 ? 'P' : 'B'] = roundTo(L.min * 2, 10); }
+    else if (id === 'mike'){ if (rnd() < .75) b.B = roundTo(L.min, 10); }
+    /* 大会：終わり近くで負けていたら勝負に出る */
+    if (TOUR.on && left <= 3 && bank < lead){ const k = b.B ? 'B' : b.P ? 'P' : 'B'; b[k] = Math.max(b[k] || 0, roundTo(Math.min(L.max, (lead - bank) * .6 + L.min), 10)); }
+    let sum = 0;
+    Object.keys(b).forEach(k => { const cap = isSide(k) ? L.side : L.max; b[k] = Math.min(b[k], cap); if (sum + b[k] > bank) b[k] = Math.max(0, Math.floor((bank - sum) / 10) * 10); sum += b[k]; if (!b[k]) delete b[k]; });
+    if (sum){ AIBANK[id] -= sum; AIBETS[id] = b; }
+  });
+  renderSeats();
+}
+function payOf(k, v, w, bt, pp, bpr){
+  if (k === 'P') return w === 'P' ? v * 2 : w === 'T' ? v : 0;
+  if (k === 'B') return w === 'B' ? (D.comm === 'nc' ? (bt === 6 ? v * 1.5 : v * 2) : v * 1.95) : w === 'T' ? v : 0;
+  if (k === 'T') return w === 'T' ? v * 9 : 0;
+  if (k === 'pp') return pp ? v * 12 : 0;
+  if (k === 'bp') return bpr ? v * 12 : 0;
+  return 0;
+}
+function aiSettle(w, bt, pp, bpr){
+  Object.entries(AIBETS).forEach(([id, b]) => { let r = 0; Object.entries(b).forEach(([k, v]) => r += payOf(k, v, w, bt, pp, bpr)); AIBANK[id] += Math.round(r); });
+  renderSeats();
+  document.querySelectorAll('.seat .bt i').forEach(t => { const k = t.dataset.k, win = (k === w) || (k === 'pp' && pp) || (k === 'bp' && bpr) || (w === 'T' && (k === 'P' || k === 'B') && false); t.classList.add(win ? 'w' : (w === 'T' && (k === 'P' || k === 'B')) ? 'x' : 'l'); });
+  if (!TOUR.on) aiList().forEach(k => { if (AIBANK[k] < LIM().min * 2) AIBANK[k] = 10000; });
+}
+
+/* 💰 テーブルリミットの札 */
+function renderPlacard(){
+  const L = LIM(), p = $('placard'); if (!p) return;
+  p.innerHTML = `<small>${JA() ? 'テーブルリミット' : 'TABLE LIMITS'} · ${JA() ? L.ja : L.en}</small>MIN <b>${fmtN(L.min)}</b><br>MAX <b>${fmtN(L.max)}</b><i>TIE / PAIR ${fmtN(L.side)}</i>`;
+}
+$('placard').onclick = () => {
+  if (TOUR.on){ toast(JA() ? '🏆 大会中は変えられません' : '🏆 Locked during the tournament'); return; }
+  if (phase !== 'bet' || total()){ toast(JA() ? '先にチップをクリアしてください' : 'Clear your chips first'); return; }
+  D.lim = (D.lim + 1) % LIMITS.length; save(); renderPlacard(); const p = $('placard'); p.classList.add('spin'); setTimeout(() => p.classList.remove('spin'), 650);
+  try { sfx('chip'); } catch(e){} toast((JA() ? '💰 テーブルを変えました：' : '💰 Table changed: ') + (JA() ? LIM().ja : LIM().en));
+};
+
+/* 👥 AI の人数 */
+function renderAIbtn(){ $('tAI').textContent = '👥 ' + (TOUR.on ? 6 : D.ai); }
+$('tAI').onclick = () => {
+  if (TOUR.on){ toast(JA() ? '🏆 大会中は変えられません' : '🏆 Locked during the tournament'); return; }
+  if (phase !== 'bet'){ return; }
+  D.ai = (D.ai + 1) % 7; save(); renderAIbtn(); renderSeats(); try { sfx('chip'); } catch(e){}
+  toast(D.ai ? (JA() ? `👥 AI の人たち ${D.ai}人` : `👥 ${D.ai} AI players`) : (JA() ? '👥 ひとりで遊ぶ' : '👥 Playing alone'));
+};
+
+/* 🥤 ドリンク（無料・お酒なし） */
+const DRINKS = [['☕','コーヒー','Coffee'],['🍵','緑茶','Green tea'],['🥤','ソーダ','Soda'],['🍹','ノンアルカクテル','Mocktail'],['🧃','ジュース','Juice'],['🥛','ミルク 🐈','Milk 🐈']];
+function openDrink(anchor){
+  let m = $('drinkMenu'); if (!m){ m = document.createElement('div'); m.id = 'drinkMenu'; m.className = 'dmenu'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="ttl">${JA() ? '🛎 ドリンク（無料・お酒はありません）' : '🛎 Drinks (free, no alcohol)'}</div>` + DRINKS.map(([e, j, n]) => `<button data-e="${e}"><b>${e}</b>${JA() ? j : n}</button>`).join('') + `<button class="x">✕ ${JA() ? 'キャンセル' : 'Cancel'}</button>`;
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(window.innerWidth - 258, r.left + r.width / 2 - 125)) + 'px';
+  m.style.top = Math.max(8, r.top - 250) + 'px';
+  m.classList.add('show');
+  m.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.e){ D.drink = ''; save(); renderSeats(); toast(JA() ? '🛎 少しお待ちください…' : '🛎 Coming right up…'); const de = b.dataset.e;
+      setTimeout(() => { D.drink = de; save(); renderSeats(); try { sfx('chip'); } catch(x){} toast(JA() ? `${de} どうぞ` : `${de} Here you go`); }, 1400); }
+    m.classList.remove('show'); };
+}
+document.addEventListener('click', () => { const m = $('drinkMenu'); if (m) m.classList.remove('show'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ const m = $('drinkMenu'); if (m) m.classList.remove('show'); closeDlg(); } });
+
+/* 🏆 大会モード */
+function dlg(html){ let g = $('bDlg'); if (!g){ g = document.createElement('div'); g.id = 'bDlg'; g.className = 'dlg'; document.body.appendChild(g); g.addEventListener('click', e => { if (e.target === g) closeDlg(); }); } g.innerHTML = `<div class="db">${html}</div>`; g.classList.add('show'); return g; }
+function closeDlg(){ const g = $('bDlg'); if (g) g.classList.remove('show'); }
+function players(){ return [{ id:'me', name:meName(), chips:D.bank - (phase === 'bet' ? total() : 0) }, ...aiList().map(k => ({ id:k, name:PERS[k].icon + ' ' + PERS[k].name, chips:AIBANK[k] }))].map(p => ({ ...p, out:!!TOUR.out[p.id] })); }
+const rank = () => players().sort((a, b) => b.chips - a.chips || (a.id === 'me' ? -1 : 1));
+let TP_PREV = {}, TP_MOVE = {}, TP_HAND = -1;
+function tourPanel(){
+  let pnl = $('tourPanel');
+  if (!TOUR.on){ if (pnl) pnl.remove(); $('tTour').classList.remove('on'); return; }
+  if (!pnl){ pnl = document.createElement('div'); pnl.id = 'tourPanel'; pnl.className = 'panel'; }
+  const home = SIDE ? $('roadBox') : $('sidePanels');
+  if (pnl.parentNode !== home) home.insertBefore(pnl, home.firstChild);
+  const rk = rank();
+  if (TP_HAND !== TOUR.hand){ TP_MOVE = {}; if (TOUR.hand > 0) rk.forEach((p, i) => { const o = TP_PREV[p.id]; if (o != null && o !== i) TP_MOVE[p.id] = o > i ? 'up' : 'down'; }); TP_PREV = {}; rk.forEach((p, i) => TP_PREV[p.id] = i); TP_HAND = TOUR.hand; }
+  const left = Math.max(0, TOUR.total - TOUR.hand), last = left <= 3;
+  const lead = rk.find(p => !p.out), me = rk.find(p => p.id === 'me');
+  const gap = lead && me && !me.out && lead.id !== 'me' ? lead.chips - me.chips : 0;
+  const mv = id => TP_MOVE[id] === 'up' ? '<i class="mv up">▲</i>' : TP_MOVE[id] === 'down' ? '<i class="mv dn">▼</i>' : '<i class="mv"></i>';
+  pnl.innerHTML = `<div class="th${last ? ' last' : ''}">🏆 HAND ${Math.min(TOUR.hand + 1, TOUR.total)} / ${TOUR.total}<span class="lf">${JA() ? '残り ' + left : left + ' left'}</span></div>` +
+    rk.map((p, i) => `<div class="tr${p.id === 'me' ? ' me' : ''}${p.out ? ' out' : ''}"><span>${mv(p.id)}${['🥇','🥈','🥉'][i] || (i + 1) + '.'} ${p.name}</span><b>${fmtN(p.chips)}</b></div>`).join('') +
+    (gap > 0 ? `<div class="gpf">${JA() ? '1位まで あと ' + fmtN(gap) : fmtN(gap) + ' behind 1st'}</div>` : '');
+  $('tTour').classList.add('on');
+}
+function tourOpen(){
+  if (phase !== 'bet') return;
+  if (TOUR.on){ dlg(`<h3>🏆</h3><p style="text-align:center">${JA() ? '大会をやめますか？<br>ふだんのチップに戻ります。' : 'Quit the tournament?<br>Your usual chips come back.'}</p><div class="row"><button id="dNo">${JA() ? '続ける' : 'Keep playing'}</button><button class="go" id="dYes">${JA() ? 'やめる' : 'Quit'}</button></div>`);
+    $('dNo').onclick = closeDlg; $('dYes').onclick = () => { closeDlg(); tourEnd(true); }; return; }
+  const L = LIM();
+  dlg(JA() ? `<h3>🏆 大会モード</h3><ul><li>あなたと AI 6人の <b>7人</b>で競います</li><li>みんな <b>1,000 チップ</b>から、<b>20ハンド</b></li><li>最後にチップがいちばん多い人が優勝</li><li>チップが最低（${fmtN(L.min)}）より少なくなったら脱落</li><li>左（または下）に順位表。▲▼ と「1位まで あと ○○」</li><li>大会のチップは<b>別あつかい</b>。ふだんのチップは減りません</li><li>💡 罫線とまわりの賭け方を見て、終わり近くは勝負どころ</li></ul><div class="row"><button id="dNo">やめておく</button><button class="go" id="dYes">スタート</button></div>`
+    : `<h3>🏆 TOURNAMENT</h3><ul><li><b>7 players</b>: you and 6 AI</li><li>Everyone starts with <b>1,000 chips</b>, <b>20 hands</b></li><li>Most chips at the end wins</li><li>Below the minimum (${fmtN(L.min)}) — you're out</li><li>Leaderboard with ▲▼ and the gap to 1st</li><li>Tournament chips are <b>separate</b> — your bankroll is safe</li></ul><div class="row"><button id="dNo">Not now</button><button class="go" id="dYes">Start</button></div>`);
+  $('dNo').onclick = closeDlg; $('dYes').onclick = () => { closeDlg(); tourStart(); };
+}
+function tourStart(){
+  bets = {}; TOUR.saveBank = D.bank; TOUR.saveAI = { ...AIBANK }; lsSet(TSAVE, String(D.bank));
+  TOUR.on = true; TOUR.hand = 0; TOUR.out = {}; TP_PREV = {}; TP_MOVE = {}; TP_HAND = -1;
+  D.bank = 1000; AI_ORDER.forEach(k => AIBANK[k] = 1000); AIBETS = {};
+  road = []; renderRoads();
+  renderAIbtn(); renderBets(); updBank(); renderSeats(); tourPanel();
+  try { sfx('big'); } catch(e){} toast(JA() ? '🏆 20ハンド・スタート！' : '🏆 20 hands — good luck!');
+}
+function tourAfter(){
+  if (!TOUR.on) return;
+  TOUR.hand++;
+  const L = LIM();
+  players().forEach(p => { if (!p.out && p.chips < L.min){ TOUR.out[p.id] = true; if (p.id === 'me') toast(JA() ? '💸 チップがなくなりました。ここからは観戦です 👀' : '💸 Out of chips — now spectating 👀'); } });
+  renderSeats(); tourPanel();
+  const alive = players().filter(p => !p.out);
+  if (TOUR.hand >= TOUR.total || alive.length <= 1){ setTimeout(() => tourEnd(false), 1300); return; }
+  if (TOUR.out.me) setTimeout(() => { if (TOUR.on && phase === 'bet') deal(); }, 1500 * spd());
+}
+function tourEnd(quit){
+  const rk = rank(), pos = rk.findIndex(p => p.id === 'me') + 1;
+  TOUR.on = false;
+  D.bank = TOUR.saveBank != null ? TOUR.saveBank : D.bank; if (TOUR.saveAI) Object.assign(AIBANK, TOUR.saveAI);
+  lsSet(TSAVE, ''); TOUR.out = {}; AIBETS = {}; bets = {};
+  if (!quit){ D.tours = (D.tours || 0) + 1; if (pos === 1) D.tourWins = (D.tourWins || 0) + 1; if (!D.tourBest || pos < D.tourBest) D.tourBest = pos; }
+  save(); renderAIbtn(); renderBets(); updBank(true); renderSeats(); tourPanel();
+  if (quit){ toast(JA() ? '🏆 大会をやめました' : '🏆 Tournament ended'); return; }
+  try { sfx(pos === 1 ? 'big' : 'win'); } catch(e){}
+  dlg(`<h3>${pos === 1 ? '🏆 CHAMPION!' : '🏆 RESULTS'}</h3><p style="text-align:center">${JA() ? `あなたは <b>${pos}位</b> でした` : `You finished <b>#${pos}</b>`}</p>` +
+    rk.map((p, i) => `<div class="rk${p.id === 'me' ? ' me' : ''}"><span>${['🥇','🥈','🥉'][i] || (i + 1) + '.'} ${p.name}</span><b>${fmtN(p.chips)}</b></div>`).join('') +
+    `<div class="row"><button id="dNo">${JA() ? '閉じる' : 'Close'}</button><button class="go" id="dYes">${JA() ? 'もう一度' : 'Play again'}</button></div>`);
+  $('dNo').onclick = closeDlg; $('dYes').onclick = () => { closeDlg(); tourStart(); };
+}
+$('tTour').onclick = tourOpen;
+window.addEventListener('resize', () => setTimeout(tourPanel, 150));
+renderPlacard(); renderAIbtn(); renderSeats();
+/* ================= v1.1: スマホ対応（カジノ21 v8.4 と同じ作り） ================= */
+const ZOOMS = [1, 1.25, 1.5, 2, 2.5];
+let ZOOM = (() => { const z = parseFloat(lsGet('meridiplay_baccarat_zoom')); return ZOOMS.includes(z) ? z : 1; })();
+let SCALE = 1, SIDE = false;
+function fit(){
+  try {
+    const W = window.innerWidth, Hh = window.innerHeight, m = $('main'), box = $('mainBox');
+    const hd = document.querySelector('header'), hH = hd ? hd.offsetHeight : 50;
+    m.style.zoom = 1;
+    const mh = m.offsetHeight || 700;
+    const land = W > Hh && Hh < 600;
+    const zb = $('zBox'), zH = zb ? zb.offsetHeight + 16 : 80;
+    /* 横向きのスマホ：右下のボタンは右の余白にあるので、高さいっぱい使う。
+       横向きのタブレット：右下のボタンの上までに、テーブル全体が入る大きさ。縦向き：横幅に合わせる */
+    const base = land ? Math.min(W / 830, (Hh - hH - 16) / mh, 1.3)
+               : W > Hh ? Math.min(W / 830, (Hh - hH - 16 - zH) / mh, 1.3)
+               : Math.min(W / 830, 1.3);
+    document.body.style.paddingBottom = zH + 'px';
+    SCALE = base * ZOOM; if (!isFinite(SCALE) || SCALE <= 0) SCALE = 1;
+    m.style.zoom = SCALE;
+    const wide = 830 * SCALE > W + 1;
+    box.style.justifyContent = wide ? 'flex-start' : 'center';
+    document.body.style.overflowX = wide ? 'auto' : 'hidden';
+    zoomUI(); sideUI(W, Hh, land);
+  } catch(e){}
+}
+function zoomUI(){
+  const lv = $('zLv'); if (!lv) return;
+  lv.textContent = ZOOM + '×';
+  $('zIn').disabled = ZOOM >= ZOOMS[ZOOMS.length - 1];
+  $('zOut').disabled = ZOOM <= 1;
+  $('zBox').classList.toggle('zoomed', ZOOM > 1);
+}
+function setZoom(z, focusEl){
+  const W = window.innerWidth, Hh = window.innerHeight, de = document.documentElement;
+  const cx = (window.scrollX + W / 2) / Math.max(1, de.scrollWidth), cy = (window.scrollY + Hh / 2) / Math.max(1, de.scrollHeight);
+  ZOOM = z; lsSet('meridiplay_baccarat_zoom', String(z)); fit();
+  requestAnimationFrame(() => {
+    if (focusEl){ const r = focusEl.getBoundingClientRect();
+      window.scrollTo({ left: window.scrollX + r.left + r.width / 2 - W / 2, top: window.scrollY + r.top + r.height / 2 - Hh / 2, behavior: 'smooth' }); }
+    else window.scrollTo({ left: cx * de.scrollWidth - W / 2, top: cy * de.scrollHeight - Hh / 2 });
+  });
+}
+/* 横向きで左右に余白があるとき：右にボタン、左に罫線。設定と成績は ⚙️ で開く */
+function sideUI(W, Hh, land){
+  const hd = document.querySelector('header'), bar = $('sideBar'), rb = $('roadBox'), zb = $('zBox');
+  const spare = (W - 830 * SCALE) / 2;
+  const on = land && spare >= 120;
+  const btns = [...document.querySelectorAll('header .tg, #sideBar .tg')];
+  const pRoad = $('pRoad'), sp = $('sidePanels');
+  if (on){
+    btns.forEach(x => { if (x.parentNode !== bar) bar.appendChild(x); });
+    const cols = spare >= 230 ? 3 : 2;
+    bar.style.width = Math.min(spare - 16, cols * 112) + 'px';
+    bar.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    zb.style.maxWidth = Math.max(120, spare - 16) + 'px'; zb.style.borderRadius = '22px';
+    const zt = zb.getBoundingClientRect().top;
+    bar.style.bottom = Math.max(80, Hh - zt + 12) + 'px';
+    if (pRoad.parentNode !== rb) rb.appendChild(pRoad);
+    rb.style.width = Math.max(150, spare - 20) + 'px';
+    rb.style.maxHeight = (Hh - 70) + 'px';
+    rb.style.setProperty('--rc', Math.max(14, Math.min(26, Math.floor((spare - 60) / 12))) + 'px');
+    bar.classList.add('show'); rb.classList.add('show'); document.body.classList.add('sidemode'); SIDE = true; try { tourPanel(); } catch(e){}
+  } else {
+    btns.forEach(x => { if (x.parentNode !== hd) hd.appendChild(x); });
+    zb.style.maxWidth = ''; zb.style.borderRadius = '';
+    if (pRoad.parentNode !== sp) sp.insertBefore(pRoad, sp.firstChild);
+    bar.classList.remove('show'); rb.classList.remove('show'); document.body.classList.remove('sidemode'); SIDE = false; try { tourPanel(); } catch(e){}
+  }
+}
+function openSet(){
+  if (!SIDE){ $('pSet').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const dr = $('setDrawer'), inn = dr.querySelector('.sdIn');
+  inn.insertBefore($('pSt'), inn.firstChild); inn.insertBefore($('pSet'), inn.firstChild);
+  dr.querySelector('.sdX').textContent = D.lang === 'ja' ? '✕ 閉じる' : '✕ Close';
+  dr.classList.add('show');
+}
+function closeSet(){
+  const dr = $('setDrawer'), sp = $('sidePanels');
+  if (!dr.classList.contains('show')) return;
+  dr.classList.remove('show');
+  const kb = $('kb'); sp.insertBefore($('pSet'), kb); sp.insertBefore($('pSt'), kb);
+}
+(() => {
+  const z = document.createElement('div'); z.id = 'zBox';
+  z.innerHTML = '<button id="zOut" aria-label="小さく｜Zoom out">－</button><button id="zLv" aria-label="元の大きさ｜Reset"></button><button id="zIn" aria-label="大きく｜Zoom in">＋</button><button id="zMe" aria-label="カードの場所へ｜Cards">🙋</button><button id="zFull" aria-label="全画面・横向き｜Full screen">⛶</button>';
+  document.body.appendChild(z);
+  const bar = document.createElement('div'); bar.id = 'sideBar'; document.body.appendChild(bar);
+  const rb = document.createElement('div'); rb.id = 'roadBox'; document.body.appendChild(rb);
+  const dr = document.createElement('div'); dr.id = 'setDrawer'; dr.innerHTML = '<div class="sdIn"><button class="sdX"></button></div>'; document.body.appendChild(dr);
+  dr.addEventListener('click', e => { if (e.target === dr || e.target.classList.contains('sdX')) closeSet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSet(); });
+  const step = k => { const i = ZOOMS.indexOf(ZOOM) + k; if (i >= 0 && i < ZOOMS.length) setZoom(ZOOMS[i]); };
+  $('zIn').onclick = () => step(1); $('zOut').onclick = () => step(-1); $('zLv').onclick = () => setZoom(1);
+  $('zMe').onclick = () => setZoom(ZOOM === 1 ? 1.5 : ZOOM, document.querySelector('.hands') || $('table'));
+  $('tSet').onclick = openSet;
+  /* ⛶ 全画面・横向き */
+  const root = document.documentElement, btn = $('tFull'), zf = $('zFull');
+  const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const say2 = (ja, en) => { try { toast(D.lang === 'ja' ? ja : en); } catch(e){} };
+  const sync = () => { [btn, zf].forEach(x => { if (x){ x.textContent = isFS() ? '⤡' : '⛶'; x.classList.toggle('on', isFS()); } }); setTimeout(fit, 200); setTimeout(fit, 700); };
+  document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+  const go = async () => {
+    try {
+      if (isFS()){ try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
+        await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); return; }
+      if (!canFS){ say2('この端末では全画面にできません。画面の自動回転をオンにして、横にしてください', 'Full screen is not available here. Turn on auto-rotate and turn your phone sideways.'); return; }
+      await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+      try { await screen.orientation.lock('landscape'); say2('⛶ 全画面・横向きにしました。もう一度押すと元に戻ります', '⛶ Full screen, landscape. Tap again to exit.'); }
+      catch(e){ say2('⛶ 全画面にしました。スマートフォンを横にしてください', '⛶ Full screen. Please turn your phone sideways.'); }
+    } catch(e){ say2('全画面にできませんでした', 'Could not enter full screen.'); }
+    sync();
+  };
+  btn.onclick = go; zf.onclick = go;
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+  zoomUI(); fit(); setTimeout(fit, 60); setTimeout(fit, 400);
+})();
 })();
 </script>
 <a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
