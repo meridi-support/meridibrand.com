@@ -29,7 +29,7 @@ Every tool is a vessel. What you fill it with is up to you.
 | ☁️ **MeridiSkies** | Sky & weather explorer — clouds, lightning, aurora, sky colors & an 11-tab lab | **Free** | [meridibrand.com/skies](https://meridibrand.com/skies) |
 | 🪨 **MeridiGround** | From the sky to Earth's core — rock layers, volcanoes, plate tectonics, 11 world stages & 🎬 a journey to the centre | **Free** | [meridibrand.com/ground](https://meridibrand.com/ground) |
 | 🌊 **MeridiDepths** | Dive to the deepest ocean — 230+ sea creatures, shipwrecks & records, 11 deep places & live ocean currents | **Free** | [meridibrand.com/depths](https://meridibrand.com/depths) |
-| 🎮 **MeridiPlay** | 18 browser games — casino, fortune-telling, retro candy-shop machines | **Free** | [meridibrand.com/play](https://meridibrand.com/play) |
+| 🎮 **MeridiPlay** | 19 browser games — casino, fortune-telling, retro candy-shop machines | **Free** | [meridibrand.com/play](https://meridibrand.com/play) |
 | 🧮 **MeridiConvert** | Unit converter, graph-paper drafting & handy calculators | **Free** | [meridibrand.com/convert](https://meridibrand.com/convert) |
 | 🧰 **Meridi Tools** | Ad-free toolbox (8 tools) — timer & scoreboard, text cleaner, TRPG dice, direct QR codes, photo location remover, bill splitter, timecard & wage calculator, anniversaries & countdowns | **Free** | [meridibrand.com/tools](https://meridibrand.com/tools) |
 | 🗺️ **MeridiAtlas** | GIS for the Rest of Us | 2027 Q2 | — |
