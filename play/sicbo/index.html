@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MeridiPlay — シックボー（大小） | Sic Bo</title>
-<meta name="description" content="3つのサイコロで遊ぶ無料のシックボー。50か所の賭け、マカオの配当。Free Sic Bo dice game.">
+<title>MeridiPlay — 大小 | Sic Bo</title>
 <style>
 :root{--E:cubic-bezier(.22,1,.36,1);--g:#39ff14;--pg:#020604;--ink:#d8ffd0;--line:#39ff1433;--panel:#000b;--acc:#39ff14;--felt1:#0b3a1c;--felt2:#021208;--gold:#e8c26a;--red:#e0392e;--blu:#2f7ae8}
 body.light{--pg:#ece8df;--ink:#24201a;--line:#7a5a3a44;--panel:#fffaf0dd;--acc:#1f7a3a;--felt1:#2f7a46;--felt2:#174d2a}
@@ -99,19 +98,50 @@ body.light .hbox{background:#fffaf0f6;color:#24201a}
 .toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-10px);background:#020604ee;border:1px solid var(--acc);color:#d8ffd0;padding:10px 22px;border-radius:22px;font-size:14px;opacity:0;transition:opacity .5s,transform .7s var(--E);z-index:90;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:680px){.r14{grid-template-columns:repeat(7,1fr)}.r15{grid-template-columns:repeat(5,1fr)}.r1{grid-template-columns:1fr 1fr 1fr}.r1 .cell.any{grid-column:span 3;order:-1}.cell b{font-size:13px}.cell .dd{font-size:16px}}
+
+/* ===== v1.1: スマホ対応（カジノ21 v8.4・バカラ v1.1 と同じ作り） ===== */
+#mainBox{position:relative;width:100%;display:flex;justify-content:center;min-width:0}
+#main{position:relative;width:860px!important;flex:none}
+.wrap{flex-direction:column;align-items:center}
+.side{width:min(860px,97vw)!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+#zBox{position:fixed;right:10px;bottom:10px;z-index:9998;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;background:#000c;border:1px solid #39ff1455;border-radius:30px;backdrop-filter:blur(4px)}
+#zBox.zoomed{box-shadow:0 0 0 1px #39ff1488,0 0 14px #39ff1433}
+#zBox button{min-width:52px;height:52px;border-radius:26px;border:1px solid #39ff1440;background:#0b1a10;color:#9fdc9f;font:bold 20px 'Courier New',monospace;cursor:pointer;touch-action:manipulation;transition:transform .3s,background .3s,opacity .3s}
+#zBox button:active{transform:scale(.92)}
+#zBox button:disabled{opacity:.35;cursor:default}
+#zBox #zLv{min-width:64px;font-size:16px}
+#zBox #zFull{font-size:24px;color:#39ff14;border-color:#39ff1488}
+#zBox #zFull.on{background:#39ff1420}
+#sideBar{position:fixed;right:10px;top:10px;z-index:9997;display:none;gap:8px;align-content:start;overflow-y:auto;padding:8px;background:#000a;border:1px solid #39ff1433;border-radius:18px}
+#sideBar.show{display:grid}
+#sideBar .tg{min-height:48px;padding:6px 4px;font-size:14px;border-radius:14px;white-space:normal;line-height:1.15;touch-action:manipulation}
+#roadBox{position:fixed;left:10px;top:10px;z-index:9997;display:none;overflow:auto}
+#roadBox.show{display:block}
+#roadBox .panel{margin:0}
+#setDrawer{position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s;padding:14px}
+#setDrawer.show{opacity:1;pointer-events:auto}
+#setDrawer .sdIn{width:min(560px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#setDrawer .sdX{min-height:48px;border-radius:14px;border:1px solid #39ff1466;background:#0b1a10;color:#9fdc9f;font:bold 15px 'Hiragino Sans','Yu Gothic',sans-serif;cursor:pointer}
+body.sidemode header{justify-content:center}
+body.sidemode .brand{margin-right:0}
+body.sidemode #sidePanels{display:none!important}
+body.sidemode .wrap{padding:4px 0 0}
 </style>
 </head>
 <body>
 <header>
   <a class="home" href="../">← MeridiPlay</a>
-  <div class="brand"><b>MERIDIPLAY</b><span>SIC BO · 大小</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span>SIC BO · 大小 · v1.1</span></div>
   <button class="tg" id="tHelp">📖</button>
   <button class="tg" id="tLang">🌐 EN</button>
+  <button class="tg" id="tDie"></button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tTheme"></button>
+  <button class="tg" id="tSet" title="設定と成績｜Settings & stats">⚙️</button>
+  <button class="tg" id="tFull" title="全画面・横向き｜Full screen">⛶</button>
 </header>
 <div class="wrap">
-  <div class="main">
+  <div id="mainBox"><div class="main" id="main">
     <div class="table">
       <div class="dome"><canvas id="cv"></canvas><div class="ov"><div class="res" id="res"></div></div></div>
       <div class="log" id="log"></div>
@@ -125,11 +155,11 @@ body.light .hbox{background:#fffaf0f6;color:#24201a}
       </div>
       <div class="bank"><span><span id="lBank"></span> <b id="bank">0</b></span><span><span id="lBet"></span> <b id="betSum">0</b></span></div>
     </div>
-  </div>
-  <div class="side">
-    <div class="panel"><h3 id="hHist"></h3><div class="hist" id="hist"></div></div>
-    <div class="panel"><h3 id="hSt"></h3><div class="st" id="st"></div><div class="histo" id="histo"></div><div class="hx"><span>3</span><span>10 | 11</span><span>18</span></div><button class="mini" id="bRefill" style="display:none"></button></div>
-    <div class="panel"><h3 id="hSet"></h3>
+  </div></div>
+  <div class="side" id="sidePanels">
+    <div class="panel" id="pHist"><h3 id="hHist"></h3><div class="hist" id="hist"></div></div>
+    <div class="panel" id="pSt"><h3 id="hSt"></h3><div class="st" id="st"></div><div class="histo" id="histo"></div><div class="hx"><span>3</span><span>10 | 11</span><span>18</span></div><button class="mini" id="bRefill" style="display:none"></button></div>
+    <div class="panel" id="pSet"><h3 id="hSet"></h3>
       <div class="lbl" id="lExp"></div><div class="seg" id="sExp"></div>
       <div class="lbl" id="lShow"></div><div class="seg" id="sShow"></div>
     </div>
@@ -222,7 +252,7 @@ function sfx(k, v = 1){
 const cv = $('cv'), cx = cv.getContext('2d');
 const CW = 760, CH = 300;
 let DPR = 1, sc = 1, feltImg = null;
-function size(){ DPR = Math.min(2, window.devicePixelRatio || 1); const w = cv.clientWidth || CW; sc = w / CW; cv.width = w * DPR; cv.height = w / CW * CH * DPR; buildFelt(); }
+function size(){ DPR = Math.min(3, (window.devicePixelRatio || 1) * ((window.__SC || 1) > 1 ? window.__SC : 1)); const w = cv.clientWidth || CW; sc = w / CW; cv.width = w * DPR; cv.height = w / CW * CH * DPR; buildFelt(); }
 function buildFelt(){
   const c = document.createElement('canvas'); c.width = Math.max(1, cv.width); c.height = Math.max(1, cv.height); const g = c.getContext('2d'); g.scale(DPR * sc, DPR * sc);
   const cs = getComputedStyle(document.body), f1 = cs.getPropertyValue('--felt1').trim() || '#0b3a1c', f2 = cs.getPropertyValue('--felt2').trim() || '#021208';
@@ -262,35 +292,56 @@ function topFace(R){ let b = FACES[0], bz = -2; FACES.forEach(f => { const z = m
 function pips(v){ const a = .25, b = .5, c = .75; return { 1:[[b,b]], 2:[[a,a],[c,c]], 3:[[a,a],[b,b],[c,c]], 4:[[a,a],[c,a],[a,c],[c,c]], 5:[[a,a],[c,a],[b,b],[a,c],[c,c]], 6:[[a,a],[c,a],[a,b],[c,b],[a,c],[c,c]] }[v]; }
 function drawDie(g, d){
   const k = 1 + d.z / 420;
-  // 影：高く跳ぶほど小さく、薄く
   const sh = Math.max(.25, 1 - d.z / 220);
-  g.save(); g.globalAlpha = .38 * sh; g.fillStyle = '#000'; g.beginPath(); g.ellipse(d.x + 5 + d.z * .12, d.y + 4, HH * 1.05 * (1.15 - sh * .15), HH * .62, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  g.save(); g.globalAlpha = .36 * sh; g.fillStyle = D.neo ? '#000' : DIE.shadow; g.beginPath(); g.ellipse(d.x + 5 + d.z * .12, d.y + 4, HH * 1.05 * (1.15 - sh * .15), HH * .62, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  /* 透けるサイコロは、影のまん中に光が通ったような明るい色がにじむ */
+  if (!D.neo){ const [r0, g0, b0] = DIE.rgb; g.save(); g.globalAlpha = .22 * sh; g.fillStyle = `rgb(${r0},${g0},${b0})`; g.beginPath(); g.ellipse(d.x + 3 + d.z * .1, d.y + 2, HH * .55, HH * .3, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
   const cx0 = d.x, cy0 = d.y - (HH + d.z) * TILT;
   const P = w => [cx0 + w[0] * k, cy0 + (w[1] - w[2] * TILT) * k];
+  /* v1.1: 中が詰まった、あめ玉のような透けるサイコロ（写真のレッド・スカイブルーのような）。見える面だけを描く */
   const vis = FACES.map(f => { const n = mv(d.R, f.n); return { f, n, vd:dot(n, VIEW) }; }).filter(o => o.vd > .015).sort((a, b) => a.vd - b.vd);
   vis.forEach(({ f, n }) => {
-    const L = Math.max(0, dot(n, LIGHT)), br = .58 + .42 * L;
+    const L = Math.max(0, dot(n, LIGHT)), br = .62 + .38 * L;
     const pt = (su, sv, out = 1) => P(mv(d.R, [f.n[0] * HH * out + f.u[0] * su + f.v[0] * sv, f.n[1] * HH * out + f.u[1] * su + f.v[1] * sv, f.n[2] * HH * out + f.u[2] * su + f.v[2] * sv]));
-    const q = HH * .9, cr = HH * .1;  // 角を少し丸めた面
+    const q = HH * .86;  // 写真のサイコロのように、角は丸く
     const pts = [[-q,-HH],[q,-HH],[HH,-q],[HH,q],[q,HH],[-q,HH],[-HH,q],[-HH,-q]].map(([a, b]) => pt(a * .985, b * .985));
-    const col = D.neo ? `rgb(${8 * br | 0},${(40 + 30 * br) | 0},${14 * br | 0})` : `rgb(${(255 * br) | 0},${(250 * br) | 0},${(238 * br) | 0})`;
-    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
-    g.fillStyle = col; g.fill();
-    g.lineJoin = 'round'; g.lineWidth = 2.4 * k; g.strokeStyle = col; g.stroke();
-    g.lineWidth = .8; g.strokeStyle = D.neo ? '#39ff1488' : 'rgba(0,0,0,.18)'; g.stroke();
-    // 目（面の傾きに合わせてつぶれる）
-    const pr = DS * (f.val === 1 ? .11 : .08);
+    const path = () => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+    if (D.neo){
+      const col = `rgb(${8 * br | 0},${(40 + 30 * br) | 0},${14 * br | 0})`;
+      path(); g.fillStyle = col; g.fill(); g.lineJoin = 'round'; g.lineWidth = 2.4 * k; g.strokeStyle = col; g.stroke();
+      g.lineWidth = .8; g.strokeStyle = '#39ff1488'; g.stroke();
+    } else {
+      const [r0, g0, b0] = DIE.rgb;
+      const c = pt(0, 0), e = pt(HH, HH), rad = Math.hypot(e[0] - c[0], e[1] - c[1]) * 1.05;
+      /* まん中は光が通って明るく、ふちは厚みで濃く */
+      const gr = g.createRadialGradient(c[0], c[1], rad * .05, c[0], c[1], rad);
+      gr.addColorStop(0, `rgba(${Math.min(255, r0 * br + 70) | 0},${Math.min(255, g0 * br + 70) | 0},${Math.min(255, b0 * br + 70) | 0},.9)`);
+      gr.addColorStop(.6, `rgba(${(r0 * br) | 0},${(g0 * br) | 0},${(b0 * br) | 0},.93)`);
+      gr.addColorStop(1, `rgba(${(r0 * br * .55) | 0},${(g0 * br * .55) | 0},${(b0 * br * .55) | 0},.97)`);
+      path(); g.fillStyle = gr; g.fill();
+      g.lineJoin = 'round'; g.lineWidth = 3 * k; g.strokeStyle = `rgba(${(r0 * br * .8) | 0},${(g0 * br * .8) | 0},${(b0 * br * .8) | 0},.95)`; g.stroke();
+    }
+    // 目：白くて、少しへこんで見える（写真のように同じ大きさ）
+    const pr = DS * (D.neo ? (f.val === 1 ? .11 : .08) : .088);
     pips(f.val).forEach(([px, py]) => {
       const ou = (px - .5) * DS * .98, ov = (py - .5) * DS * .98;
-      g.beginPath();
-      for (let i = 0; i <= 12; i++){ const t = i / 12 * Math.PI * 2, p = pt(ou + Math.cos(t) * pr, ov + Math.sin(t) * pr, 1.002); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
-      const pc = D.neo ? '#39ff14' : f.val === 1 ? `rgb(${(200 * br) | 0},${(30 * br) | 0},${(28 * br) | 0})` : `rgb(${(26 * br) | 0},${(24 * br) | 0},${(22 * br) | 0})`;
-      g.fillStyle = pc; g.fill();
+      const ring = (dx, dy, r) => { g.beginPath(); for (let i = 0; i <= 14; i++){ const t = i / 14 * Math.PI * 2, p = pt(ou + dx + Math.cos(t) * r, ov + dy + Math.sin(t) * r, 1.002); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } };
+      if (D.neo){ ring(0, 0, pr); g.fillStyle = '#39ff14'; g.fill(); return; }
+      ring(0, 0, pr); g.fillStyle = `rgba(255,255,255,${(.86 + .14 * L).toFixed(3)})`; g.fill();
+      ring(pr * .18, pr * .18, pr * .7); g.fillStyle = 'rgba(0,0,0,.10)'; g.fill();
     });
-    // 光の当たる面にうっすらツヤ
-    if (L > .55 && !D.neo){ const c = pt(-HH * .3, -HH * .3); g.fillStyle = `rgba(255,255,255,${(L - .55) * .35})`; g.beginPath(); g.arc(c[0], c[1], HH * .45 * k, 0, Math.PI * 2); g.fill(); }
+    // つるっとしたツヤ
+    if (!D.neo && L > .4){
+      const a1 = pt(-HH * .82, -HH * .6), a2 = pt(-HH * .2, -HH * .84), a3 = pt(HH * .05, -HH * .62), a4 = pt(-HH * .62, -HH * .34);
+      g.fillStyle = `rgba(255,255,255,${((L - .4) * .5).toFixed(3)})`;
+      g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(a2[0], a2[1]); g.lineTo(a3[0], a3[1]); g.lineTo(a4[0], a4[1]); g.closePath(); g.fill();
+    }
   });
 }
+
+/* v1.1: サイコロの色（透明なカジノのサイコロ）。🎲 ボタンで 赤 → 青 → 緑 → 紫 */
+const DIE_COLORS = { red:{ rgb:[226,24,30], shadow:'#4a0008', ja:'赤', en:'Red' }, blue:{ rgb:[30,96,230], shadow:'#001640', ja:'青', en:'Blue' }, green:{ rgb:[20,160,80], shadow:'#002a12', ja:'緑', en:'Green' }, yellow:{ rgb:[240,190,20], shadow:'#3a2a00', ja:'黄', en:'Yellow' }, purple:{ rgb:[130,48,200], shadow:'#200838', ja:'紫', en:'Purple' } };
+let DIE = DIE_COLORS.red;
 function throwDice(count){
   return new Promise(res => {
     sfx('shake');
@@ -569,6 +620,134 @@ let rT = null; window.addEventListener('resize', () => { clearTimeout(rT); rT = 
 size(); apply(); requestAnimationFrame(frame);
 $('log').textContent = T('place');
 if (!D.seenHelp) setTimeout(openHelp, 500);
+
+/* v1.1: 🎲 サイコロの色 */
+(() => {
+  const keys = Object.keys(DIE_COLORS);
+  let c = lsGet('meridiplay_sicbo_die'); if (!DIE_COLORS[c]) c = 'red'; DIE = DIE_COLORS[c];
+  const lbl = () => { const b = $('tDie'); if (b) b.textContent = '🎲 ' + (D.lang === 'ja' ? DIE.ja : DIE.en); };
+  $('tDie').onclick = () => { c = keys[(keys.indexOf(c) + 1) % keys.length]; DIE = DIE_COLORS[c]; lsSet('meridiplay_sicbo_die', c); lbl(); try { sfx('wall', .4); } catch(e){} try { if (typeof render === 'function') render(); else if (typeof draw === 'function') draw(); } catch(e){} };
+  $('tLang').addEventListener('click', () => setTimeout(lbl, 0));
+  lbl();
+})();
+
+/* ================= v1.1: スマホ対応（カジノ21 v8.4・バカラ v1.1 と同じ作り） ================= */
+const ZOOMS = [1, 1.25, 1.5, 2, 2.5];
+let ZOOM = (() => { const z = parseFloat(lsGet('meridiplay_sicbo_zoom')); return ZOOMS.includes(z) ? z : 1; })();
+let SCALE = 1, SIDE = false;
+function fit(){
+  try {
+    const W = window.innerWidth, Hh = window.innerHeight, m = $('main'), box = $('mainBox');
+    const hd = document.querySelector('header'), hH = hd ? hd.offsetHeight : 50;
+    m.style.zoom = 1;
+    const mh = m.offsetHeight || 700;
+    const land = W > Hh && Hh < 600;
+    const zb = $('zBox'), zH = zb ? zb.offsetHeight + 16 : 80;
+    const base = land ? Math.min(W / 890, (Hh - hH - 16) / mh, 1.3)
+               : W > Hh ? Math.min(W / 890, (Hh - hH - 16 - zH) / mh, 1.3)
+               : Math.min(W / 890, 1.3);
+    document.body.style.paddingBottom = zH + 'px';
+    SCALE = base * ZOOM; if (!isFinite(SCALE) || SCALE <= 0) SCALE = 1;
+    m.style.zoom = SCALE; window.__SC = SCALE;
+    if (fit._s !== SCALE){ fit._s = SCALE; try { size(); } catch(e){} }
+    const wide = 890 * SCALE > W + 1;
+    box.style.justifyContent = wide ? 'flex-start' : 'center';
+    document.body.style.overflowX = wide ? 'auto' : 'hidden';
+    zoomUI(); sideUI(W, Hh, land);
+  } catch(e){}
+}
+function zoomUI(){
+  const lv = $('zLv'); if (!lv) return;
+  lv.textContent = ZOOM + '×';
+  $('zIn').disabled = ZOOM >= ZOOMS[ZOOMS.length - 1];
+  $('zOut').disabled = ZOOM <= 1;
+  $('zBox').classList.toggle('zoomed', ZOOM > 1);
+}
+function setZoom(z, focusEl){
+  const W = window.innerWidth, Hh = window.innerHeight, de = document.documentElement;
+  const cx = (window.scrollX + W / 2) / Math.max(1, de.scrollWidth), cy = (window.scrollY + Hh / 2) / Math.max(1, de.scrollHeight);
+  ZOOM = z; lsSet('meridiplay_sicbo_zoom', String(z)); fit();
+  requestAnimationFrame(() => {
+    if (focusEl){ const r = focusEl.getBoundingClientRect();
+      window.scrollTo({ left: window.scrollX + r.left + r.width / 2 - W / 2, top: window.scrollY + r.top + r.height / 2 - Hh / 2, behavior: 'smooth' }); }
+    else window.scrollTo({ left: cx * de.scrollWidth - W / 2, top: cy * de.scrollHeight - Hh / 2 });
+  });
+}
+/* 横向きで左右に余白があるとき：右にボタン、左に出目の記録。設定と成績は ⚙️ で開く */
+function sideUI(W, Hh, land){
+  const hd = document.querySelector('header'), bar = $('sideBar'), rb = $('roadBox'), zb = $('zBox');
+  const spare = (W - 890 * SCALE) / 2;
+  const on = land && spare >= 120;
+  const btns = [...document.querySelectorAll('header .tg, #sideBar .tg')];
+  const pH = $('pHist'), sp = $('sidePanels');
+  if (on){
+    btns.forEach(x => { if (x.parentNode !== bar) bar.appendChild(x); });
+    const cols = spare >= 230 ? 3 : 2;
+    bar.style.width = Math.min(spare - 16, cols * 112) + 'px';
+    bar.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    zb.style.maxWidth = Math.max(120, spare - 16) + 'px'; zb.style.borderRadius = '22px';
+    const zt = zb.getBoundingClientRect().top;
+    bar.style.bottom = Math.max(80, Hh - zt + 12) + 'px';
+    if (pH.parentNode !== rb) rb.appendChild(pH);
+    rb.style.width = Math.max(150, spare - 20) + 'px';
+    rb.style.maxHeight = (Hh - 70) + 'px';
+    bar.classList.add('show'); rb.classList.add('show'); document.body.classList.add('sidemode'); SIDE = true;
+  } else {
+    btns.forEach(x => { if (x.parentNode !== hd) hd.appendChild(x); });
+    zb.style.maxWidth = ''; zb.style.borderRadius = '';
+    if (pH.parentNode !== sp) sp.insertBefore(pH, sp.firstChild);
+    bar.classList.remove('show'); rb.classList.remove('show'); document.body.classList.remove('sidemode'); SIDE = false;
+  }
+}
+function openSet(){
+  if (!SIDE){ $('pSet').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const dr = $('setDrawer'), inn = dr.querySelector('.sdIn');
+  inn.insertBefore($('pSt'), inn.firstChild); inn.insertBefore($('pSet'), inn.firstChild);
+  dr.querySelector('.sdX').textContent = D.lang === 'ja' ? '✕ 閉じる' : '✕ Close';
+  dr.classList.add('show');
+}
+function closeSet(){
+  const dr = $('setDrawer'), sp = $('sidePanels');
+  if (!dr.classList.contains('show')) return;
+  dr.classList.remove('show');
+  const kb = $('kb'); sp.insertBefore($('pSt'), kb); sp.insertBefore($('pSet'), kb);
+}
+(() => {
+  const z = document.createElement('div'); z.id = 'zBox';
+  z.innerHTML = '<button id="zOut" aria-label="小さく｜Zoom out">－</button><button id="zLv" aria-label="元の大きさ｜Reset"></button><button id="zIn" aria-label="大きく｜Zoom in">＋</button><button id="zMe" aria-label="賭ける表へ｜Betting layout">🙋</button><button id="zFull" aria-label="全画面・横向き｜Full screen">⛶</button>';
+  document.body.appendChild(z);
+  const bar = document.createElement('div'); bar.id = 'sideBar'; document.body.appendChild(bar);
+  const rb = document.createElement('div'); rb.id = 'roadBox'; document.body.appendChild(rb);
+  const dr = document.createElement('div'); dr.id = 'setDrawer'; dr.innerHTML = '<div class="sdIn"><button class="sdX"></button></div>'; document.body.appendChild(dr);
+  dr.addEventListener('click', e => { if (e.target === dr || e.target.classList.contains('sdX')) closeSet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSet(); });
+  const step = k => { const i = ZOOMS.indexOf(ZOOM) + k; if (i >= 0 && i < ZOOMS.length) setZoom(ZOOMS[i]); };
+  $('zIn').onclick = () => step(1); $('zOut').onclick = () => step(-1); $('zLv').onclick = () => setZoom(1);
+  /* 🙋 は「賭ける表」をまん中へ（シックボーでいちばん押しにくいところ） */
+  $('zMe').onclick = () => setZoom(ZOOM === 1 ? 1.5 : ZOOM, $('lay'));
+  $('tSet').onclick = openSet;
+  const root = document.documentElement, btn = $('tFull'), zf = $('zFull');
+  const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const say2 = (ja, en) => { try { toast(D.lang === 'ja' ? ja : en); } catch(e){} };
+  const sync = () => { [btn, zf].forEach(x => { if (x){ x.textContent = isFS() ? '⤡' : '⛶'; x.classList.toggle('on', isFS()); } }); setTimeout(fit, 200); setTimeout(fit, 700); };
+  document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+  const go = async () => {
+    try {
+      if (isFS()){ try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
+        await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); return; }
+      if (!canFS){ say2('この端末では全画面にできません。画面の自動回転をオンにして、横にしてください', 'Full screen is not available here. Turn on auto-rotate and turn your phone sideways.'); return; }
+      await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+      try { await screen.orientation.lock('landscape'); say2('⛶ 全画面・横向きにしました。もう一度押すと元に戻ります', '⛶ Full screen, landscape. Tap again to exit.'); }
+      catch(e){ say2('⛶ 全画面にしました。スマートフォンを横にしてください', '⛶ Full screen. Please turn your phone sideways.'); }
+    } catch(e){ say2('全画面にできませんでした', 'Could not enter full screen.'); }
+    sync();
+  };
+  btn.onclick = go; zf.onclick = go;
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+  zoomUI(); fit(); setTimeout(fit, 60); setTimeout(fit, 400);
+})();
 })();
 </script>
 
