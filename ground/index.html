@@ -3,8 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MeridiGround — 空の上から地球の中心まで | From the Sky to Earth's Core</title>
-<meta name="description" content="地面から上へ下へ。旅客機、成層圏、宇宙との境目、ISS まで昇り、地下鉄、温泉、いちばん深い鉱山、マントル、地球の中心まで潜る無料のブラウザ図鑑。From your doorstep up to the ISS and down to Earth's core — a free, ad-free explorer.">
+<title>MeridiGround — 空の上から地球の中心まで、無料の地球図鑑 | From the Sky to Earth's Core</title>
+<meta name="description" content="Free, ad-free browser explorer — from the ISS down to Earth's core, with a journey to the centre, rock layers, volcanoes and plate tectonics. 無料・広告なし・登録なし。地学の自由研究や理科の学習に。">
+<link rel="canonical" href="https://meridibrand.com/ground/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Meridi Brand">
+<meta property="og:title" content="MeridiGround — 空の上から地球の中心まで、無料の地球図鑑 | From the Sky to Earth's Core">
+<meta property="og:description" content="Free, ad-free browser explorer — from the ISS down to Earth's core, with a journey to the centre, rock layers, volcanoes and plate tectonics. 無料・広告なし・登録なし。地学の自由研究や理科の学習に。">
+<meta property="og:url" content="https://meridibrand.com/ground/">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "MeridiGround", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "softwareVersion": "1.1.0", "description": "Free, ad-free browser explorer from the sky to Earth's core: a journey to the centre, where the elements were born, Earth's magnetic shield, rock layers, volcanoes and plate tectonics.", "url": "https://meridibrand.com/ground/", "inLanguage": ["ja", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Meridi Brand", "url": "https://meridibrand.com/"}}
+</script>
+
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪨</text></svg>">
 <style>
 :root{--E:cubic-bezier(.22,1,.36,1);--acc:#39ff14}
@@ -200,6 +210,35 @@ header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:c
 
 @media (max-width:700px){#meter{top:auto;bottom:10px;transform:none;right:8px;min-width:0;padding:7px 10px;font-size:11px}#meter b{font-size:16px}#scale{left:2px;width:40px}#scale .mk{font-size:12px}#scale .zero{display:none}.sec{padding:0 14px 0 52px}.space{padding:0 14px 0 52px}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
+
+/* ===== v1.1.0 ===== */
+.b{min-height:36px}
+#tTrip{border-color:var(--acc);color:var(--acc)}
+#tripBar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140px);z-index:12;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;background:#000d;border:1px solid var(--acc);border-radius:22px;padding:8px 12px;transition:transform .8s var(--E);max-width:96vw}
+#tripBar.show{transform:translate(-50%,0)}
+#tripBar button{min-height:48px;min-width:48px;background:#111;color:#eef;border:1px solid #39ff1466;border-radius:14px;padding:6px 14px;font:bold 14px 'Hiragino Sans',sans-serif;cursor:pointer}
+#tripBar button.on{background:var(--acc);color:#000}
+#tripBar .tp{font:12px 'Courier New',monospace;color:#9ab;min-width:70px;text-align:center}
+#tripBar .tbar{width:120px;height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}#tripBar .tbar i{display:block;height:100%;width:0;background:var(--acc)}
+body.tripping .card{transition:opacity 1.4s var(--E),transform 1.4s var(--E)}
+body.viewonly header,body.viewonly #meter,body.viewonly #scale,body.viewonly #tripBar,body.viewonly .card{opacity:0!important;pointer-events:none}
+body.viewonly{cursor:none}
+#viewTip{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);color:#ccc;font:13px sans-serif;background:#000a;padding:6px 14px;border-radius:14px;opacity:0;transition:opacity .8s;z-index:13;pointer-events:none}
+.more{display:inline-block;margin-top:10px;min-height:44px;background:#0009;color:var(--acc);border:1px solid var(--acc);border-radius:16px;padding:8px 16px;font:bold 13.5px 'Hiragino Sans',sans-serif;cursor:pointer}
+.elem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.elem div{background:#ffffff0d;border:1px solid #ffffff22;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;line-height:1.5}
+.elem b{display:block;font-size:22px;color:var(--acc);font-family:'Courier New',monospace}
+.ebar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0 2px}
+.ebar span{display:block;height:100%}
+.born{margin-top:10px;display:grid;gap:8px}
+.born div{background:#ffffff0a;border-left:3px solid var(--acc);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.75}
+#magCv{width:100%;height:auto;display:block;border-radius:12px;background:#02030c;margin:8px 0}
+.mag{position:fixed;inset:0;z-index:20;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
+.mag.show{display:flex}
+.mag .mbox{width:min(760px,96vw);max-height:92vh;overflow:auto;background:#05070f;border:1px solid var(--acc);border-radius:18px;padding:16px 18px}
+.mag .mh{display:flex;align-items:center;gap:8px}.mag .mh b{margin-right:auto;font-size:17px}
+.mag p{font-size:13.5px;line-height:1.85;color:#dde}
+.hole{width:100%;height:auto;display:block;margin:8px 0}
 </style>
 </head>
 <body>
@@ -211,19 +250,22 @@ header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:c
   <button class="b" id="toG"></button>
   <button class="b" id="unit">m</button>
   <button class="b" id="tZk"></button>
-  <button class="b" id="tInfo">v1.0.0</button>
+  <button class="b" id="tTrip"></button>
+  <button class="b" id="tInfo">v1.1.0</button>
   <button class="b" id="tLang"></button>
 </header>
 <div id="scale"><div class="bar"></div><span class="zero">0m</span><div class="dot" id="dot"></div></div>
 <div id="meter"><span class="k" id="mk"></span><b id="mv">0 m</b><span class="k" id="lT"></span> <span id="mt"></span><br><span class="k" id="lL"></span> <span id="ml"></span></div>
 <main id="main"></main>
+<div id="tripBar"><span class="tp" id="trN"></span><span class="tbar"><i id="trBar"></i></span><button id="trP"></button><span id="trEnd" style="display:none"><button id="trAgain"></button></span><button id="trView"></button><button id="trX"></button></div>
+<div class="mag" id="mag"><div class="mbox"><div class="mh"><b id="magT"></b><button class="b" id="magX">✕</button></div><canvas id="magCv"></canvas><div id="magB"></div><div id="magLinks"></div></div></div>
 
 <div class="zk" id="zk"><div class="zbox">
   <div class="zhead"><b id="zTitle"></b><input class="zq" id="zq" autocomplete="off"><button class="b" id="zClose">✕</button></div>
   <div class="zcats" id="zcats"></div><div class="zcount" id="zcount"></div><div class="zgrid" id="zgrid"></div>
 </div></div>
 <div class="info" id="info"><div class="ibox">
-  <div class="ih"><b>🪨 MeridiGround</b><span>v1.0.0</span><button class="b" id="iClose">✕</button></div>
+  <div class="ih"><b>🪨 MeridiGround</b><span>v1.1.0</span><button class="b" id="iClose">✕</button></div>
   <div id="iBody"></div>
   <div class="ifam">
     <a href="https://meridibrand.com/stars/">🌌 MeridiStars</a><a href="https://meridibrand.com/depths/">🌊 MeridiDepths</a>
@@ -815,7 +857,7 @@ function build(){
    + `<section class="ground" id="ground" data-v="0"><h1>🪨 GROUND</h1><p>${t('ここは地面、高さ 0m。足もとから、空の上へも、地球の中心へも行けます。', 'You are on the ground — 0 m. From here, go up to space or down to the centre of the Earth.')}</p>
       <div class="home-svg">${homeSVG()}<div class="cmp">🐾 ${t('ここが我が家にゃ。行ってらっしゃいにゃ。（家は本当の縮尺だと小さすぎて見えないので、大きめに描いています）', 'This is home. Have a nice trip! (The house is drawn larger than scale — otherwise it would be invisible.)')}</div></div>
       <div class="go"><button id="up">⬆ ${t('空へ', 'Up to the sky')}</button><button id="down">⬇ ${t('地底へ', 'Down to the core')}</button><a href="https://meridibrand.com/depths/">🌊 ${t('海へ潜る（Depths）', 'Dive into the sea (Depths)')}</a><button class="toWorld">🌍 ${t('世界の舞台', 'World stages')}</button></div></section><div class="surface"></div>`
-   + DOWN.map((a, i) => cardHTML(a, i + 1) + (a[0] === -50 ? caveSec() : a[0] === -4000 ? rockSec() : a[0] === -1500 ? volcSec() + timeSec() : a[0] === -660000 ? earthSec() : a[0] === -35000 ? plateSec() + worldSec() + eqSec() : '')).join('')
+   + DOWN.map((a, i) => cardHTML(a, i + 1) + (a[0] === -50 ? caveSec() : a[0] === -4000 ? rockSec() + elemSec() : a[0] === -12262 ? holeSec() : a[0] === -1500 ? volcSec() + timeSec() : a[0] === -660000 ? earthSec() : a[0] === -35000 ? plateSec() + worldSec() + eqSec() : '')).join('')
    + `<section class="space" data-v="-6400000" style="min-height:70vh"><div class="card in"><h2>🔥 ${t('旅の終わり', 'Journey\'s end')}</h2><p>${t('地面から約 6,371km。人が掘った一番深い穴の、500 倍以上の深さです。', 'About 6,371 km below the ground — more than 500 times deeper than the deepest hole ever drilled.')}</p><button class="back">⬆ ${t('地面へ戻る', 'Back to the ground')}</button></div></section>`;
   S = [...document.querySelectorAll('[data-v]')].map(el => ({ el, v: +el.dataset.v }));
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .2 });
@@ -823,6 +865,7 @@ function build(){
   document.querySelectorAll('.back').forEach(b => b.onclick = () => toGround(2600));
   $('up').onclick = () => glide(S.find(x => x.v === 333).el.offsetTop - innerHeight * .2);
   $('down').onclick = () => glide(S.find(x => x.v === -2).el.offsetTop - innerHeight * .2);
+  document.querySelectorAll('section[data-v="-2900000"] .card').forEach(c => { const b = document.createElement('button'); b.className = 'more'; b.textContent = t('🧲 磁石とオーロラを見る', '🧲 See the magnetic shield'); b.onclick = magOpen; c.append(b); });
   buildScale();
   initSpecial();
   initWorld();
@@ -848,7 +891,7 @@ const LMAX = Math.log10(430001), LMIN = Math.log10(6400001);
 const pos = v => v >= 0 ? .5 - .5 * Math.log10(v + 1) / LMAX : .5 + .5 * Math.log10(-v + 1) / LMIN;
 function buildScale(){
   document.querySelectorAll('#scale .mk').forEach(e => e.remove());
-  const MK = [[400000,'🛰'],[100000,'🌌'],[10500,'✈️'],[8849,'🏔'],[634,'🗼'],[0,'🏠'],[-42.3,'🚇'],[-150,'🧊'],[-2000,'🌋'],[-2500,'⏳'],[-8000,'💎'],[-12262,'🕳'],[-100000,'🧩'],[-150000,'🌍'],[-200000,'🌐'],[-1200000,'🌏'],[-2900000,'🧭'],[-6371000,'🔥']];
+  const MK = [[400000,'🛰'],[100000,'🌌'],[10500,'✈️'],[8849,'🏔'],[634,'🗼'],[0,'🏠'],[-42.3,'🚇'],[-150,'🧊'],[-2000,'🌋'],[-2500,'⏳'],[-8000,'💎'],[-8500,'✨'],[-12262,'🕳'],[-100000,'🧩'],[-150000,'🌍'],[-200000,'🌐'],[-1200000,'🌏'],[-2900000,'🧭'],[-6371000,'🔥']];
   MK.forEach(([v, ic]) => { const b = document.createElement('button'); b.className = 'mk'; b.textContent = ic; b.style.top = pos(v) * 100 + '%'; b.title = fmt(v);
     b.onclick = () => { if (v === 0) return toGround(); const tg = S.reduce((a, x) => Math.abs(x.v - v) < Math.abs(a.v - v) ? x : a); glide(tg.el.offsetTop + tg.el.offsetHeight / 2 - innerHeight / 2); };
     $('scale').append(b); });
@@ -873,19 +916,169 @@ const toGround = ms => glide($('ground').offsetTop + $('ground').offsetHeight / 
 
 function texts(){
   document.documentElement.lang = lang;
+  $('tTrip').textContent = t('🎬 中心への旅', '🎬 Journey'); $('trP').textContent = t('⏸ 一時停止', '⏸ Pause'); $('trAgain').textContent = t('↻ もう一度', '↻ Again'); $('trView').textContent = t('🖼 眺める', '🖼 View'); $('trX').textContent = t('✕ 終わる', '✕ End');
+  if ($('mag').classList.contains('show')) magTexts();
   $('tLang').textContent = J() ? '🌐 EN' : '🌐 日本語'; $('toG').textContent = t('🌱 地面へ', '🌱 Ground'); $('unit').textContent = unit === 'm' ? 'm / km' : 'ft / mi';
   $('tZk').textContent = t('📖 図鑑', '📖 Guide'); $('zTitle').textContent = t('📖 MeridiGround 図鑑', '📖 MeridiGround Guide'); $('zq').placeholder = t('🔍 さがす（例：温泉、ひすい、プレート）', '🔍 Search (e.g. jade, geyser, plate)');
   $('lT').textContent = t('気温', 'Temp'); $('lL').textContent = t('層', 'Layer');
   $('iBody').innerHTML = t(`<p>足もとから、空の上へも、地球の中心へも。🌌 MeridiStars（宇宙）と 🌊 MeridiDepths（海）をつなぐ、陸の図鑑です。</p>
-   <p><b>📜 v1.0.0 — 2026-11</b></p><ul><li>最初の公開：⬆ 空へ（14 か所）、⬇ 地底へ（12 か所）</li><li>左の目盛り（押すとその場所へ移動）、右の計器（高さ・深さ、気温、層）</li><li>0m の昭和の家、建物と山のシルエット（それぞれ同じ縮尺）</li><li>宇宙の手前で MeridiStars へ、地面から MeridiDepths へのリンク</li><li>🕳 洞窟（溶岩洞窟と鍾乳洞の比べっこ）、⏳ 46 億年カレンダー・チバニアン・化石、🧩 プレートの 3 つの動きとホットスポット、📏 下敷きの実験、🗾 日本の 4 枚のプレートと房総沖の海溝三重点、🌐 地震のしくみと備え</li><li>🧩 世界のプレート地図：線を触るとプレートの名前と境目の種類、9 枚のプレートのボタン（選ぶと境目が光る）</li><li>🌐 赤道と北半球・南半球（地球のふくらみ、チンボラソ山、季節・台風の渦・星のちがい）</li><li>⚽ メキシコシティと ⚾ デンバー：高い所では、ボールがどう飛ぶか</li><li>💎 岩石と鉱物：岩石の輪（押すと説明）、身近な岩、ひすい（国石）、モース硬度の目盛りと「どっちがかたい？」クイズ</li><li>🌋 火山と温泉：火山の 4 つの形、火山の恵み、温泉の名所、泉質 10 種類</li><li>🌏 地球の断面図：半熟のゆで卵のたとえ、5 つの層（押すと説明、その深さへ移動）、今いる深さの緑の点、マントル対流の矢印</li><li>📍 地図のリンク：世界の舞台、コロラド高原の 5 か所（サンド・ケーブを含む）、洞窟、温泉、チバニアン、山、鉱山、タワーと建物（スカイツリー、東京タワー、エッフェル塔、ブルジュ・ハリファ）、スタジアム（アステカ、クアーズ・フィールド）など</li><li>📖 図鑑：約 150 件を 9 つの分類と検索で引ける。押すとその場所へ移動（Z キーでも開く）</li><li>🌍 世界の舞台：世界のプレート地図と 11 か所（日本、アイスランド、イエローストーン、ハワイ、ヒマラヤ、サンアンドレアス、コロラド高原〔グランドキャニオン・ザイオン・ブライス・アーチーズ・アンテロープ〕、ウユニ塩湖、デスバレー、死海、東アフリカ大地溝帯）。選ぶと、その場所の地面の下の断面図が動いて出る</li><li>m・km と ft・mi の切り替え、日本語と英語</li></ul>
+   <p><b>📜 v1.1.0 — 2026-12</b></p><ul><li>🎬 地球の中心への旅：ISS から地球の中心まで、自動でヌルヌル降りていきます（⏸・🖼 眺める・✕・J キー）</li><li>✨ 元素のふるさと：地球に多い4つの元素と、鉄・金が星で作られた話。⭐ MeridiStars の星の一生へ</li><li>🧲 磁石とオーロラ：外核の磁場が太陽風をよけるバリアの動く絵。☁️ MeridiSkies のオーロラへ</li><li>🕳 いちばん深い穴をくわしく：底の温度・穴の太さ・本当の割合の図</li></ul><p><b>📜 v1.0.0 — 2026-11</b></p><ul><li>最初の公開：⬆ 空へ（14 か所）、⬇ 地底へ（12 か所）</li><li>左の目盛り（押すとその場所へ移動）、右の計器（高さ・深さ、気温、層）</li><li>0m の昭和の家、建物と山のシルエット（それぞれ同じ縮尺）</li><li>宇宙の手前で MeridiStars へ、地面から MeridiDepths へのリンク</li><li>🕳 洞窟（溶岩洞窟と鍾乳洞の比べっこ）、⏳ 46 億年カレンダー・チバニアン・化石、🧩 プレートの 3 つの動きとホットスポット、📏 下敷きの実験、🗾 日本の 4 枚のプレートと房総沖の海溝三重点、🌐 地震のしくみと備え</li><li>🧩 世界のプレート地図：線を触るとプレートの名前と境目の種類、9 枚のプレートのボタン（選ぶと境目が光る）</li><li>🌐 赤道と北半球・南半球（地球のふくらみ、チンボラソ山、季節・台風の渦・星のちがい）</li><li>⚽ メキシコシティと ⚾ デンバー：高い所では、ボールがどう飛ぶか</li><li>💎 岩石と鉱物：岩石の輪（押すと説明）、身近な岩、ひすい（国石）、モース硬度の目盛りと「どっちがかたい？」クイズ</li><li>🌋 火山と温泉：火山の 4 つの形、火山の恵み、温泉の名所、泉質 10 種類</li><li>🌏 地球の断面図：半熟のゆで卵のたとえ、5 つの層（押すと説明、その深さへ移動）、今いる深さの緑の点、マントル対流の矢印</li><li>📍 地図のリンク：世界の舞台、コロラド高原の 5 か所（サンド・ケーブを含む）、洞窟、温泉、チバニアン、山、鉱山、タワーと建物（スカイツリー、東京タワー、エッフェル塔、ブルジュ・ハリファ）、スタジアム（アステカ、クアーズ・フィールド）など</li><li>📖 図鑑：約 150 件を 9 つの分類と検索で引ける。押すとその場所へ移動（Z キーでも開く）</li><li>🌍 世界の舞台：世界のプレート地図と 11 か所（日本、アイスランド、イエローストーン、ハワイ、ヒマラヤ、サンアンドレアス、コロラド高原〔グランドキャニオン・ザイオン・ブライス・アーチーズ・アンテロープ〕、ウユニ塩湖、デスバレー、死海、東アフリカ大地溝帯）。選ぶと、その場所の地面の下の断面図が動いて出る</li><li>m・km と ft・mi の切り替え、日本語と英語</li></ul>
    <p>📍 地図のリンクは、Google マップを新しいタブで開きます（自然の場所、見学できる施設、観光できるタワーや建物、スタジアムに付けています。駅には付けていません）。</p><p>数字は「だいたい」です。記録や建設中の建物は変わることがあります。間違いや足したい場所があれば、ぜひ教えてください。広告なし・登録なし・通信なし。📱 古いスマホでは、動きがカクカクすることがあります。</p>`,
    `<p>From your doorstep up to space and down to Earth's core — the land guide that links 🌌 MeridiStars (space) and 🌊 MeridiDepths (sea).</p>
-   <p><b>📜 v1.0.0 — 2026-11</b></p><ul><li>First release: ⬆ up to the sky (14 stops), ⬇ down to the core (12 stops)</li><li>Side scale (tap to jump) and gauge (altitude/depth, temperature, layer)</li><li>A Showa-era house at 0 m; building and mountain silhouettes, each to scale</li><li>Links to MeridiStars at the edge of space and to MeridiDepths from the ground</li><li>🕳 Caves (lava tubes vs limestone), ⏳ 4.6-billion-year calendar, Chibanian & fossils, 🧩 three plate boundaries & hot spots, 📏 interactive ruler experiment, 🗾 Japan's four plates & the Boso triple junction, 🌐 how earthquakes work & preparedness</li><li>🧩 Plate names: touch a boundary or choose one of 9 plates</li><li>🌐 The equator & hemispheres (Earth's bulge, Chimborazo, seasons, storm spin, stars)</li><li>⚽ Mexico City & ⚾ Denver: how balls fly at altitude</li><li>💎 Rocks & minerals: rock cycle, everyday stones, jade, Mohs scale & quiz</li><li>🌋 Volcanoes & hot springs: four volcano shapes, gifts of volcanoes, famous onsen, ten spring types</li><li>🌏 Earth cross-section: the soft-boiled egg, five layers (tap for details / jump), your depth as a green dot, mantle convection</li><li>📍 Map links for world stages, Colorado Plateau sites (incl. Sand Caves), caves, onsen, Chibanian, peaks, mines, towers (Skytree, Tokyo Tower, Eiffel Tower, Burj Khalifa) and stadiums (Azteca, Coors Field)</li><li>📖 Guide: ~150 entries in 9 categories with search; tap to jump (or press Z)</li><li>🌍 World stages: plate map with 11 places (Japan, Iceland, Yellowstone, Hawaii, Himalayas, San Andreas, Colorado Plateau, Salar de Uyuni, Death Valley, Dead Sea, East African Rift), each with an animated cross-section</li><li>m/km or ft/mi, Japanese & English</li></ul>
+   <p><b>📜 v1.1.0 — 2026-12</b></p><ul><li>🎬 Journey to the centre: glide automatically from the ISS to the centre of the Earth (⏸ · 🖼 View · ✕ · J key)</li><li>✨ Where the elements were born: Earth's four main elements, and how iron and gold were made in stars. On to the life of a star in ⭐ MeridiStars</li><li>🧲 The magnetic shield: an animation of the field from the outer core turning the solar wind aside. On to auroras in ☁️ MeridiSkies</li><li>🕳 The deepest hole, up close: bottom temperature, width and a true-proportion diagram</li></ul><p><b>📜 v1.0.0 — 2026-11</b></p><ul><li>First release: ⬆ up to the sky (14 stops), ⬇ down to the core (12 stops)</li><li>Side scale (tap to jump) and gauge (altitude/depth, temperature, layer)</li><li>A Showa-era house at 0 m; building and mountain silhouettes, each to scale</li><li>Links to MeridiStars at the edge of space and to MeridiDepths from the ground</li><li>🕳 Caves (lava tubes vs limestone), ⏳ 4.6-billion-year calendar, Chibanian & fossils, 🧩 three plate boundaries & hot spots, 📏 interactive ruler experiment, 🗾 Japan's four plates & the Boso triple junction, 🌐 how earthquakes work & preparedness</li><li>🧩 Plate names: touch a boundary or choose one of 9 plates</li><li>🌐 The equator & hemispheres (Earth's bulge, Chimborazo, seasons, storm spin, stars)</li><li>⚽ Mexico City & ⚾ Denver: how balls fly at altitude</li><li>💎 Rocks & minerals: rock cycle, everyday stones, jade, Mohs scale & quiz</li><li>🌋 Volcanoes & hot springs: four volcano shapes, gifts of volcanoes, famous onsen, ten spring types</li><li>🌏 Earth cross-section: the soft-boiled egg, five layers (tap for details / jump), your depth as a green dot, mantle convection</li><li>📍 Map links for world stages, Colorado Plateau sites (incl. Sand Caves), caves, onsen, Chibanian, peaks, mines, towers (Skytree, Tokyo Tower, Eiffel Tower, Burj Khalifa) and stadiums (Azteca, Coors Field)</li><li>📖 Guide: ~150 entries in 9 categories with search; tap to jump (or press Z)</li><li>🌍 World stages: plate map with 11 places (Japan, Iceland, Yellowstone, Hawaii, Himalayas, San Andreas, Colorado Plateau, Salar de Uyuni, Death Valley, Dead Sea, East African Rift), each with an animated cross-section</li><li>m/km or ft/mi, Japanese & English</li></ul>
    <p>📍 Map links open Google Maps in a new tab (natural sites, visitor centres, towers and stadiums — not stations).</p><p>Figures are approximate; records and buildings under construction may change. Spot a mistake or want a new stop? Let us know. No ads, no sign-up, no network. 📱 May stutter on older phones.</p>`);
   $('iCof').textContent = t('ひとりで作っています。旅を楽しんでもらえたら、コーヒー 1 杯分の応援がうれしいです。', 'Made by one person. If you enjoyed the journey, a coffee would mean a lot.');
 }
+
+/* ===== 🎬 v1.1.0: journey to the centre of the Earth (auto, smooth) ===== */
+let trip = null;
+function tripStops(){ return S.filter(s => s.v <= 400000).map(s => s).sort((a, b) => b.v - a.v).filter((s, i, a) => !i || s.v !== a[i - 1].v); }
+function tripY(s){ return s.el.offsetTop + s.el.offsetHeight / 2 - innerHeight / 2; }
+function tripUI(){
+  const b = $('tripBar'); if (!b) return;
+  b.classList.toggle('show', !!trip);
+  if (!trip) return;
+  $('trP').textContent = trip.paused ? t('▶ 再開', '▶ Play') : t('⏸ 一時停止', '⏸ Pause');
+  $('trP').classList.toggle('on', !trip.paused);
+  $('trN').textContent = (trip.i + 1) + ' / ' + trip.stops.length;
+  $('trBar').style.width = (trip.i / Math.max(1, trip.stops.length - 1) * 100) + '%';
+  $('trEnd').style.display = trip.done ? '' : 'none'; $('trP').style.display = trip.done ? 'none' : '';
+}
+function tripStart(){
+  if (trip) tripStop();
+  document.body.classList.add('tripping');
+  const st = tripStops(); if (!st.length){ document.body.classList.remove('tripping'); return; }
+  trip = { stops: st, i: 0, paused: false, done: false, phase: 'move', t0: performance.now(), from: scrollY, to: tripY(st[0]), dur: 2600, hold: 0, last: performance.now() };
+  tripUI(); requestAnimationFrame(tripStep);
+}
+function tripStop(){ trip = null; document.body.classList.remove('tripping'); viewMode(false); tripUI(); }
+function tripPause(){ if (!trip || trip.done) return; trip.paused = !trip.paused; tripUI(); }
+const tE = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;            // smooth in-out (ヌルヌル)
+function tripStep(now){
+  if (!trip) return;
+  const dt = Math.min(100, now - trip.last); trip.last = now;
+  if (!trip.paused){
+    if (trip.phase === 'move'){
+      trip.el = (trip.el || 0) + dt; const k = Math.min(1, trip.el / trip.dur);
+      scrollTo(0, trip.from + (trip.to - trip.from) * tE(k));
+      if (k >= 1){ trip.phase = 'hold'; trip.hold = 0; trip.el = 0; }
+    } else if (trip.phase === 'hold'){
+      trip.hold += dt;
+      const card = trip.stops[trip.i].el.querySelector('.card'); const wide = card && card.classList.contains('wide');
+      if (trip.hold > (wide ? 7000 : 4200)){
+        if (trip.i >= trip.stops.length - 1){ trip.done = true; tripUI(); return; }
+        trip.i++; trip.phase = 'move'; trip.from = scrollY; trip.to = tripY(trip.stops[trip.i]);
+        const gap = Math.abs(Math.log10(Math.abs(trip.stops[trip.i].v) + 10) - Math.log10(Math.abs(trip.stops[trip.i - 1].v) + 10));
+        trip.dur = 2200 + Math.min(2400, gap * 900); tripUI();
+      }
+    }
+  }
+  requestAnimationFrame(tripStep);
+}
+['wheel', 'touchmove'].forEach(ev => addEventListener(ev, () => { if (trip && !trip.paused && !trip.done){ trip.paused = true; tripUI(); } }, { passive: true }));   // the user scrolls → pause, never fight them
+function viewMode(on){
+  document.body.classList.toggle('viewonly', !!on);
+  let tip = $('viewTip'); if (!tip){ tip = document.createElement('div'); tip.id = 'viewTip'; document.body.append(tip); }
+  if (on){ tip.textContent = t('クリック / Esc でもどる', 'Click / Esc to return'); tip.style.opacity = 1; setTimeout(() => { tip.style.opacity = 0; }, 2500); } else tip.style.opacity = 0;
+}
+document.addEventListener('click', e => { if (document.body.classList.contains('viewonly') && !e.target.closest('button')) viewMode(false); }, true);
+
+/* ===== 💎 v1.1.0: where the elements came from ===== */
+function elemSec(){
+  const E = [['Fe', t('鉄', 'Iron'), 32, '#c9773a'], ['O', t('酸素', 'Oxygen'), 30, '#6fb6e8'], ['Si', t('ケイ素', 'Silicon'), 15, '#b9a8e0'], ['Mg', t('マグネシウム', 'Magnesium'), 14, '#9fd59a']];
+  return `<section class="sec" data-v="-8500" style="justify-content:center"><div class="card wide"><div class="h">💎 ${t('岩のもとは、どこから？', 'Where did the rock come from?')}</div>
+  <h2><span class="ic">✨</span>${t('元素のふるさと — 地球は星のかけら', 'Where the elements were born — Earth is made of star stuff')}</h2>
+  <p>${t('地球をまるごと重さでくらべると、ほとんどが 4 つの元素でできています（目安）。', 'By mass, the whole Earth is mostly four elements (rough guide).')}</p>
+  <div class="elem">${E.map(([s, n, p]) => `<div><b>${s}</b>${n}<br>${t('約', 'about ')}${p}%</div>`).join('')}</div>
+  <div class="ebar">${E.map(([, , p, c]) => `<span style="width:${p}%;background:${c}"></span>`).join('')}<span style="width:9%;background:#555"></span></div>
+  <small style="opacity:.7">${t('のこり約 9%：硫黄・ニッケル・カルシウム・アルミニウムなど', 'The remaining ~9%: sulfur, nickel, calcium, aluminium and more')}</small>
+  <div class="born">
+   <div>🌟 ${t('<b>酸素・ケイ素・マグネシウム</b>は、星の中の核融合で作られました。', '<b>Oxygen, silicon and magnesium</b> were made by fusion inside stars.')}</div>
+   <div>💥 ${t('<b>鉄</b>は、重い星の芯の最後に作られ、超新星で宇宙に広がりました。地球の核のほとんどは、この鉄です。', '<b>Iron</b> was made at the end of a heavy star\'s life, in its core, and spread through space by supernovae. Most of Earth\'s core is this iron.')}</div>
+   <div>🌑 ${t('<b>金</b>のような鉄より重い元素は、中性子星どうしがぶつかるときや超新星などで作られたと考えられています。', '<b>Gold</b> and other elements heavier than iron are thought to be made when neutron stars collide, or in some supernovae.')}</div>
+  </div>
+  <div class="tip">🐾 ${t('ゆびわの金も、ごはんの鉄分も、むかしは星の中にあったにゃ。', 'The gold in a ring and the iron in your food were once inside stars.')}</div>
+  <a class="more" href="https://meridibrand.com/stars/">⭐ ${t('星の一生を MeridiStars で見る →', 'See the life of a star in MeridiStars →')}</a></div></section>`;
+}
+
+/* ===== 🧲 v1.1.0: Earth's magnetic shield (solar wind flows around it) ===== */
+let magRaf = 0, magP = null;
+function magOpen(){
+  $('mag').classList.add('show'); magTexts();
+  const cv = $('magCv'), x = cv.getContext('2d'), Wc = cv.width = 720, Hc = cv.height = 380, cx = Wc * .62, cy = Hc / 2, Re = 34;
+  const N = matchMedia('(pointer:coarse)').matches ? 140 : 260;
+  if (!magP){ magP = []; for (let i = 0; i < N; i++) magP.push({ x: Math.random() * Wc, y: Math.random() * Hc, s: .6 + Math.random() * .8 }); }
+  let last = performance.now();
+  const field = (px, py) => {                                       // a soft, compressed bubble around Earth
+    const dx = (px - cx) / (px < cx ? 1.0 : 2.6), dy = py - cy, r = Math.hypot(dx, dy), R0 = 120;
+    if (r > R0 * 2.2) return [1, 0];
+    const k = Math.max(0, 1 - (r - R0) / (R0 * 1.2)), nx = dx / (r || 1), ny = dy / (r || 1);
+    return [1 - k * Math.max(0, nx) * .9, ny * k * .9 * Math.sign(-nx || 1) + (dy / (Math.abs(dy) + 30)) * k * .5];
+  };
+  const loop = now => {
+    if (!$('mag').classList.contains('show')){ magRaf = 0; return; }
+    const dt = Math.min(50, now - last) / 16; last = now;
+    x.fillStyle = 'rgba(2,3,12,.32)'; x.fillRect(0, 0, Wc, Hc);
+    const sg = x.createRadialGradient(-40, cy, 0, -40, cy, 160); sg.addColorStop(0, 'rgba(255,220,140,.55)'); sg.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = sg; x.fillRect(0, 0, 200, Hc);
+    x.strokeStyle = 'rgba(57,255,20,.18)'; x.lineWidth = 1.2;
+    for (let j = 1; j <= 5; j++){ const a = 40 + j * 22; x.beginPath(); x.ellipse(cx + a * .35, cy, a * 1.15 + j * 8, a, 0, 0, 6.2832); x.stroke(); }
+    x.fillStyle = 'rgba(255,215,150,.85)';
+    for (const p of magP){
+      const [vx, vy] = field(p.x, p.y); const ox = p.x, oy = p.y;
+      p.x += vx * 2.2 * p.s * dt; p.y += vy * 2.2 * p.s * dt;
+      if (Math.hypot((p.x - cx), p.y - cy) < Re + 4){ p.x = -5; p.y = Math.random() * Hc; continue; }
+      if (p.x > Wc + 5 || p.y < -5 || p.y > Hc + 5){ p.x = -5; p.y = Math.random() * Hc; continue; }
+      x.globalAlpha = .55; x.strokeStyle = 'rgba(255,210,140,.7)'; x.beginPath(); x.moveTo(ox, oy); x.lineTo(p.x, p.y); x.stroke(); x.globalAlpha = 1;
+    }
+    const eg = x.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, Re); eg.addColorStop(0, '#7fc6ff'); eg.addColorStop(.7, '#2b6fb0'); eg.addColorStop(1, '#16365c');
+    x.fillStyle = eg; x.beginPath(); x.arc(cx, cy, Re, 0, 6.2832); x.fill();
+    const tt = now / 1000, au = .35 + .15 * Math.sin(tt * .6);
+    [[-1], [1]].forEach(([s]) => { const ag = x.createRadialGradient(cx, cy + s * Re * .9, 0, cx, cy + s * Re * .9, 16); ag.addColorStop(0, `rgba(80,255,150,${au})`); ag.addColorStop(1, 'rgba(80,255,150,0)'); x.fillStyle = ag; x.beginPath(); x.arc(cx, cy + s * Re * .9, 16, 0, 6.2832); x.fill(); });
+    x.fillStyle = '#ffe9a8'; x.font = '13px sans-serif'; x.textAlign = 'left'; x.fillText('☀️ ' + t('太陽風', 'Solar wind') + ' →', 14, 24);
+    x.textAlign = 'center'; x.fillStyle = '#cfe'; x.fillText('🌏 ' + t('地球', 'Earth'), cx, cy + Re + 20);
+    x.fillStyle = '#8f8'; x.fillText(t('磁場のバリア（磁気圏）', 'Magnetic shield (magnetosphere)'), cx + 40, 24);
+    x.fillStyle = '#8fc'; x.font = '12px sans-serif'; x.fillText('🌌 ' + t('オーロラ', 'Aurora'), cx + 62, cy - Re * .9);
+    magRaf = requestAnimationFrame(loop);
+  };
+  if (!magRaf) magRaf = requestAnimationFrame(loop);
+}
+function magTexts(){
+  $('magT').textContent = t('🧲 地球の中心と磁石 — 見えないバリア', '🧲 The core and the magnet — an invisible shield');
+  $('magB').innerHTML = t(`<p>外核では、溶けた鉄とニッケルがうずを巻いて流れています。この流れが電気を生み、地球全体を包む磁場を作っています（ジオダイナモ）。</p>
+   <p>太陽からは、太陽風という目に見えない粒の流れが、いつも吹きつけています。地球の磁場はそれをよけて流し、空気や生きものを守るバリアになっています。</p>
+   <p>バリアのすきまから入りこんだ粒は、磁場にそって北と南の空へ落ちこみ、空気とぶつかって光ります。これがオーロラです。</p>
+   <p style="font-size:12px;opacity:.7">絵は、しくみを分かりやすくした再現です（大きさは実際どおりではありません）。出どころ：USGS・NASA</p>`,
+   `<p>In the outer core, molten iron and nickel swirl and flow. This flow makes electric currents, which create the magnetic field around the whole Earth (the geodynamo).</p>
+   <p>The Sun always blows a stream of invisible particles at us — the solar wind. Earth's magnetic field pushes it aside, shielding our air and life.</p>
+   <p>Some particles slip in and follow the field down towards the north and south, where they hit the air and glow — the aurora.</p>
+   <p style="font-size:12px;opacity:.7">A simplified illustration, not to scale. Sources: USGS, NASA</p>`);
+  $('magLinks').innerHTML = `<a class="more" href="https://meridibrand.com/skies/">☁️ ${t('オーロラを MeridiSkies で見る →', 'See auroras in MeridiSkies →')}</a>`;
+}
+
+/* ===== 🕳 v1.1.0: the deepest hole, to scale ===== */
+function holeSVG(){
+  const W2 = 520, H2 = 168, R = 6371, kola = 12.262, h = 120, x0 = 80, d = Math.max(1.2, h * kola / R);
+  return `<svg class="hole" viewBox="0 0 ${W2} ${H2}"><rect x="10" y="30" width="${W2 - 20}" height="${h}" rx="6" fill="#3a2414"/>
+   <rect x="10" y="30" width="${W2 - 20}" height="5" fill="#6b4a2a"/>
+   <rect x="10" y="${30 + h - 14}" width="${W2 - 20}" height="14" fill="#ffbe5a" opacity=".85"/>
+   <line x1="${x0}" y1="30" x2="${x0}" y2="${30 + d}" stroke="#39ff14" stroke-width="4"/>
+   <circle cx="${x0}" cy="31" r="9" fill="none" stroke="#39ff14" stroke-width="1.5"/>
+   <path d="M${x0 + 40} 14 L${x0 + 12} 26" stroke="#39ff14" stroke-width="1.5" fill="none"/>
+   <text x="${x0 + 44}" y="17" font-size="11.5" fill="#cfc">${t('ここがコラの穴（12km）。線の長さは本当の割合です', 'This is the Kola hole (12 km), drawn to true proportion')}</text>
+   <text x="${W2 / 2}" y="${30 + h - 3}" font-size="11" fill="#321" text-anchor="middle">${t('地球の中心 約 6,371km', 'Centre of the Earth, about 6,371 km')}</text>
+   <text x="${W2 / 2}" y="${H2 - 2}" font-size="11" fill="#cbb" text-anchor="middle">${t('地球を直径 1m の玉にすると、穴の深さは約 1mm（約 0.2%）', 'If Earth were a ball 1 m across, the hole would be about 1 mm deep (~0.2%)')}</text></svg>`;
+}
+function holeSec(){
+  return `<section class="sec" data-v="-12500" style="justify-content:center"><div class="card wide"><div class="h">🕳 ${t('人が掘ったいちばん深い穴を、くわしく', 'The deepest hole, up close')}</div>
+  <h2><span class="ic">🕳</span>${t('コラ半島の掘削坑 — 針のような穴', 'The Kola borehole — a needle, not a tunnel')}</h2>
+  <p>${t('深さ 12,262m（1989 年）。いちばん下の太さは約 23cm（目安）しかなく、人が入れる穴ではありません。底の温度は約 180℃。熱で岩がやわらかくなり、穴がふさがって掘り進めなくなりました。', '12,262 m deep (1989). At the bottom it is only about 23 cm wide (rough guide) — far too narrow for a person. The bottom was about 180 °C; the hot rock turned soft and squeezed the hole shut.')}</p>
+  ${holeSVG()}</div></section>`;
+}
+
 function render(keep){ const v = keep ? valueAt() : 0; texts(); build(); requestAnimationFrame(() => { if (keep){ const tg = S.reduce((a, x) => Math.abs(x.v - v) < Math.abs(a.v - v) ? x : a); scrollTo(0, tg.el.offsetTop + tg.el.offsetHeight / 2 - innerHeight / 2); } else toGround(1); update(); }); }
 $('toG').onclick = () => toGround();
+$('tTrip').onclick = () => tripStart(); $('trP').onclick = () => tripPause(); $('trAgain').onclick = () => tripStart(); $('trView').onclick = () => viewMode(true); $('trX').onclick = () => tripStop();
+$('magX').onclick = () => $('mag').classList.remove('show'); $('mag').addEventListener('pointerdown', e => { if (e.target === $('mag')) $('mag').classList.remove('show'); });
 $('unit').onclick = () => { unit = unit === 'm' ? 'ft' : 'm'; lsSet('meridiground_unit', unit); texts(); buildScale(); update(); };
 $('tLang').onclick = () => { lang = J() ? 'en' : 'ja'; lsSet('meridiground_lang', lang); render(true); };
 $('tZk').onclick = () => { renderZukan(); $('zk').classList.add('show'); };
@@ -894,7 +1087,7 @@ $('zk').addEventListener('pointerdown', e => { if (e.target === $('zk')) $('zk')
 $('zq').addEventListener('input', renderZukan);
 const info = $('info'); $('tInfo').onclick = () => info.classList.add('show'); $('iClose').onclick = () => info.classList.remove('show');
 info.addEventListener('pointerdown', e => { if (e.target === info) info.classList.remove('show'); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ info.classList.remove('show'); $('zk').classList.remove('show'); } if (document.activeElement && document.activeElement.tagName === 'INPUT') return; if (e.key.toLowerCase() === 'g' && !e.ctrlKey) toGround(); if (e.key.toLowerCase() === 'z' && !e.ctrlKey){ renderZukan(); $('zk').classList.add('show'); } });
+document.addEventListener('keydown', e => { if (document.body.classList.contains('viewonly') && (e.key === 'Escape' || e.key.toLowerCase() === 'v')){ viewMode(false); return; } if (e.key === 'Escape'){ if (trip){ tripStop(); } info.classList.remove('show'); $('zk').classList.remove('show'); $('mag').classList.remove('show'); } if (trip && e.key === ' ' && document.activeElement.tagName !== 'INPUT'){ e.preventDefault(); tripPause(); return; } if (trip && e.key.toLowerCase() === 'v'){ viewMode(true); return; } if (e.key.toLowerCase() === 'j' && !e.ctrlKey && document.activeElement.tagName !== 'INPUT'){ trip ? tripStop() : tripStart(); return; } if (document.activeElement && document.activeElement.tagName === 'INPUT') return; if (e.key.toLowerCase() === 'g' && !e.ctrlKey) toGround(); if (e.key.toLowerCase() === 'z' && !e.ctrlKey){ renderZukan(); $('zk').classList.add('show'); } });
 drawStars(); render(false);
 })();
 </script>
