@@ -26,7 +26,7 @@ Every tool is a vessel. What you fill it with is up to you.
 | 🐾🪄 **MeridiLingo** | 900+ expressions & AI prompts, with 💡 trivia on every card — Language Evolution Explorer | **Free** | [meridibrand.com/lingo](https://meridibrand.com/lingo) |
 | 💻 **MeridiSync** | Offline text expander for Windows — v1.0.3 | ¥1,000 / &#36;8 | [meridibrand.com/sync](https://meridibrand.com/sync) |
 | 🌌 **MeridiStars** | Planetarium — 88 constellations, 150 deep-sky objects, camera mode, 🎬 a sky show, 💥 the Big Bang, ⭐ the life of a star & a journey to the black hole | **Free** | [meridibrand.com/stars](https://meridibrand.com/stars) |
-| ☁️ **MeridiSkies** | Sky & weather explorer — clouds, lightning, aurora, sky colors & an 11-tab lab | **Free** | [meridibrand.com/skies](https://meridibrand.com/skies) |
+| ☁️ **MeridiSkies** | Sky & weather explorer — 🎬 a sky journey to 16 km, realistic aurora, kinds of lightning, clouds, sky colors & an 11-tab lab | **Free** | [meridibrand.com/skies](https://meridibrand.com/skies) |
 | 🪨 **MeridiGround** | From the sky to Earth's core — rock layers, volcanoes, plate tectonics, 11 world stages & 🎬 a journey to the centre | **Free** | [meridibrand.com/ground](https://meridibrand.com/ground) |
 | 🌊 **MeridiDepths** | Dive to the deepest ocean — 230+ sea creatures, shipwrecks & records, 11 deep places & live ocean currents | **Free** | [meridibrand.com/depths](https://meridibrand.com/depths) |
 | 🎮 **MeridiPlay** | 19 browser games — casino, fortune-telling, retro candy-shop machines | **Free** | [meridibrand.com/play](https://meridibrand.com/play) |
