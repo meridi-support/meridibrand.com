@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MeridiPlay — 丁半 | Cho-Han Dice</title>
-<meta name="description" content="壺振りから始まる無料の丁半博打。役の名前、寺銭、出目の記録。Free Japanese Cho-Han dice game.">
+<title>MeridiPlay — 丁半 | Cho-Han</title>
 <style>
 :root{--g:#39ff14;--cho:#ff4a6a;--han:#4a9aff;--gold:#e8c26a;--wood:#2a170b;--E:cubic-bezier(.22,1,.36,1);
   --mincho:'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP','MS PMincho',serif}
@@ -166,14 +165,136 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;paddi
 @keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes tout{to{opacity:0;transform:translateX(30px)}}
 #fxc{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45}
+
+/* ===== 🎲 v1.1: 角とふちの丸み（12本のふちに丸い帯）・盆ござの布目 ===== */
+.fc{border-radius:9px!important;transform-origin:50% 50%}
+.bv{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:5px;pointer-events:none}
+.bv.v{width:10px;height:32px;margin:-16px 0 0 -5px;background:linear-gradient(90deg,#b9ae96,#efe8d8 38%,#fbf7ee 50%,#e3dccb 62%,#a89d86)}
+.bv.h{width:32px;height:10px;margin:-5px 0 0 -16px;background:linear-gradient(0deg,#b9ae96,#efe8d8 38%,#fbf7ee 50%,#e3dccb 62%,#a89d86)}
+.cr{inset:3px!important;border-radius:10px;background:#e7dfcc!important}
+.fc i{box-shadow:inset 0 1.5px 2px #000,0 .5px 0 #ffffff88!important}
+.mat::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,#0000000a 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#00000008 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 40%,#ffffff22,transparent 65%)}
+.mat::before{border:1px dashed #6b1d1640!important}
+
+/* 🎲 v1.1: 面をふちの丸い帯の内側までに小さくして、すき間なくつなぐ（上の面が「ふた」に見えないように） */
+.d3 .fc{inset:6.5px!important;border-radius:4px!important;padding:2px!important}
+.d3 .lit{inset:0;border-radius:4px}
+.bv.v{width:11px!important;margin-left:-5.5px!important;height:34px!important;margin-top:-17px!important}
+.bv.h{height:11px!important;margin-top:-5.5px!important;width:34px!important;margin-left:-17px!important}
+.fc i{width:8px!important;height:8px!important}
+.fc.f1 i.p{width:14px!important;height:14px!important}
+
+/* 🎲 v1.1: 昔の賭場のサイコロ（骨を削ったような生成り色・ふちは面と同じ色・使いこまれたくすみ・手で彫った目） */
+.d3 .fc{background:
+  radial-gradient(ellipse 60% 40% at 30% 25%,#fff6df88,transparent 70%),
+  repeating-linear-gradient(83deg,#7a5a2a0a 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(-7deg,#5a3a1a08 0 1px,transparent 1px 6px),
+  radial-gradient(circle at 72% 78%,#8a6a3a22,transparent 30%),
+  radial-gradient(circle at 20% 80%,#6a4a2a18,transparent 25%),
+  linear-gradient(135deg,#efe2c2,#e2d1a8 55%,#cdb788)!important;
+  box-shadow:inset 0 0 0 .5px #6a4a2a22,inset 1.5px 1.5px 2px #fff4d8aa,inset -2px -2px 4px #5a3a1a44!important;
+  border-radius:3px!important;inset:6px!important}
+.bv.v{background:linear-gradient(90deg,#b8a274,#dccaa0 45%,#e4d3ac 52%,#d6c398 60%,#ab9466)!important}
+.bv.h{background:linear-gradient(0deg,#b8a274,#dccaa0 45%,#e4d3ac 52%,#d6c398 60%,#ab9466)!important}
+.cr{background:#d8c69c!important}
+.fc i{width:7px!important;height:7px!important;background:radial-gradient(circle at 55% 60%,#2a1a0e,#0e0704 70%)!important;
+  box-shadow:inset 1px 1.5px 1.5px #000,0 .6px 0 #fff3d488,0 -.4px 0 #5a3a1a55!important}
+.fc.f1 i.p{width:12px!important;height:12px!important;background:radial-gradient(circle at 55% 60%,#8a1a10,#4a0806 70%)!important}
+
+/* 🎲 v1.1: ふちと面を同じ色に（帯は面と同じ一色・面のふちの線はなし） */
+.bv.v,.bv.h{background:#ddcaa0!important}
+.cr{background:#ddcaa0!important}
+.d3 .fc{inset:5px!important;border-radius:2px!important;
+  box-shadow:0 0 3px 2px #ddcaa0!important}
+
+/* 🎲 v1.1: 面とふちを同じ一色に。明るさは「面ごとの影」と「ふちの影」でそろえる */
+.d3 .fc{background:
+  repeating-linear-gradient(83deg,#7a5a2a08 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(-7deg,#5a3a1a06 0 1px,transparent 1px 6px),
+  radial-gradient(circle at 72% 78%,#8a6a3a14,transparent 30%),
+  #ddcaa0!important;
+  box-shadow:none!important;inset:5px!important;border-radius:2px!important}
+.bv.v,.bv.h{background:#ddcaa0!important}
+.bv .bl{position:absolute;inset:0;border-radius:inherit;background:#000;opacity:.2;pointer-events:none}
+.cr{background:#c9b48a!important}
+
+/* 🎲 v1.1: ふちの帯をやめて、面そのもののふちをやわらかくぼかす（帯と横の面の段差・すじを出さない） */
+.bv{display:none!important}
+.d3 .fc{inset:0!important;border-radius:8px!important;
+  box-shadow:inset 0 0 5px 1px #6a4a2a33,inset 0 0 1.5px .5px #6a4a2a22!important}
+.d3 .lit{border-radius:8px!important}
+.cr{inset:2px!important;border-radius:9px!important;background:#cdb88e!important}
+
+/* ===== 🏯 v1.1: 賭場の雰囲気（障子・行灯・キセルの煙・壺振りの手）。ゆれはゆっくり、ピカッとさせない ===== */
+.shoji{position:absolute;left:4%;right:4%;top:0;height:46%;z-index:0;pointer-events:none;opacity:.42;
+  background:
+    repeating-linear-gradient(90deg,#2a160a 0 3px,transparent 3px 92px),
+    repeating-linear-gradient(0deg,#2a160a 0 3px,transparent 3px 58px),
+    linear-gradient(180deg,#6b4a26,#4a3018 70%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.sj-glow{position:absolute;left:4%;top:18%;width:38%;height:90%;border-radius:50%;
+  background:radial-gradient(ellipse,#ffcf8a55,#ffb46622 45%,transparent 72%);animation:sjFlick 7s ease-in-out infinite}
+@keyframes sjFlick{0%,100%{opacity:.85;transform:translateX(0) scale(1)}30%{opacity:1;transform:translateX(4px) scale(1.02)}60%{opacity:.9;transform:translateX(-3px) scale(.99)}}
+.andon{position:absolute;left:3%;top:30%;width:44px;height:74px;z-index:1;pointer-events:none}
+.an-paper{position:absolute;left:0;right:0;top:0;height:62px;border-radius:3px;
+  background:repeating-linear-gradient(90deg,#3a1f0c 0 2px,transparent 2px 14px),radial-gradient(ellipse at 50% 60%,#ffe7b8,#f2b766 60%,#b06a2a);
+  box-shadow:0 0 34px 8px #ffb2553a,inset 0 0 0 2px #3a1f0c;animation:anFlick 5s ease-in-out infinite}
+@keyframes anFlick{0%,100%{filter:brightness(1)}40%{filter:brightness(1.07)}70%{filter:brightness(.95)}}
+.an-leg{position:absolute;bottom:0;width:3px;height:14px;background:#2a160a}.an-leg.l{left:4px}.an-leg.r{right:4px}
+.kiseru{position:absolute;left:8%;bottom:16px;width:110px;height:4px;border-radius:2px;z-index:1;pointer-events:none;transform:rotate(-8deg);
+  background:linear-gradient(90deg,#c9a463 0 12%,#3a1f0c 12% 88%,#c9a463 88%);box-shadow:0 2px 4px #000a}
+.smoke{position:absolute;left:8%;bottom:20px;width:40px;height:220px;z-index:1;pointer-events:none}
+.smoke i{position:absolute;left:0;bottom:0;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#ffffff1c,transparent 70%);filter:blur(4px);
+  animation:smk 9s linear infinite;opacity:0}
+.smoke i:nth-child(2){animation-delay:-3s}.smoke i:nth-child(3){animation-delay:-6s}
+@keyframes smk{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.7}60%{transform:translate(18px,-130px) scale(1.8);opacity:.35}100%{transform:translate(-6px,-220px) scale(2.8);opacity:0}}
+.hand{position:absolute;left:-58px;top:52px;width:80px;height:46px;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.cup.held .hand{opacity:1}
+.sleeve{position:absolute;left:-40px;top:2px;width:70px;height:40px;border-radius:14px 6px 6px 18px;
+  background:repeating-linear-gradient(45deg,#1f2a3a 0 6px,#18212e 6px 12px);box-shadow:inset -4px 0 6px #0008,0 4px 8px #0008}
+.palm{position:absolute;left:24px;top:8px;width:40px;height:26px;border-radius:12px 16px 14px 12px;
+  background:radial-gradient(ellipse at 40% 35%,#f1c9a0,#d8a375 70%,#b07a4e);box-shadow:inset -3px -2px 4px #7a4a2a66}
+@media (prefers-reduced-motion:reduce){.sj-glow,.an-paper,.smoke i{animation:none}}
+
+/* ===== 👀 v1.1: 勝ちが続くと、障子が少しだけ開いて元締めがチラッと見る（影だけ・こわくない） ===== */
+.peek{position:absolute;left:58%;top:6%;width:92px;height:88%;overflow:hidden}
+.pk-room{position:absolute;inset:0;background:linear-gradient(180deg,#120904,#2a160a);opacity:0;transition:opacity 1.2s ease}
+.pk-man{position:absolute;left:8px;bottom:-6px;width:62px;height:140px;transform:translateX(-40px);transition:transform 1.6s cubic-bezier(.22,.8,.2,1)}
+.pk-head{position:absolute;left:14px;top:18px;width:34px;height:40px;border-radius:46% 46% 42% 42%;background:#050302;box-shadow:0 -6px 0 -2px #050302}
+.pk-body{position:absolute;left:0;top:52px;width:62px;height:100px;border-radius:26px 26px 4px 4px;background:#050302}
+.pk-door{position:absolute;inset:0;background:
+  repeating-linear-gradient(0deg,#2a160a 0 3px,transparent 3px 58px),linear-gradient(180deg,#7a5630,#55391c);
+  border-left:3px solid #2a160a;transform:translateX(0);transition:transform 1.4s cubic-bezier(.22,.8,.2,1)}
+.peek.open .pk-door{transform:translateX(64%)}
+.peek.open .pk-room{opacity:1}
+.peek.open .pk-man{transform:translateX(0)}
+@media (prefers-reduced-motion:reduce){.pk-door,.pk-man,.pk-room{transition:none}}
+
+/* 👀 v1.1: 閉じているときは、ほかの障子と見分けがつかないように（別の戸を描かない）。開くと暗いすき間が少しずつ広がる */
+.pk-door{display:none!important}
+.peek{left:60%!important;width:70px!important;height:80%!important;top:10%!important}
+.pk-room{opacity:1!important;clip-path:inset(0 50% 0 50%);transition:clip-path 1.4s cubic-bezier(.22,.8,.2,1)!important;
+  background:linear-gradient(90deg,#0a0502,#1a0d05 50%,#0a0502)!important;box-shadow:inset 3px 0 0 #2a160a,inset -3px 0 0 #2a160a}
+.peek.open .pk-room{clip-path:inset(0 14% 0 14%)}
+.pk-man{left:6px!important;transform:translateX(-46px)}
+
+/* 👀 v1.1: すき間を障子の縦の桟（92px ごと）にぴったり合わせる。閉じているときは何も見せない */
+.peek{left:517px!important;width:70px!important}
+.pk-room{opacity:0!important;transition:clip-path 1.4s cubic-bezier(.22,.8,.2,1),opacity .4s ease!important}
+.peek.open .pk-room{opacity:1!important}
+
+/* 👀 v1.1: すき間を上の欄間（いちばん上）まで伸ばす */
+.peek{top:0!important;height:94%!important}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span>丁 半 · v5</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span>丁 半</span></div>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tVoice"></button>
+  <button class="tg" id="tAmb"></button>
   <button class="tg" id="tMode"></button>
   <button class="tg" id="tTera"></button>
   <button class="tg" id="tSpeed">⏩ x1</button>
@@ -182,7 +303,11 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;paddi
 
 <div class="wrap">
   <div class="scene" id="scene">
-    <div class="lamp l"></div><div class="lamp r"></div>
+    <div class="shoji" aria-hidden="true"><div class="sj-glow"></div><div class="peek" id="peek"><div class="pk-room"><div class="pk-man"><i class="pk-head"></i><i class="pk-body"></i></div></div><div class="pk-door"></div></div></div>
+      <div class="andon" aria-hidden="true"><div class="an-paper"></div><div class="an-leg l"></div><div class="an-leg r"></div></div>
+      <div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="kiseru" aria-hidden="true"></div>
+      <div class="lamp l"></div><div class="lamp r"></div>
     <div class="chochin l">丁</div><div class="chochin r">半</div>
     <div class="cam" id="cam"><div class="world" id="world">
       <div class="tatami"></div>
@@ -296,7 +421,7 @@ const UI = {
     quick:(n,c,h)=>`${n} 回 ｜ 丁 ${c}% ｜ 半 ${h}%`, tot:n=>`合計 ${fmt(n)}`,
     calls:{ in:['入ります','壺、入ります'], bet:['さぁ、張った張った！','どちらさんも、張った張った！'], choNai:['丁方ないか！ 丁方ないか！'], hanNai:['半方ないか！ 半方ないか！'],
       fill:n=>`${n}、受けます`, house:'胴元が受けます', soroi:['丁半、駒揃いました'], shobu:['勝負！'], ken:['見でございますね'],
-      zoro:['ゾロ目でございます！'], ikasama:['……お客さん、今日はやけにツイてますねぇ'] },
+      zoro:['ゾロ目でございます！'], ikasama:['……お客さん、今日はやけにツイてますねぇ'], peek:['……（障子のすき間から、だれかが見ている）','……ほう、ずいぶんと勝ちなさる','……あの客から、目を離すなよ'] },
     house:'胴元', npc:['熊五郎','八五郎','ご隠居'], mon:['熊','八','隠'],
     win:n=>`勝ち ＋${fmt(n)}`, lose:n=>`負け −${fmt(n)}`, kenR:'見',
     mT:'丁 半 帳', k:['振った回数','丁','半','ゾロ目','勝負','勝ち','最長連勝','最高手駒'],
@@ -315,7 +440,7 @@ const UI = {
     quick:(n,c,h)=>`${n} rolls | Chō ${c}% | Han ${h}%`, tot:n=>`Total ${fmt(n)}`,
     calls:{ in:['Dice going in!','Into the cup!'], bet:['Place your bets!','Chō or Han — place your bets!'], choNai:['Need more on Chō!'], hanNai:['Need more on Han!'],
       fill:n=>`${n} takes it`, house:'The house takes it', soroi:['Bets are matched!'], shobu:['Shōbu!'], ken:['Just watching, then.'],
-      zoro:['Doubles!'], ikasama:['…You sure are lucky today, friend.'] },
+      zoro:['Doubles!'], ikasama:['…You sure are lucky today, friend.'], peek:['…(someone is watching through the shoji)','…Well now, quite the winning streak','…Keep an eye on that one'] },
     house:'House', npc:['Kumagorō','Hachigorō','Goinkyo'], mon:['熊','八','隠'],
     win:n=>`Win +${fmt(n)}`, lose:n=>`Lose −${fmt(n)}`, kenR:'Watched',
     mT:'CHŌ-HAN RECORDS', k:['Rolls','Chō','Han','Doubles','Bets','Wins','Best streak','Peak tiles'],
@@ -360,9 +485,11 @@ function sfx(k){
   if (!D.sound) return;
   try {
     const t = ac().currentTime;
-    if (k === 'clack'){ noise(t, .03, .4, 'bandpass', 2200 + rnd() * 900, 5); tone(700 + rnd() * 300, t, .07, .03, 'triangle'); }
+    if (k === 'slide'){ noise(t, .5, .05, 'bandpass', 700, 1.5); noise(t + .05, .4, .03, 'lowpass', 400); }
+    else if (k === 'kan'){ [0, .14].forEach(dt => { noise(t + dt, .025, .55, 'bandpass', 2400, 8); tone(1450, t + dt, .09, .18, 'triangle'); tone(980, t + dt, .12, .08, 'sine'); }); }
+    else if (k === 'clack'){ noise(t, .03, .4, 'bandpass', 2200 + rnd() * 900, 5); tone(700 + rnd() * 300, t, .07, .03, 'triangle'); }
     else if (k === 'drop'){ for (let i = 0; i < 4; i++){ noise(t + i * .06 + rnd() * .03, .03, .3 - i * .05, 'bandpass', 1500 + rnd() * 800, 4); tone(500 + rnd() * 200, t + i * .06, .08, .02, 'triangle'); } }
-    else if (k === 'thud'){ tone(110, t, .5, .5, 'sine', 42); noise(t, .12, .5, 'lowpass', 380); noise(t + .01, .05, .2, 'bandpass', 1200, 3); }
+    else if (k === 'thud'){ tone(110, t, .5, .5, 'sine', 42); noise(t, .12, .5, 'lowpass', 380); noise(t + .01, .05, .2, 'bandpass', 1200, 3); noise(t + .004, .02, .22, 'bandpass', 2600, 6); tone(420, t + .003, .05, .05, 'triangle'); }
     else if (k === 'rattle'){ noise(t, .025, .12, 'bandpass', 1100 + rnd() * 500, 3); }
     else if (k === 'swish'){ noise(t, .45, .1, 'lowpass', 900); }
     else if (k === 'lift'){ noise(t, .3, .07, 'bandpass', 1600, 1.2); }
@@ -404,7 +531,17 @@ function tween(ms, fn, ease = easeIO){
 const LAY = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const ORI_IN = { 1: 'translateZ(21.5px)', 6: 'rotateY(180deg) translateZ(21.5px)', 2: 'rotateY(90deg) translateZ(21.5px)', 5: 'rotateY(-90deg) translateZ(21.5px)', 3: 'rotateX(90deg) translateZ(21.5px)', 4: 'rotateX(-90deg) translateZ(21.5px)' };
 const ORI = { 1: '', 6: 'rotateY(180deg)', 2: 'rotateY(-90deg)', 5: 'rotateY(90deg)', 3: 'rotateX(-90deg)', 4: 'rotateX(90deg)' };
+/* ふちの帯：[向き, 置き方, となりの2つの面] */
+const BEVELS = [
+  ['v', 'rotateY(45deg) translateZ(27.6px)', 1, 2], ['v', 'rotateY(135deg) translateZ(27.6px)', 2, 6],
+  ['v', 'rotateY(225deg) translateZ(27.6px)', 6, 5], ['v', 'rotateY(315deg) translateZ(27.6px)', 5, 1],
+  ['h', 'rotateX(45deg) translateZ(27.6px)', 3, 1], ['h', 'rotateX(135deg) translateZ(27.6px)', 3, 6],
+  ['h', 'rotateX(225deg) translateZ(27.6px)', 4, 6], ['h', 'rotateX(315deg) translateZ(27.6px)', 4, 1],
+  ['h', 'rotateY(90deg) rotateX(45deg) translateZ(27.6px)', 2, 3], ['h', 'rotateY(90deg) rotateX(135deg) translateZ(27.6px)', 5, 3],
+  ['h', 'rotateY(90deg) rotateX(225deg) translateZ(27.6px)', 5, 4], ['h', 'rotateY(90deg) rotateX(315deg) translateZ(27.6px)', 2, 4]
+];
 function buildDie(el){
+  BEVELS.forEach(([k, t, a, b2]) => { const b = H('div', 'bv ' + k); b.style.transform = t; b.dataset.a = a; b.dataset.b = b2; b.append(H('div', 'bl')); el.append(b); });
   for (let v = 1; v <= 6; v++){
     const cr = H('div', 'cr'); cr.style.transform = ORI_IN[v]; el.append(cr);
     const f = H('div', 'fc f' + v);
@@ -421,7 +558,10 @@ function render(){
     d.el.style.visibility = d.op > .5 ? 'visible' : 'hidden';
     if (d.lastV !== d.v){ d.lastV = d.v;
       const opp = { 1: 6, 6: 1, 2: 5, 5: 2, 3: 4, 4: 3 };
-      d.el.querySelectorAll('.fc').forEach(f => { const n = +f.className.match(/f(\d)/)[1]; f.querySelector('.lit').style.opacity = n === d.v ? 0 : n === opp[d.v] ? .6 : .34; });
+      const shade = n => n === d.v ? 0 : n === opp[d.v] ? .42 : .2;
+      d.el.querySelectorAll('.fc').forEach(f => { const n = +f.className.match(/f(\d)/)[1]; f.querySelector('.lit').style.opacity = shade(n); });
+      /* ふちの帯も、となりの2つの面のまん中の明るさに（面とふちの境目に線が出ないように） */
+      d.el.querySelectorAll('.bv').forEach(b => { b.firstChild.style.opacity = ((shade(+b.dataset.a) + shade(+b.dataset.b)) / 2).toFixed(3); });
     }
     const s = 1 / (1 + d.z / 160);
     d.sh.style.transform = `translate3d(${d.x.toFixed(1)}px,${d.y.toFixed(1)}px,1px) scale(${s.toFixed(3)})`;
@@ -439,6 +579,34 @@ function loop(){ render(); requestAnimationFrame(loop); }
 let phase = 'idle', vals = [1, 2], bet = { side: null, amt: 0 }, forced = null, wagers = [];
 const zoneEl = s => s === 'C' ? $('zC') : $('zH');
 
+
+/* 🎲 v1.1: 桃鉄風の転がり — 投げる → はねる（だんだん低く）→ 少しゆれて止まる */
+async function tossDice(d0){
+  const B = [0, .36, .63, .82, .93, 1], HT = [120, 52, 22, 8, 2.5];
+  await Promise.all(dice.map((d, i) => {
+    const tx = (i ? -150 : -230) + (rnd() - .5) * 16, ty = -30 + (rnd() - .5) * 14;
+    const sx = d0[i].x, sy = d0[i].y, y0 = d0[i].yaw, spin = (i ? 1 : -1) * (160 + ri(120));
+    const turns = 2 + i + ri(2);
+    d.v = i ? 4 : 3; d.op = 1;
+    let seg0 = 0;
+    return wait(i * 90).then(() => tween(1650, k => {
+      const e = 1 - Math.pow(1 - k, 2.3);
+      d.x = lerp(sx, tx, e); d.y = lerp(sy, ty, e);
+      let sg = 0; while (sg < HT.length - 1 && k > B[sg + 1]) sg++;
+      const u = Math.min(1, (k - B[sg]) / (B[sg + 1] - B[sg]));
+      d.z = Math.sin(u * Math.PI) * HT[sg];
+      if (sg !== seg0){ seg0 = sg; sfx('clack'); }
+      const r = 1 - Math.pow(1 - k, 2.6);
+      d.rx = 360 * turns * r - 360 * turns;
+      d.ry = 360 * r - 360;
+      d.yaw = y0 + spin * e;
+    }, t => t));
+  }));
+  sfx('clack');
+  /* 最後に少しだけゆれて、コトッと止まる */
+  await tween(460, k => { dice.forEach((d, i) => { d.rx = Math.sin(k * Math.PI * 3) * 6 * (1 - k) * (i ? -1 : 1); d.z = Math.abs(Math.sin(k * Math.PI * 3)) * 1.2 * (1 - k); }); }, t => t);
+  dice.forEach(d => { d.rx = 0; d.ry = 0; d.z = 0; });
+}
 async function ritual(){
   hideRes();
   vals = forced ? forced.slice() : [ri(6) + 1, ri(6) + 1];
@@ -447,12 +615,11 @@ async function ritual(){
   // 壺を宙へ（口を上に）＆ サイコロを客に見せる
   const c0 = { ...cup }, d0 = dice.map(d => ({ ...d }));
   sfx('swish');
-  await tween(950, k => {
+  tween(950, k => {
     cup.x = lerp(c0.x, 0, k); cup.y = lerp(c0.y, 40, k); cup.z = lerp(c0.z, 150, k) + Math.sin(k * Math.PI) * 40; cup.r = lerp(c0.r, 180, k);
-    dice.forEach((d, i) => { d.x = lerp(d0[i].x, i ? -150 : -230, k); d.y = lerp(d0[i].y, -30, k); d.z = lerp(d0[i].z, 130, k); d.rx = lerp(0, 360, k); d.ry = lerp(0, 180, k); d.op = 1; });
   });
-  dice.forEach((d, i) => { d.v = i ? 4 : 3; d.rx = 0; d.ry = 0; });
-  await wait(450);
+  await tossDice(d0);
+  await wait(380);
   // サイコロを壺へ
   for (let i = 0; i < 2; i++){
     const d = dice[i], sx = d.x, sy = d.y, sz = d.z;
@@ -480,6 +647,7 @@ async function reveal(){
   sfx('lift');
   const c0 = { ...cup };
   dice.forEach(d => d.op = 1);
+  tween(520, k => { dice.forEach((d, i) => { d.rx = Math.sin(k * Math.PI * 2) * 3 * (1 - k) * (i ? 1 : -1); }); }, t => t).then(() => dice.forEach(d => d.rx = 0));
   await tween(700, k => { cup.z = lerp(c0.z, 230, k); cup.tilt = lerp(0, 18, k); }, easeOut);
   await wait(250);
   const c1 = { ...cup };
@@ -517,7 +685,7 @@ async function mainAction(){
     clearTags(); bet = { side: null, amt: 0 }; updZones();
     const f = await ritual();
     if (D.mode === 'quick'){
-      await wait(500); say(C('shobu')); await wait(500);
+      await wait(500); say(C('shobu')); sfx('kan'); await wait(500);
       await reveal(); if (f) ikasamaLine();
       phase = 'idle'; ui(); return;
     }
@@ -561,7 +729,7 @@ async function shobuInner(isKen){
   }
   updTotals();
   say(C('soroi')); await wait(1100);
-  say(C('shobu')); sfx('taiko'); await wait(700);
+  say(C('shobu')); sfx('kan'); setTimeout(() => sfx('taiko'), 320); await wait(700);
   const { even } = await reveal();
   const W = even ? 'C' : 'H';
   await wait(500);
@@ -582,10 +750,24 @@ async function shobuInner(isKen){
     if (D.bank < 100) unlock('broke');
   }
   if (forcedPending){ forcedPending = false; ikasamaLine(); }
+  if (net !== null && net > 0) maybePeek();
   bet = { side: null, amt: 0 };
   save(); updBank(); updNpcs();
   await wait(1600);
   phase = 'idle'; ui();
+}
+
+/* 👀 v1.1: 勝ちが3回続くと、ときどき元締めがのぞく。続くほどのぞきやすい（5回以上はかならず） */
+let PEEK_T = null;
+function bossPeek(){
+  const pk = $('peek'); if (!pk || pk.classList.contains('open')) return;
+  pk.classList.add('open'); try { sfx('slide'); } catch(e){}
+  setTimeout(() => { try { say(C('peek')); } catch(e){} }, 900 / SP());
+  clearTimeout(PEEK_T); PEEK_T = setTimeout(() => pk.classList.remove('open'), 3600 / SP());
+}
+function maybePeek(){
+  const r = D.winRun || 0; if (D.mode !== 'bet' || r < 3) return;
+  if (r >= 5 || rnd() < (r - 2) * .3) setTimeout(bossPeek, 1300 / SP());
 }
 let forcedPending = false;
 function ikasamaLine(){ setTimeout(() => say(C('ikasama')), 900 / SP()); unlock('ikasama'); }
@@ -770,6 +952,26 @@ document.addEventListener('keydown', e => {
 /* ================= INIT ================= */
 if (D.seq.length){ const [a, b] = D.seq[D.seq.length - 1]; dice[0].v = a; dice[1].v = b; }
 apply(); requestAnimationFrame(loop);
+
+/* 🌙 v1.1: 夜の音（遠くの虫の声と、ときどき風）。小さく・ゆっくり */
+let AMB_T = null;
+function ambTick(){
+  clearTimeout(AMB_T);
+  if (!D.amb || !D.sound){ AMB_T = setTimeout(ambTick, 1500); return; }
+  try {
+    const A = ac(), t = A.currentTime;
+    if (Math.random() < .78){ const f = 3900 + Math.random() * 900, n = 3 + (Math.random() * 4 | 0);
+      for (let i = 0; i < n; i++) tone(f, t + i * .075, .045, .012, 'sine'); }
+    else noise(t, 1.8, .018, 'lowpass', 500);
+  } catch(e){}
+  AMB_T = setTimeout(ambTick, 900 + Math.random() * 2200);
+}
+function ambBtn(){ const b = $('tAmb'); if (!b) return; b.textContent = D.lang === 'ja' ? '🌙 夜の音 ' + (D.amb ? 'ON' : 'OFF') : '🌙 Night ' + (D.amb ? 'ON' : 'OFF'); b.classList.toggle('on', !!D.amb); }
+if (typeof D.amb !== 'boolean') D.amb = true;
+$('tAmb').onclick = () => { D.amb = !D.amb; try { save(); } catch(e){} ambBtn(); };
+$('tLang').addEventListener('click', () => setTimeout(ambBtn, 0));
+document.addEventListener('pointerdown', function first(){ document.removeEventListener('pointerdown', first); ambTick(); });
+ambBtn();
 })();
 </script>
 <a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
