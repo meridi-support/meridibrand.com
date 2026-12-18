@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MeridiPlay — コイントス | Coin Toss</title>
-<meta name="description" content="物理で回る無料のコイントス。裏表を予想して猫と5回勝負、確率のグラフ付き。A free physics coin flip.">
 <style>
 :root{--g:#39ff14;--g2:#00ff41;--c:#00d4ff;--mag:#ff4fd8;--gold:#ffd25a;--bg:#0a0a1e;--E:cubic-bezier(.22,1,.36,1)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -125,19 +124,50 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;paddi
 @keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes tout{to{opacity:0;transform:translateX(30px)}}
 .rain{position:fixed;top:-60px;width:44px;height:44px;border-radius:50%;z-index:45;pointer-events:none;background:radial-gradient(circle at 35% 35%,#fff0a8,#d9a520 60%,#8d6614);box-shadow:inset 0 0 0 3px #b8860b,0 4px 10px #0008}
+
+/* ===== v3: 本当っぽいコイン ===== */
+.cw .face::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(calc(var(--lg,0) * 1deg),transparent 30%,rgba(255,246,210,var(--la,.25)) 48%,rgba(255,255,255,calc(var(--la,.25) * 1.4)) 50%,rgba(255,246,210,var(--la,.25)) 52%,transparent 70%)}
+.cw .face::before{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 0 3px rgba(90,62,10,.55),inset 0 0 0 5px rgba(255,236,170,.35),inset 0 0 14px rgba(60,40,0,.45)}
+.shadow{filter:blur(calc(var(--bl,0) * 1px))}
+.catchHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:12px 'Courier New',monospace;color:#cfe8c6;opacity:0;transition:opacity .4s;pointer-events:none;z-index:4}
+.scene.canCatch .catchHint{opacity:.8}
+
+/* v3: 🪙 コインの色（金・シアン・✨ 蛍火） */
+.cw.cyan .face svg{filter:hue-rotate(150deg) saturate(1.3) brightness(1.08)} .cw.cyan .slat{filter:hue-rotate(150deg) saturate(1.3)} .cw.cyan .core{background:#0f4a5a}
+
+/* ===== スマホ対応（カジノ21 v8.4・バカラ v1.1 と同じ作り） ===== */
+#mainBox{position:relative;width:100%;display:flex;justify-content:center;min-width:0}
+#main{width:980px!important;max-width:none!important;flex:none;margin:0!important}
+#zBox{position:fixed;right:10px;bottom:10px;z-index:9998;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;background:#000c;border:1px solid #39ff1455;border-radius:30px;backdrop-filter:blur(4px)}
+#zBox.zoomed{box-shadow:0 0 0 1px #39ff1488,0 0 14px #39ff1433}
+#zBox button{min-width:52px;height:52px;border-radius:26px;border:1px solid #39ff1440;background:#0b1a10;color:#9fdc9f;font:bold 20px 'Courier New',monospace;cursor:pointer;touch-action:manipulation;transition:transform .3s,background .3s,opacity .3s}
+#zBox button:active{transform:scale(.92)}
+#zBox button:disabled{opacity:.35;cursor:default}
+#zBox #zLv{min-width:64px;font-size:16px}
+#zBox #zFull{font-size:24px;color:#39ff14;border-color:#39ff1488}
+#zBox #zFull.on{background:#39ff1420}
+#sideBar{position:fixed;right:10px;top:10px;z-index:9997;display:none;gap:8px;align-content:start;overflow-y:auto;padding:8px;background:#000a;border:1px solid #39ff1433;border-radius:18px}
+#sideBar.show{display:grid}
+#sideBar .tg{min-height:48px;padding:6px 8px;font-size:13px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
+body.sidemode header{justify-content:center}
+body.sidemode .brand{margin-right:0}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span>COIN TOSS · v2</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span>COIN TOSS · v3</span></div>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tBT"></button>
   <button class="tg" id="tMode"></button>
+  <button class="tg" id="tCoin"></button>
   <button class="tg" id="tStats">📊</button>
+  <button class="tg" id="tFull" title="全画面・横向き｜Full screen">⛶</button>
 </header>
 
-<div class="wrap">
+<div id="mainBox"><div class="wrap" id="main">
   <div class="scene" id="scene">
     <div class="cam" id="cam"><div class="world">
       <div class="floor"></div>
@@ -153,6 +183,7 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;paddi
     <div class="hud"><div class="res" id="res"></div><div class="resSub" id="resSub"></div></div>
     <div class="match" id="match"></div>
     <div class="btlbl">BULLET TIME</div>
+    <div class="catchHint" id="catchHint"></div>
   </div>
 
   <div class="panel">
@@ -172,7 +203,7 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;paddi
   </div>
   <div class="hint" id="hint"></div>
 </div>
-
+</div>
 <div class="modal" id="modal"><div class="mbox">
   <h2 id="mT"></h2>
   <div class="kpis" id="kpis"></div>
@@ -262,8 +293,8 @@ function sfx(k, v = 1){
     const t = ac().currentTime;
     if (k === 'ping'){ noise(t, .02, .25, 'highpass', 2500); RING.forEach(([f, a]) => tone(f * (1 + (Math.random() - .5) * .004), t, 1.5 * a + .3, .03 * a)); }
     else if (k === 'tick') noise(t, .012, .03 * v, 'highpass', 3200);
-    else if (k === 'clink'){ noise(t, .03, .3 * v, 'bandpass', 4200, 2); RING.forEach(([f, a]) => tone(f * 1.07, t, (.25 + .35 * v) * a, .045 * v * a)); }
-    else if (k === 'rattle'){ noise(t, .018, .07 * (.35 + v), 'bandpass', 2600 + 3200 * (1 - v), 3); tone(3100 + 900 * (1 - v), t, .06, .012 * (.4 + v)); }
+    else if (k === 'clink'){ const p = .96 + .12 * v + (Math.random() - .5) * .02; noise(t, .02 + .02 * v, (.12 + .3 * v), 'bandpass', 3600 + 1800 * v, 2); RING.forEach(([f, a]) => tone(f * p, t, (.2 + .5 * v) * a, (.012 + .04 * v) * a)); noise(t + .004, .01, .08 * v, 'highpass', 6000); }
+    else if (k === 'rattle'){ noise(t, .012 + .01 * v, .06 * (.3 + v), 'bandpass', 2400 + 4200 * (1 - v), 3); tone(2900 + 1800 * (1 - v), t, .04 + .03 * v, .01 * (.35 + v)); }
     else if (k === 'settle'){ noise(t, .25, .06, 'bandpass', 5200, 1.5); RING.forEach(([f, a]) => tone(f * 1.07, t + .02, .9 * a, .018 * a)); }
     else if (k === 'win') [659.25, 880, 1174.66].forEach((f, i) => tone(f, t + i * .09, .5, .045, 'triangle'));
     else if (k === 'lose'){ tone(330, t, .35, .035); tone(247, t + .14, .45, .035); }
@@ -350,10 +381,14 @@ function stepAir(d){
   if (P.z <= c && P.vz < 0){
     P.z = c; const imp = -P.vz; bounces++;
     sfx('clink', Math.min(1, imp / 1400));
-    if (imp > 300 && bounces < 4){
-      P.vz = imp * (.28 + rnd() * .1);
-      P.w = P.w * (.35 + rnd() * .25) * (rnd() < .3 ? -1 : 1);
-      P.vx *= .5; P.vy *= .5; P.wy += (rnd() - .5) * 140;
+    if (imp > 220 && bounces < 6){
+      /* はねるたびに低く。ふちから当たると横にすべって、回る向きも変わることがある */
+      const edgeHit = Math.abs(Math.cos(P.th * RAD)) < .55;
+      P.vz = imp * (edgeHit ? .34 + rnd() * .1 : .22 + rnd() * .08);
+      P.w = P.w * (.32 + rnd() * .25) * (edgeHit && rnd() < .45 ? -1 : 1);
+      const sl = edgeHit ? 1.3 : .6, a = rnd() * Math.PI * 2;
+      P.vx = P.vx * .45 + Math.cos(a) * imp * .12 * sl; P.vy = P.vy * .45 + Math.sin(a) * imp * .08 * sl;
+      P.wy += (rnd() - .5) * 220;
     } else startSettle();
   }
 }
@@ -408,9 +443,13 @@ function render(dt){
   const c = Math.cos(P.th * RAD), m = ((P.th % 360) + 360) % 360;
   cw.style.setProperty('--sh', (m / 360 * 100).toFixed(1) + '%');
   cw.style.setProperty('--dk', ((1 - Math.abs(c)) * .55).toFixed(3));
+  /* 回るたびに、金属の光の帯が流れる（光は左上から） */
+  cw.style.setProperty('--lg', (((P.th * 1.0 + P.phi + P.yaw) % 360 + 360) % 360).toFixed(1));
+  cw.style.setProperty('--la', (.12 + .3 * Math.pow(Math.abs(Math.sin(P.th * RAD * 1)), 2)).toFixed(3));
   const s = 1 / (1 + Math.max(0, P.z - TH) / 380);
   shadow.style.transform = `translate3d(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px,1px) rotateZ(${(P.yaw + P.phi).toFixed(1)}deg) scale(${(s * 1.02).toFixed(3)},${(s * Math.max(.14, Math.abs(c))).toFixed(3)})`;
-  shadow.style.opacity = (.75 * s).toFixed(3);
+  shadow.style.opacity = (.75 * Math.pow(s, 1.4)).toFixed(3);
+  shadow.style.setProperty('--bl', Math.min(18, Math.max(0, P.z - TH) / 30).toFixed(1));
   const camT = phase === 'air' ? Math.max(0, P.z - 150) * .62 : 0;
   cam += (camT - cam) * Math.min(1, dt * 5);
   camEl.style.transform = `translateY(${cam.toFixed(1)}px)`;
@@ -567,6 +606,134 @@ document.addEventListener('keyup', e => { if (e.key === ' ') release(); });
 
 /* ================= INIT ================= */
 apply(); requestAnimationFrame(frame);
+
+/* v3: 🤚 止まる直前に画面を押すと、手でパシッとつかむ（つかんだ面が上） */
+(() => {
+  const sc = $('scene'), hint = $('catchHint');
+  const lbl = () => { hint.textContent = D.lang === 'ja' ? '🤚 いま押すと、つかめる' : '🤚 Tap now to catch'; };
+  lbl();
+  setInterval(() => { const ok = phase === 'settle' || (phase === 'air' && bounces >= 1); sc.classList.toggle('canCatch', ok); }, 120);
+  sc.addEventListener('pointerdown', () => {
+    if (!(phase === 'settle' || (phase === 'air' && bounces >= 1))) return;
+    const up = ((Math.round(P.th / 180) % 2) + 2) % 2 === 0 ? 'H' : 'T';
+    P.th = Math.round(P.th / 180) * 180; P.z = TH / 2; P.vx = 0; P.vy = 0; P.wy = 0; ST = null;
+    try { sfx('clink', .35); setTimeout(() => sfx('settle'), 60); } catch(e){}
+    sc.animate([{ transform:'translateY(0)' }, { transform:'translateY(3px)' }, { transform:'none' }], { duration:220 });
+    finish(up);
+  });
+})();
+
+/* v3: 🪙 コインの色ボタン（金 → シアン → ✨ 蛍火）。蛍火は前の隠しコマンドの緑と同じ */
+(() => {
+  const ORDER = ['gold', 'cyan', 'neo'], NAME = { gold:['金', 'Gold'], cyan:['シアン', 'Cyan'], neo:['蛍火', 'Firefly'] };
+  let col = lsGet('meridiplay_coin_color'); if (!ORDER.includes(col)) col = D.neo ? 'neo' : 'gold';
+  const set = () => {
+    D.neo = col === 'neo'; cw.classList.toggle('neo', col === 'neo'); cw.classList.toggle('cyan', col === 'cyan');
+    $('tCoin').textContent = '🪙 ' + NAME[col][D.lang === 'ja' ? 0 : 1];
+  };
+  $('tCoin').onclick = () => { col = ORDER[(ORDER.indexOf(col) + 1) % ORDER.length]; lsSet('meridiplay_coin_color', col); set(); try { save(); sfx('tick', .6); } catch(e){} };
+  $('tLang').addEventListener('click', () => setTimeout(set, 0));
+  /* 隠しコマンド neo で切りかえたときもボタンをそろえる */
+  setInterval(() => { const want = D.neo ? 'neo' : (col === 'neo' ? 'gold' : col); if (want !== col){ col = want; lsSet('meridiplay_coin_color', col); set(); } }, 500);
+  set();
+})();
+})();
+
+/* ================= スマホ対応（カジノ21 v8.4・バカラ v1.1 と同じ作り） ================= */
+(() => {
+const W0 = 980, FITH = true, ZKEY = 'meridiplay_coin_zoom';
+const gS = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const sS = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+const ZOOMS = [1, 1.25, 1.5, 2, 2.5];
+let ZOOM = (() => { const z = parseFloat(gS(ZKEY)); return ZOOMS.includes(z) ? z : 1; })();
+let SCALE = 1;
+const $$ = id => document.getElementById(id);
+function fit(){
+  try {
+    const W = window.innerWidth, Hh = window.innerHeight, m = $$('main'), box = $$('mainBox');
+    const hd = document.querySelector('header'), hH = hd ? hd.offsetHeight : 50;
+    m.style.zoom = 1;
+    const mh = m.offsetHeight || 700;
+    const land = W > Hh && Hh < 600;
+    const zb = $$('zBox'), zH = zb ? zb.offsetHeight + 16 : 80;
+    let base = Math.min(W / (W0 + 30), 1.3);
+    if (FITH && land) base = Math.min(base, (Hh - hH - 12) / mh);
+    else if (FITH && W > Hh) base = Math.min(base, (Hh - hH - 16 - zH) / mh);
+    document.body.style.paddingBottom = zH + 'px';
+    SCALE = base * ZOOM; if (!isFinite(SCALE) || SCALE <= 0) SCALE = 1;
+    m.style.zoom = SCALE; window.__SC = SCALE;
+    const wide = (W0 + 30) * SCALE > W + 1;
+    box.style.justifyContent = wide ? 'flex-start' : 'center';
+    document.body.style.overflowX = wide ? 'auto' : 'hidden';
+    zoomUI(); sideUI(W, Hh, land);
+  } catch(e){}
+}
+function zoomUI(){
+  const lv = $$('zLv'); if (!lv) return;
+  lv.textContent = ZOOM + '×';
+  $$('zIn').disabled = ZOOM >= ZOOMS[ZOOMS.length - 1];
+  $$('zOut').disabled = ZOOM <= 1;
+  $$('zBox').classList.toggle('zoomed', ZOOM > 1);
+}
+function setZoom(z, focusEl){
+  const W = window.innerWidth, Hh = window.innerHeight, de = document.documentElement;
+  const cx = (window.scrollX + W / 2) / Math.max(1, de.scrollWidth), cy = (window.scrollY + Hh / 2) / Math.max(1, de.scrollHeight);
+  ZOOM = z; sS(ZKEY, String(z)); fit();
+  requestAnimationFrame(() => {
+    if (focusEl){ const r = focusEl.getBoundingClientRect();
+      window.scrollTo({ left: window.scrollX + r.left + r.width / 2 - W / 2, top: window.scrollY + r.top + r.height / 2 - Hh / 2, behavior: 'smooth' }); }
+    else window.scrollTo({ left: cx * de.scrollWidth - W / 2, top: cy * de.scrollHeight - Hh / 2 });
+  });
+}
+function sideUI(W, Hh, land){
+  const hd = document.querySelector('header'), bar = $$('sideBar'), zb = $$('zBox');
+  const spare = (W - (W0 + 30) * SCALE) / 2;
+  const on = land && spare >= 120;
+  const btns = [...document.querySelectorAll('header .tg, #sideBar .tg')];
+  if (on){
+    btns.forEach(x => { if (x.parentNode !== bar) bar.appendChild(x); });
+    const cols = spare >= 300 ? 2 : 1;
+    bar.style.width = Math.min(spare - 16, cols * 150) + 'px';
+    bar.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    zb.style.maxWidth = Math.max(120, spare - 16) + 'px'; zb.style.borderRadius = '22px';
+    const zt = zb.getBoundingClientRect().top;
+    bar.style.bottom = Math.max(80, Hh - zt + 12) + 'px';
+    bar.classList.add('show'); document.body.classList.add('sidemode');
+  } else {
+    btns.forEach(x => { if (x.parentNode !== hd) hd.appendChild(x); });
+    zb.style.maxWidth = ''; zb.style.borderRadius = '';
+    bar.classList.remove('show'); document.body.classList.remove('sidemode');
+  }
+}
+const z = document.createElement('div'); z.id = 'zBox';
+z.innerHTML = '<button id="zOut" aria-label="小さく｜Zoom out">－</button><button id="zLv" aria-label="元の大きさ｜Reset"></button><button id="zIn" aria-label="大きく｜Zoom in">＋</button><button id="zMe" aria-label="コインへ｜Coin">🙋</button><button id="zFull" aria-label="全画面・横向き｜Full screen">⛶</button>';
+document.body.appendChild(z);
+const bar = document.createElement('div'); bar.id = 'sideBar'; document.body.appendChild(bar);
+const step = k => { const i = ZOOMS.indexOf(ZOOM) + k; if (i >= 0 && i < ZOOMS.length) setZoom(ZOOMS[i]); };
+$$('zIn').onclick = () => step(1); $$('zOut').onclick = () => step(-1); $$('zLv').onclick = () => setZoom(1);
+$$('zMe').onclick = () => setZoom(ZOOM === 1 ? 1.5 : ZOOM, document.querySelector('#scene'));
+const root = document.documentElement, btn = $$('tFull'), zf = $$('zFull');
+const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const ja = () => (document.documentElement.lang || 'ja').startsWith('ja');
+const say2 = (j, e) => { try { toast(ja() ? j : e); } catch(x){} };
+const sync = () => { [btn, zf].forEach(x => { if (x){ x.textContent = isFS() ? '⤡' : '⛶'; x.classList.toggle('on', isFS()); } }); setTimeout(fit, 200); setTimeout(fit, 700); };
+document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+const go = async () => {
+  try {
+    if (isFS()){ try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
+      await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); return; }
+    if (!canFS){ say2('この端末では全画面にできません。画面の自動回転をオンにして、横にしてください', 'Full screen is not available here. Turn on auto-rotate and turn your phone sideways.'); return; }
+    await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+    try { await screen.orientation.lock('landscape'); say2('⛶ 全画面・横向きにしました。もう一度押すと元に戻ります', '⛶ Full screen, landscape. Tap again to exit.'); }
+    catch(e){ say2('⛶ 全画面にしました。スマートフォンを横にしてください', '⛶ Full screen. Please turn your phone sideways.'); }
+  } catch(e){ say2('全画面にできませんでした', 'Could not enter full screen.'); }
+  sync();
+};
+btn.onclick = go; zf.onclick = go;
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+zoomUI(); fit(); setTimeout(fit, 60); setTimeout(fit, 400);
 })();
 </script>
 <a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
