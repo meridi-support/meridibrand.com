@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>カジノ21 オンライン試作 v0.3</title>
+<title>カジノ21 オンライン試作 v0.4</title>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -30,6 +30,7 @@ button:disabled,button.sub2:disabled{background:#2c3833;color:#6f7d76;opacity:1;
 .seat.turn{background:rgba(201,162,74,.28)}
 .seat.empty{opacity:.6}
 .seat .nm{font-weight:700;font-size:16px}
+.kick{float:right;min-height:48px;font-size:15px;padding:0 14px;margin-left:10px}
 .chips{float:right;font-size:15px}
 .hand{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;min-height:66px}
 .seat.empty .hand{min-height:0}
@@ -57,7 +58,7 @@ button:disabled,button.sub2:disabled{background:#2c3833;color:#6f7d76;opacity:1;
 <div id="bubbles"></div>
 <div class="wrap">
 <h1>🃏 カジノ21 オンライン試作</h1>
-<div class="sub">v0.3 ・ 7人まで・AI・観戦・会話のテスト ・ 1回の賭けは 100</div>
+<div class="sub">v0.4 ・ 7人まで・AI・観戦・会話のテスト ・ 1回の賭けは 100</div>
 
 <!-- 入口 -->
 <div id="vEntry" class="card">
@@ -271,10 +272,11 @@ function render(){
     const h=(g.hands||{})[s]||[];
     const me=s===mySeat?'（あなた）':'';
     let res=(g.result||{})[s]||'';
+    if(!res&&g.phase==='play'&&h.length===2&&val(h)===21)res='🃏 ブラックジャック！';
     if(!res&&g.phase==='play'&&(g.done||{})[s]&&val(h)<=21)res=(val(h)===21?'🎯 21':'✋ スタンド');
     if(!res&&p.chips<BET)res='🪙 チップがなくなりました';
     return '<div class="seat'+(g.turn===s?' turn':'')+'"><span class="nm">'+esc(p.name)+me+'</span>'+
-      '<span class="chips">🪙 '+p.chips+'</span>'+(h.length?'<span class="pts">'+val(h)+' 点</span>':'')+
+      (isHost&&p.ai&&g.phase!=='play'?'<button class="kick sub2" data-kick="'+s+'">✕ 立たせる</button>':'')+'<span class="chips">🪙 '+p.chips+'</span>'+(h.length?'<span class="pts">'+val(h)+' 点</span>':'')+
       '<div class="hand">'+h.map(c=>cardHTML(c)).join('')+'</div>'+(res?'<div class="res">'+res+'</div>':'')+'</div>';
   }).join('');
   const q=queue(),wAll=room.watchers||{};
@@ -426,6 +428,12 @@ function finish(){
   g.phase='done';g.turn=null;up.game=g;up.updatedAt=Date.now();
   roomRef.update(up);
 }
+$('seats').addEventListener('click',e=>{
+  const b=e.target.closest('[data-kick]');if(!b||!isHost||!room)return;
+  const s=b.dataset.kick,p=(room.seats||{})[s];
+  if(!p||!p.ai||(room.game||{}).phase==='play')return;
+  if(confirm(p.name+' を立たせますか？'))roomRef.child('seats/'+s).remove();
+});
 $('bClose').onclick=()=>{if(confirm('部屋を閉じますか？'))roomRef.remove()};
 </script>
 </body>
