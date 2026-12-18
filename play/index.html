@@ -90,7 +90,7 @@ footer a:hover{color:var(--acc)}
   <div><a href="https://meridibrand.com/">🏠 Meridi Brand</a> · <a href="https://meridibrand.com/meet/">🗓 Meet</a> · <a href="https://meridibrand.com/lingo/">🔤 Lingo</a> · <a href="https://meridibrand.com/stars/">🌌 Stars</a> · <a href="https://github.com/meridi-support/meridi-square/discussions" target="_blank" rel="noopener">💬 Feedback</a></div>
   <div><a href="https://github.com/meridi-support" target="_blank" rel="noopener">🐱 GitHub</a> · <a href="https://meridistore.booth.pm/" target="_blank" rel="noopener">🛒 BOOTH</a> · <a href="https://meridius4.gumroad.com/" target="_blank" rel="noopener">🛒 Gumroad</a> · <a href="mailto:meridisupport@gmail.com">✉️ Contact</a></div>
   <div id="footP"></div>
-  <div><a href="#" id="verL" style="color:inherit">MeridiPlay v1.0.2</a> · © 2026 Meridi Brand</div>
+  <div><a href="#" id="verL" style="color:inherit">MeridiPlay v1.0.3</a> · © 2026 Meridi Brand</div>
   <div id="verBox" style="display:none;max-width:640px;margin:10px auto 0;text-align:left;font-size:.82rem;line-height:1.7;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card)"></div>
 </footer>
 <div class="toast" id="toast"></div>
@@ -117,8 +117,8 @@ const CATS = [
 const GAMES = [
   { id:'tournament', c:'decide', ic:'🏆', ja:'チーム分け＆トーナメント', en:'Teams & Tournament', dj:'チーム分け、予選リーグ、⚽ リーグ戦、トーナメント表まで。名前を入れるだけ。', de:'Shuffle teams, run a group stage or a full league, build a bracket.', t:['1〜','JA/EN'] },
   { id:'roulette', c:'decide', ic:'🎡', ja:'ルーレット', en:'Roulette Wheel', dj:'項目を入れて回すだけ。重み付けや、当たったら消すモードも。', de:'Spin a custom wheel with weights and elimination.', t:['1〜'] },
-  { id:'cointoss', c:'decide', ic:'🪙', ja:'コイントス', en:'Coin Toss', dj:'力をためて弾く、物理のコイン。猫のメリディと 5 番勝負も。', de:'Physics coin flip — or best of five vs the cat.', t:['1〜'] },
-  { id:'bingo', c:'decide', ic:'🎱', ja:'ビンゴ', en:'Bingo', dj:'75 球のガラガラと読み上げ。カードは 6 枚まで。', de:'75-ball cage, caller voice, up to 6 cards.', t:['1〜','🗣'] },
+  { id:'cointoss', c:'decide', ic:'🪙', ja:'コイントス', en:'Coin Toss', dj:'力をためて弾く、本当っぽい金属のコイン。手でつかめて、色は 3 つから。猫のメリディと 5 番勝負も。', de:'A real-feeling metal coin you can catch, in three colors — or best of five vs the cat.', t:['1〜'], n:1 },
+  { id:'bingo', c:'decide', ic:'🎱', ja:'ビンゴ', en:'Bingo', dj:'75 球のガラガラが、がらんがらん回って転がる。読み上げつき、カードは 6 枚まで。', de:'A 75-ball cage where the balls really tumble. Caller voice, up to 6 cards.', t:['1〜','🗣'], n:1 },
   { id:'casino21', c:'casino', ic:'🂡', ja:'Casino 21', en:'Casino 21', dj:'本格ブラックジャック。AI と最大 7 席、🏆 大会モード、テーブルリミット、6／8 デッキと手で配るピーク。スマホの拡大・横向きにも。', de:'Blackjack with up to 7 seats, 🏆 tournament mode, table limits, 6 / 8 decks or hand-held peek. Zoom and landscape on phones.', t:['1','🎓'] },
   { id:'baccarat', c:'casino', ic:'🎴', ja:'バカラ', en:'Baccarat', dj:'カジノ21 と同じテーブルで、カードを指で絞る。AI の人たち、🏆 大会モード、テーブルリミット、横向きで横に罫線。', de:'Squeeze the cards on the Casino 21 table. AI players, 🏆 tournament mode, table limits, roads on the side in landscape.', t:['1','🎓'], n:1 },
   { id:'videopoker', c:'casino', ic:'📺', ja:'ビデオポーカー', en:'Video Poker', dj:'4 台・最大 10 手。32 通りの期待値を計算するトレーナー。', de:'4 machines, up to 10 hands, exact EV trainer.', t:['1','🎓'] },
@@ -149,28 +149,38 @@ const T = k => UI[lang][k];
 
 /* ===== 版のお知らせ（各ゲームの版はここだけに書く） ===== */
 const VER = {
-  ja: '<b>📜 MeridiPlay v1.0.2 — 2026-12-17</b><ul style="margin:6px 0 0 18px">'
+  ja: '<b>📜 MeridiPlay v1.0.3 — 2026-12-18</b><ul style="margin:6px 0 0 18px">'
+    + '<li>🎱 ビンゴ v3：がらんがらん転がる球、すべり台で止まるまで、音、スマホの拡大・横向き</li>'
+    + '<li>🪙 コイントス v3：金属の光とふち、手でつかめる、色は 金・シアン・蛍火、スマホの拡大・横向き</li>'
+    + '</ul>'
+    + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
+    + '<b>📜 MeridiPlay v1.0.2 — 2026-12-17</b><ul style="margin:6px 0 0 18px">'
     + '<li>🎎 超だるま落とし：新しいゲーム。ためて、スコーン！ 木槌で段を抜いていく（全 19 種類に）</li>'
     + '<li>🃏 バカラ：カジノ21 と同じテーブルとシュー、AI の人たち、🏆 大会モード、テーブルリミット、スマホの拡大・横向き</li>'
     + '<li>🏮 丁半：昔の手彫りのサイコロとヌルヌルした転がり方、障子・行灯・キセルの煙、拍子木と夜の音、勝ち続けると元締めがのぞく</li>'
     + '<li>🎲 シックボー：あめ玉のような透けるカジノのサイコロ（5 色）、スマホの拡大・横向き</li>'
     + '<li>⬆️ HIGH & LOW：スマホの拡大・横向き</li>'
     + '<li>🂡 Casino 21：12/10 に 7 席・大会モード・テーブルリミット・ピーク、12/11 にスマホの拡大・横向きの順位表</li>'
-    + '</ul><div style="margin-top:6px;opacity:.8">各ゲームの版：Casino 21 v8.4・バカラ v1.1・丁半 v1.1・シックボー v1.1・HIGH & LOW v1.1・超だるま落とし v1.0.0・トーナメント v15・ルーレット v4・コイントス v2・ビンゴ v2・御神籤 v2・猫タロット v1.0.0・10円ゲーム v3</div>'
+    + '</ul><div style="margin-top:6px;opacity:.8">各ゲームの版：Casino 21 v8.4・バカラ v1.1・丁半 v1.1・シックボー v1.1・HIGH & LOW v1.1・超だるま落とし v1.0.0・トーナメント v15・ルーレット v4・コイントス v3・ビンゴ v3・御神籤 v2・猫タロット v1.0.0・10円ゲーム v3</div>'
     + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
     + '<b>📜 MeridiPlay v1.0.1 — 2026-11-24</b><ul style="margin:6px 0 0 18px">'
     + '<li>🪙 10円ゲーム v3「新装開店」：新台 4 台（山越え・汽車ポッポ・サーカス・ホームラン）で全 8 台。バネで打ち上げ、銀色のレバー、スマホで台をなぞっても 10 円が入らないように</li>'
     + '<li>🏆 チーム分け＆トーナメント v14：⚽ リーグ戦（1 回／ホーム＆アウェー・表彰台・CSV）、総当たりの上位からトーナメントへ、🔰 使い方</li>'
     + '<li>ページの名前を「MeridiPlay — 日本語 | English」にそろえ、ゲーム画面の見出しから版番号を外しました（版はここで確かめられます）</li>'
     + '</ul>',
-  en: '<b>📜 MeridiPlay v1.0.2 — 2026-12-17</b><ul style="margin:6px 0 0 18px">'
+  en: '<b>📜 MeridiPlay v1.0.3 — 2026-12-18</b><ul style="margin:6px 0 0 18px">'
+    + '<li>🎱 Bingo v3: balls that really tumble, roll down the chute and settle, new sounds, zoom and landscape on phones</li>'
+    + '<li>🪙 Coin Toss v3: metal sheen and rim, catch it by hand, Gold / Cyan / Firefly colors, zoom and landscape on phones</li>'
+    + '</ul>'
+    + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
+    + '<b>📜 MeridiPlay v1.0.2 — 2026-12-17</b><ul style="margin:6px 0 0 18px">'
     + '<li>🎎 Super Daruma Drop: a new game — charge, then clack! Knock out blocks with a mallet (19 games in total)</li>'
     + '<li>🃏 Baccarat: the same table and shoe as Casino 21, AI players, 🏆 tournament mode, table limits, zoom and landscape on phones</li>'
     + '<li>🏮 Cho-Han: old hand-carved dice with smooth rolling, shoji, andon lamp and kiseru smoke, wooden clappers and night sounds — keep winning and the boss peeks in</li>'
     + '<li>🎲 Sic Bo: translucent candy-like casino dice in five colors, zoom and landscape on phones</li>'
     + '<li>⬆️ High & Low: zoom and landscape on phones</li>'
     + '<li>🂡 Casino 21: 7 seats, tournament mode, table limits and peek (Dec 10), then phone zoom and a landscape leaderboard (Dec 11)</li>'
-    + '</ul><div style="margin-top:6px;opacity:.8">Game versions: Casino 21 v8.4 · Baccarat v1.1 · Cho-Han v1.1 · Sic Bo v1.1 · High & Low v1.1 · Super Daruma Drop v1.0.0 · Tournament v15 · Roulette v4 · Coin Toss v2 · Bingo v2 · Omikuji v2 · Cat Tarot v1.0.0 · 10-Yen Game v3</div>'
+    + '</ul><div style="margin-top:6px;opacity:.8">Game versions: Casino 21 v8.4 · Baccarat v1.1 · Cho-Han v1.1 · Sic Bo v1.1 · High & Low v1.1 · Super Daruma Drop v1.0.0 · Tournament v15 · Roulette v4 · Coin Toss v3 · Bingo v3 · Omikuji v2 · Cat Tarot v1.0.0 · 10-Yen Game v3</div>'
     + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
     + '<b>📜 MeridiPlay v1.0.1 — 2026-11-24</b><ul style="margin:6px 0 0 18px">'
     + '<li>🪙 10-Yen Game v3 “Grand Reopening”: 4 new machines (Mountain Pass, Steam Train, Circus, Home Run) for 8 in total — spring launcher, silver levers, and no accidental coins when scrolling on phones</li>'
