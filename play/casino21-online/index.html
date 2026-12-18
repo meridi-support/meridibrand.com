@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>カジノ21 オンライン試作 v0.2</title>
+<title>カジノ21 オンライン試作 v0.3</title>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -15,22 +15,24 @@ h1{font-size:22px;text-align:center;margin:8px 0 4px}
 .sub{text-align:center;font-size:13px;opacity:.75;margin-bottom:14px}
 .card{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:15px;margin-bottom:6px}
-input{width:100%;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid #c9b98a;background:#fffaf0;color:#222;min-height:48px}
+input,select{width:100%;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid #c9b98a;background:#fffaf0;color:#222;min-height:48px}
 button{font-size:17px;min-height:52px;min-width:52px;padding:0 18px;border-radius:12px;border:0;background:#c9a24a;color:#1d1405;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s}
 button:active{transform:scale(.96)}
-button:disabled,button.sub2:disabled{background:#2c3833;color:#6f7d76;opacity:1;cursor:default;box-shadow:none}
 button.sub2{background:#3d6b57;color:#f4efe2}
+button:disabled,button.sub2:disabled{background:#2c3833;color:#6f7d76;opacity:1;cursor:default;box-shadow:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .row button{flex:1}
-.hidden{display:none}
+.hidden{display:none!important}
 #qr{background:#fff;padding:10px;border-radius:10px;width:fit-content;margin:10px auto}
 .roomid{font-size:28px;letter-spacing:4px;text-align:center;font-weight:700}
 .link{font-size:12px;word-break:break-all;opacity:.8;text-align:center}
 .seat{padding:10px;border-radius:12px;margin:8px 0;background:rgba(255,255,255,.06);transition:background .3s}
 .seat.turn{background:rgba(201,162,74,.28)}
+.seat.empty{opacity:.6}
 .seat .nm{font-weight:700;font-size:16px}
 .chips{float:right;font-size:15px}
 .hand{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;min-height:66px}
+.seat.empty .hand{min-height:0}
 .pc{width:46px;height:64px;border-radius:7px;background:#fffdf7;color:#222;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.4);animation:dealIn .35s ease-out}
 .pc.r{color:#b3261e}
 .pc.back{background:repeating-linear-gradient(45deg,#7a1f2b 0 6px,#8f2a37 6px 12px);color:transparent}
@@ -38,21 +40,40 @@ button.sub2{background:#3d6b57;color:#f4efe2}
 .pts{font-size:13px;opacity:.85;margin-left:6px}
 .res{font-size:14px;margin-top:4px;color:#ffd98a}
 #msg{text-align:center;font-size:16px;min-height:24px;margin:6px 0}
+#watchers{font-size:14px;opacity:.85;text-align:center;margin-top:6px}
 .note{font-size:12px;opacity:.7;line-height:1.6}
+#bubbles{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(92vw,520px);z-index:20;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center}
+.bub{background:#fffaf0;color:#222;border-radius:16px;padding:8px 14px;font-size:17px;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:bubIn .3s ease-out;transition:opacity .6s}
+.bub b{color:#7a4a12}
+@keyframes bubIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.stamps{display:flex;gap:8px;flex-wrap:wrap}
+.stamps button{flex:1;font-size:24px;padding:0;background:#3d6b57}
+.chatrow{display:flex;gap:8px;margin-top:10px}
+.chatrow input{flex:1}
+.chatrow button{flex:0 0 auto}
 </style>
 </head>
 <body>
+<div id="bubbles"></div>
 <div class="wrap">
 <h1>🃏 カジノ21 オンライン試作</h1>
-<div class="sub">v0.2 ・ 2人で遊ぶテスト ・ 1回の賭けは 100</div>
+<div class="sub">v0.3 ・ 7人まで・AI・観戦・会話のテスト ・ 1回の賭けは 100</div>
 
 <!-- 入口 -->
 <div id="vEntry" class="card">
   <label for="nick">ニックネーム（20文字まで）</label>
   <input id="nick" maxlength="20" placeholder="例：たろう / Taro">
+  <div id="maxBox" style="margin-top:12px">
+    <label for="maxSel">席の数（ためすときは「1」にすると観戦をためせます）</label>
+    <select id="maxSel">
+      <option value="1">1 席</option><option value="2">2 席</option><option value="3">3 席</option>
+      <option value="4">4 席</option><option value="5">5 席</option><option value="6">6 席</option>
+      <option value="7" selected>7 席</option>
+    </select>
+  </div>
   <div class="row">
     <button id="bCreate">🃏 部屋を作る</button>
-    <button id="bJoin" class="sub2 hidden">🪑 この部屋に座る</button>
+    <button id="bJoin" class="sub2 hidden">🪑 この部屋に入る</button>
   </div>
   <div id="joinInfo" class="note hidden" style="margin-top:10px"></div>
 </div>
@@ -60,7 +81,7 @@ button.sub2{background:#3d6b57;color:#f4efe2}
 <!-- 部屋 -->
 <div id="vRoom" class="hidden">
   <div id="share" class="card hidden">
-    <div class="note" style="text-align:center">もう1人に、この QR かリンクを送ってください</div>
+    <div class="note" style="text-align:center">遊ぶ人に、この QR かリンクを送ってください</div>
     <div class="roomid" id="rid"></div>
     <div id="qr"></div>
     <div class="link" id="rlink"></div>
@@ -70,6 +91,7 @@ button.sub2{background:#3d6b57;color:#f4efe2}
   <div class="card">
     <div class="seat" id="dealer"><span class="nm">🎩 ディーラー</span><span class="pts" id="dPts"></span><div class="hand" id="dHand"></div></div>
     <div id="seats"></div>
+    <div id="watchers"></div>
     <div id="msg"></div>
     <div class="row">
       <button id="bHit" disabled>ヒット</button>
@@ -77,8 +99,24 @@ button.sub2{background:#3d6b57;color:#f4efe2}
     </div>
     <div class="row">
       <button id="bDeal" class="hidden">🎴 配る</button>
+      <button id="bAI" class="sub2 hidden">🤖 AI を座らせる</button>
+    </div>
+    <div class="row">
       <button id="bClose" class="sub2 hidden">🚪 部屋を閉じる</button>
     </div>
+  </div>
+
+  <div class="card" id="chatCard">
+    <div class="note" style="margin-bottom:8px">💬 スタンプと会話（吹き出しは数秒で消えます・会話は残りません）</div>
+    <div class="stamps">
+      <button data-s="🎉">🎉</button><button data-s="👏">👏</button><button data-s="😱">😱</button>
+      <button data-s="😂">😂</button><button data-s="🍀">🍀</button><button data-s="🙏">🙏</button>
+    </div>
+    <div class="chatrow">
+      <input id="chatIn" maxlength="40" placeholder="ひとこと（40文字まで）">
+      <button id="bSend">送る</button>
+    </div>
+    <div class="note" style="margin-top:8px">定型文を使いたい人は、パソコンなら MeridiSync でも打てます。</div>
   </div>
   <div class="note">試作のため、カードの見た目はかんたんにしています。ためし終わったら「部屋を閉じる」を押してください。</div>
 </div>
@@ -98,63 +136,73 @@ let db=null;
 try{if(window.firebase){firebase.initializeApp(firebaseConfig);db=firebase.database()}}catch(e){db=null}
 
 const $=id=>document.getElementById(id);
-const START=1000, BET=100, SEATS=['s0','s1'];
-let roomId=null, mySeat=null, isHost=false, roomRef=null, room=null, actCount=0;
+const START=1000, BET=100, ALL=['s0','s1','s2','s3','s4','s5','s6'];
+const CLOSED_HTML='🚪 <b>この部屋は閉じられました。</b><br>親の人に、新しい QR かリンクをもらってください。';
+let roomId=null, mySeat=null, isHost=false, roomRef=null, room=null, actCount=0, myName='';
+let seatDiscRef=null, aiKey='', chatStarted=false;
 const lastAct={};
 
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function rid(n){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+let cid=lsGet('c21cid');if(!cid){cid='p'+rid(10);lsSet('c21cid',cid)}
 $('nick').value=lsGet('c21nick')||'';
 
 const qs=new URLSearchParams(location.search);
 if(qs.get('room')){
   roomId=qs.get('room').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
-  $('bCreate').classList.add('hidden');
+  $('bCreate').classList.add('hidden');$('maxBox').classList.add('hidden');
   $('bJoin').classList.remove('hidden');
   $('joinInfo').classList.remove('hidden');
   $('joinInfo').textContent='部屋 '+roomId+' にさそわれています。';
+  if(db){db.ref('casino21/rooms/'+roomId+'/host').once('value').then(x=>{if(!x.exists()){$('bJoin').classList.add('hidden');$('joinInfo').innerHTML=CLOSED_HTML}}).catch(()=>{})}
 }
+if(!db){const j=$('joinInfo');j.classList.remove('hidden');j.textContent='⚠️ ここでは Firebase につながりません（プレビューのため）。本番の住所で開くと遊べます。'}
 
-if(roomId&&db){db.ref('casino21/rooms/'+roomId+'/host').once('value').then(x=>{if(!x.exists()){$('bJoin').classList.add('hidden');$('joinInfo').innerHTML='🚪 <b>この部屋は閉じられました。</b><br>親の人に、新しい QR かリンクをもらってください。'}}).catch(()=>{})}
 function nick(){
   const n=$('nick').value.trim().slice(0,20);
   if(!n){alert('ニックネームを入れてください');return null}
-  lsSet('c21nick',n);return n;
+  lsSet('c21nick',n);myName=n;return n;
 }
-function newId(){
-  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';
-  for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s;
-}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function maxSeats(){return Math.min(7,Math.max(1,((room&&room.game&&room.game.cfg)||{}).max||7))}
+function seatList(){return ALL.slice(0,maxSeats())}
 
 /* ---------- 部屋を作る（親） ---------- */
 $('bCreate').onclick=async()=>{
   if(!db){alert('Firebase につながりません。本番の住所（meridibrand.com）で開いてください');return}
   const n=nick();if(!n)return;
-  roomId=newId();isHost=true;mySeat='s0';
+  const mx=+$('maxSel').value||7;
+  roomId=rid(6);isHost=true;
   roomRef=db.ref('casino21/rooms/'+roomId);
   const now=Date.now();
   try{
     await roomRef.set({host:n,createdAt:now,updatedAt:now,startChips:START,
-      seats:{s0:{name:n,chips:START}},game:{phase:'wait'}});
+      seats:{s0:{name:n,chips:START,cid:cid}},game:{phase:'wait',cfg:{max:mx}}});
   }catch(e){alert('部屋を作れませんでした：'+e.message);return}
   roomRef.onDisconnect().remove();           // 親が閉じたら部屋ごと消える
   showShare();enterRoom();
 };
 
-/* ---------- 部屋に座る（子） ---------- */
+/* ---------- 部屋に入る（子） ---------- */
 $('bJoin').onclick=async()=>{
   if(!db){alert('Firebase につながりません。本番の住所（meridibrand.com）で開いてください');return}
   const n=nick();if(!n)return;
   roomRef=db.ref('casino21/rooms/'+roomId);
   const snap=await roomRef.once('value');
-  if(!snap.exists()){$('bJoin').classList.add('hidden');$('joinInfo').innerHTML='🚪 <b>この部屋は閉じられました。</b><br>親の人に、新しい QR かリンクをもらってください。';return}
-  const seats=snap.val().seats||{};
-  const free=SEATS.find(s=>!seats[s]);
-  if(!free){alert('満席です（観戦はこのあとの版で作ります）');return}
-  const r=await roomRef.child('seats/'+free).transaction(cur=>cur?undefined:{name:n,chips:START});
-  if(!r.committed){alert('ほかの人が先に座りました。もう一度押してください');return}
-  mySeat=free;
-  roomRef.child('seats/'+free).onDisconnect().remove();  // 子が閉じたら席だけ消える
+  if(!snap.exists()){$('bJoin').classList.add('hidden');$('joinInfo').innerHTML=CLOSED_HTML;return}
+  const r0=snap.val(),seats=r0.seats||{};
+  const mx=Math.min(7,Math.max(1,((r0.game||{}).cfg||{}).max||7));
+  if(ALL.some(s=>seats[s]&&seats[s].cid===cid)){enterRoom();return}   // もう座っている（読み直し）
+  const free=ALL.slice(0,mx).find(s=>!seats[s]);
+  if(free){
+    const r=await roomRef.child('seats/'+free).transaction(cur=>cur?undefined:{name:n,chips:START,cid:cid});
+    if(r.committed){enterRoom();return}
+  }
+  // 満席 → 観戦
+  const wr=roomRef.child('watchers/'+cid);
+  await wr.set({name:n,at:Date.now()});
+  wr.onDisconnect().remove();
   enterRoom();
 };
 
@@ -165,15 +213,29 @@ function showShare(){
   try{new QRCode($('qr'),{text:url,width:180,height:180})}catch(e){$('qr').textContent='QR を出せませんでした'}
   $('bCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);$('bCopy').textContent='✅ コピーしました'};
 }
-if(!db){window.addEventListener('DOMContentLoaded',()=>{const j=$('joinInfo');j.classList.remove('hidden');j.textContent='⚠️ ここでは Firebase につながりません（プレビューのため）。本番の住所で開くと遊べます。'})}
 
 function enterRoom(){
   $('vEntry').classList.add('hidden');$('vRoom').classList.remove('hidden');
-  if(isHost){$('bDeal').classList.remove('hidden');$('bClose').classList.remove('hidden')}
+  if(isHost){['bDeal','bAI','bClose'].forEach(b=>$(b).classList.remove('hidden'))}
   roomRef.on('value',s=>{
     if(!s.exists()){room=null;$('msg').textContent='🚪 部屋が閉じられました';lockBtns();return}
-    room=s.val();render();if(isHost)hostWatch();
+    room=s.val();trackSeat();render();if(isHost){hostWatch();hostAuto()}
   });
+  startChat();
+}
+
+/* 自分の席を見つける（観戦から座ったとき・チップがなくなって観戦になったとき） */
+function trackSeat(){
+  const seats=room.seats||{};
+  const now=ALL.find(s=>seats[s]&&seats[s].cid===cid)||null;
+  if(now!==mySeat){
+    if(!isHost){
+      if(seatDiscRef){seatDiscRef.onDisconnect().cancel();seatDiscRef=null}
+      if(now){seatDiscRef=roomRef.child('seats/'+now);seatDiscRef.onDisconnect().remove()}
+      else if((room.watchers||{})[cid]){roomRef.child('watchers/'+cid).onDisconnect().remove()}
+    }
+    mySeat=now;
+  }
 }
 
 /* ---------- カード ---------- */
@@ -193,52 +255,121 @@ function cardHTML(c,hide){
 }
 
 /* ---------- 画面 ---------- */
+function queue(){
+  const w=room.watchers||{};
+  return Object.keys(w).filter(k=>w[k]&&!w[k].out).map(k=>({cid:k,name:w[k].name,at:w[k].at||0})).sort((a,b)=>a.at-b.at);
+}
 function render(){
   const g=room.game||{},seats=room.seats||{};
   const hideHole=g.phase==='play';
   const dh=g.dealer||[];
   $('dHand').innerHTML=dh.map((c,i)=>cardHTML(c,hideHole&&i===1)).join('');
   $('dPts').textContent=dh.length?(hideHole?'':val(dh)+' 点'):'';
-  $('seats').innerHTML=SEATS.map(s=>{
+  $('seats').innerHTML=seatList().map(s=>{
     const p=seats[s];
-    if(!p)return '<div class="seat"><span class="nm">🪑 空き席</span></div>';
+    if(!p)return '<div class="seat empty"><span class="nm">🪑 空き席</span></div>';
     const h=(g.hands||{})[s]||[];
     const me=s===mySeat?'（あなた）':'';
-    let res=(g.result||{})[s]||'';if(!res&&g.phase==='play'&&(g.done||{})[s]&&val(h)<=21)res=(val(h)===21?'🎯 21':'✋ スタンド');
+    let res=(g.result||{})[s]||'';
+    if(!res&&g.phase==='play'&&(g.done||{})[s]&&val(h)<=21)res=(val(h)===21?'🎯 21':'✋ スタンド');
+    if(!res&&p.chips<BET)res='🪙 チップがなくなりました';
     return '<div class="seat'+(g.turn===s?' turn':'')+'"><span class="nm">'+esc(p.name)+me+'</span>'+
       '<span class="chips">🪙 '+p.chips+'</span>'+(h.length?'<span class="pts">'+val(h)+' 点</span>':'')+
       '<div class="hand">'+h.map(c=>cardHTML(c)).join('')+'</div>'+(res?'<div class="res">'+res+'</div>':'')+'</div>';
   }).join('');
-  const myTurn=g.phase==='play'&&g.turn===mySeat;
+  const q=queue(),wAll=room.watchers||{};
+  const wNames=Object.keys(wAll).map(k=>esc(wAll[k].name)+(wAll[k].out?'（チップなし）':''));
+  $('watchers').textContent='';
+  $('watchers').innerHTML=wNames.length?'👀 観戦中：'+wNames.join('、'):'';
+  const myTurn=g.phase==='play'&&g.turn===mySeat&&!!mySeat;
   $('bHit').disabled=!myTurn;$('bStand').disabled=!myTurn;
-  const seated=SEATS.filter(s=>seats[s]).length;
-  if(g.phase==='wait')$('msg').textContent=seated<2?'もう1人が座るのを待っています…':(isHost?'「配る」を押してください':'親が配るのを待っています…');
-  else if(g.phase==='play')$('msg').textContent=myTurn?'あなたの番です':(seats[g.turn]?esc(seats[g.turn].name)+' さんの番です':'');
-  else if(g.phase==='done')$('msg').textContent=isHost?'結果が出ました。「配る」で次の勝負へ':'結果が出ました';
-  if(isHost)$('bDeal').disabled=!(seated>=1&&g.phase!=='play');
+  const seated=seatList().filter(s=>seats[s]).length;
+  let m='';
+  if(!mySeat&&wAll[cid]){
+    if(wAll[cid].out)m='チップがなくなったので、観戦しています';
+    else{const n=q.findIndex(x=>x.cid===cid)+1;m='👀 観戦中です。席が空いたら、次の勝負から座れます（'+n+' 番目）'}
+  }
+  else if(g.phase==='wait'||!g.phase)m=seated<2&&!q.length?(isHost?'みんなが座るのを待っています…（「配る」でも始められます）':'親が配るのを待っています…'):(isHost?'「配る」を押してください':'親が配るのを待っています…');
+  else if(g.phase==='play'){
+    if(mySeat&&!(g.order||[]).includes(mySeat))m='次の勝負から参加します。'+(seats[g.turn]?esc(seats[g.turn].name)+' さんの番です':'');
+    else m=myTurn?'あなたの番です':(seats[g.turn]?esc(seats[g.turn].name)+' さんの番です':'');
+  }
+  else if(g.phase==='done')m=isHost?'結果が出ました。「配る」で次の勝負へ':'結果が出ました';
+  $('msg').textContent=m;
+  if(isHost){
+    $('bDeal').disabled=g.phase==='play';
+    $('bAI').disabled=g.phase==='play'||!seatList().some(s=>!seats[s]);
+  }
 }
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function lockBtns(){['bHit','bStand','bDeal'].forEach(b=>$(b).disabled=true)}
+function lockBtns(){['bHit','bStand','bDeal','bAI','bClose','bSend'].forEach(b=>$(b).disabled=true);document.querySelectorAll('.stamps button').forEach(b=>b.disabled=true)}
 
 /* ---------- 自分の操作（子は act を書く・親は直接） ---------- */
 function act(a){
-  if(isHost){hostApply('s0',a);return}
+  if(!mySeat)return;
+  if(isHost){hostApply(mySeat,a);return}
   actCount++;roomRef.child('seats/'+mySeat+'/act').set({a:a,n:Date.now()+'_'+actCount});
 }
 $('bHit').onclick=()=>act('hit');
 $('bStand').onclick=()=>act('stand');
 
+/* ---------- 会話 ---------- */
+function startChat(){
+  if(chatStarted)return;chatStarted=true;
+  const t0=Date.now()-5000;
+  roomRef.child('chat').on('child_added',s=>{
+    const v=s.val()||{};if((v.at||0)<t0)return;
+    const d=document.createElement('div');d.className='bub';
+    d.innerHTML='<b>'+esc(v.from||'')+'</b>：'+esc(v.text||'');
+    $('bubbles').appendChild(d);
+    while($('bubbles').children.length>4)$('bubbles').firstChild.remove();
+    setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),700)},4500);
+  });
+}
+function sendChat(text){
+  text=String(text||'').trim().slice(0,40);if(!text||!roomRef||!room)return;
+  const r=roomRef.child('chat').push();
+  r.set({from:(myName||'?').slice(0,20),text:text,at:Date.now()}).catch(()=>{});
+  r.onDisconnect().remove();
+  setTimeout(()=>r.remove().catch(()=>{}),8000);   // 会話は残さない
+}
+document.querySelectorAll('.stamps button').forEach(b=>b.onclick=()=>sendChat(b.dataset.s));
+$('bSend').onclick=()=>{sendChat($('chatIn').value);$('chatIn').value=''};
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('bSend').click()}});
+
 /* ---------- ここから親だけ（親がカードを配る役） ---------- */
+$('bAI').onclick=()=>{
+  const seats=room.seats||{};const free=seatList().find(s=>!seats[s]);if(!free)return;
+  let n=1;const used=ALL.map(s=>seats[s]&&seats[s].ai?seats[s].name:'');
+  while(used.includes('🤖 AI '+n))n++;
+  roomRef.child('seats/'+free).set({name:'🤖 AI '+n,chips:START,ai:true,cid:'ai'+n});
+};
 $('bDeal').onclick=()=>{
-  const seats=room.seats||{};
-  const players=SEATS.filter(s=>seats[s]&&seats[s].chips>=BET);
-  if(!players.length){$('msg').textContent='チップが足りる人がいません';return}
+  const g0=room.game||{},cfg=g0.cfg||{max:7};
+  const seats=JSON.parse(JSON.stringify(room.seats||{}));
+  const up={},now=Date.now();
+  // チップがなくなった人 → 観戦へ（AI は立つ）
+  ALL.forEach(s=>{
+    const p=seats[s];if(!p||p.chips>=BET||s==='s0')return;
+    up['seats/'+s]=null;delete seats[s];
+    if(!p.ai)up['watchers/'+p.cid]={name:p.name,at:now,out:true};
+  });
+  // 待っている人を、来た順に座らせる（空き席がなければ AI がゆずる）
+  for(const w of queue()){
+    let free=seatList().find(s=>!seats[s]);
+    if(!free)free=seatList().slice().reverse().find(s=>seats[s]&&seats[s].ai);
+    if(!free)break;
+    seats[free]={name:w.name,chips:START,cid:w.cid};
+    up['seats/'+free]=seats[free];up['watchers/'+w.cid]=null;
+  }
+  const players=seatList().filter(s=>seats[s]&&seats[s].chips>=BET);
+  if(!players.length){$('msg').textContent='チップが足りる人がいません';if(Object.keys(up).length)roomRef.update(up);return}
   const deck=newDeck(),hands={};
   players.forEach(s=>hands[s]=[deck.pop()]);const dealer=[deck.pop()];
   players.forEach(s=>hands[s].push(deck.pop()));dealer.push(deck.pop());
-  const g={phase:'play',deck:deck,hands:hands,dealer:dealer,order:players,turn:null,done:{},result:{}};
+  const g={phase:'play',cfg:cfg,deck:deck,hands:hands,dealer:dealer,order:players,turn:null,done:{},result:{}};
   g.turn=nextTurn(g);
-  roomRef.update({game:g,updatedAt:Date.now()}).then(()=>{if(!g.turn)finish()});
+  up.game=g;up.updatedAt=now;
+  roomRef.update(up).then(()=>{if(!g.turn)finish()});
 };
 function nextTurn(g){
   for(const s of g.order){if(!(g.done||{})[s]&&val(g.hands[s])<21)return s}
@@ -246,13 +377,28 @@ function nextTurn(g){
 }
 function hostWatch(){
   const seats=room.seats||{};
-  SEATS.forEach(s=>{
-    if(s==='s0'||!seats[s]||!seats[s].act)return;
-    const k=seats[s].act.n;if(lastAct[s]===k)return;lastAct[s]=k;
-    hostApply(s,seats[s].act.a);
+  ALL.forEach(s=>{
+    const p=seats[s];
+    if(!p||p.ai||p.cid===cid||!p.act)return;
+    const k=p.act.n;if(lastAct[s]===k)return;lastAct[s]=k;
+    hostApply(s,p.act.a);
   });
 }
+/* AI の番・席を立った人の番は、親が自動で進める */
+function hostAuto(){
+  const g=room.game||{},seats=room.seats||{};
+  if(g.phase!=='play'||!g.turn)return;
+  const s=g.turn,p=seats[s];
+  const key=s+'_'+((g.hands||{})[s]||[]).length;
+  if(aiKey===key)return;
+  if(!p){aiKey=key;setTimeout(()=>hostApply(s,'stand'),300);return}
+  if(p.ai){
+    aiKey=key;
+    setTimeout(()=>{const gg=room&&room.game;if(!gg||gg.turn!==s)return;hostApply(s,val(gg.hands[s])<17?'hit':'stand')},900);
+  }
+}
 function hostApply(s,a){
+  if(!room)return;
   const g=JSON.parse(JSON.stringify(room.game||{}));
   if(g.phase!=='play'||g.turn!==s)return;
   g.done=g.done||{};
@@ -263,17 +409,19 @@ function hostApply(s,a){
 }
 function finish(){
   const g=JSON.parse(JSON.stringify(room.game));
-  const live=g.order.some(s=>val(g.hands[s])<=21);
+  const seats=room.seats||{};
+  const live=g.order.some(s=>seats[s]&&val(g.hands[s])<=21);
   while(live&&val(g.dealer)<17)g.dealer.push(g.deck.pop());
   const dv=val(g.dealer),up={};g.result={};
   g.order.forEach(s=>{
+    if(!seats[s])return;
     const pv=val(g.hands[s]),bj=pv===21&&g.hands[s].length===2;let d=0,t;
     if(pv>21){d=-BET;t='バースト… −'+BET}
     else if(bj&&!(dv===21&&g.dealer.length===2)){d=BET*1.5;t='ブラックジャック！ ＋'+d}
     else if(dv>21||pv>dv){d=BET;t='勝ち！ ＋'+BET}
     else if(pv===dv){t='引き分け'}
     else{d=-BET;t='負け −'+BET}
-    g.result[s]=t;up['seats/'+s+'/chips']=Math.max(0,room.seats[s].chips+d);
+    g.result[s]=t;up['seats/'+s+'/chips']=Math.max(0,seats[s].chips+d);
   });
   g.phase='done';g.turn=null;up.game=g;up.updatedAt=Date.now();
   roomRef.update(up);
