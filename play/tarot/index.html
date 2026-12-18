@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MeridiPlay — 猫タロット占い | Cat Tarot</title>
-<meta name="description" content="浮世絵の猫が描かれた無料のタロット占い。大アルカナ22枚、ケルト十字。Free ukiyo-e cat tarot reading.">
 <style>
 :root{--g:#39ff14;--c:#00d4ff;--gold:#e8c26a;--bg:#05050f;--E:cubic-bezier(.22,1,.36,1);--line:#39ff14;
   --serif:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',Georgia,serif}
@@ -119,13 +118,40 @@ body.gold .cb{border-color:#ffd25a88;background:radial-gradient(circle at 50% 50
 .toast.out{animation:tout .5s ease forwards}
 @keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes tout{to{opacity:0;transform:translateX(30px)}}
+
+/* ===== スマホ対応（カジノ21 v8.4・バカラ v1.1 と同じ作り） ===== */
+#mainBox{position:relative;width:100%;display:flex;justify-content:center;min-width:0}
+#main{width:1100px!important;max-width:none!important;flex:none;margin:0!important}
+#zBox{position:fixed;right:10px;bottom:10px;z-index:9998;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;background:#000c;border:1px solid #39ff1455;border-radius:30px;backdrop-filter:blur(4px)}
+#zBox.zoomed{box-shadow:0 0 0 1px #39ff1488,0 0 14px #39ff1433}
+#zBox button{min-width:52px;height:52px;border-radius:26px;border:1px solid #39ff1440;background:#0b1a10;color:#9fdc9f;font:bold 20px 'Courier New',monospace;cursor:pointer;touch-action:manipulation;transition:transform .3s,background .3s,opacity .3s}
+#zBox button:active{transform:scale(.92)}
+#zBox button:disabled{opacity:.35;cursor:default}
+#zBox #zLv{min-width:64px;font-size:16px}
+#zBox #zFull{font-size:24px;color:#39ff14;border-color:#39ff1488}
+#zBox #zFull.on{background:#39ff1420}
+#sideBar{position:fixed;right:10px;top:10px;z-index:9997;display:none;gap:8px;align-content:start;overflow-y:auto;padding:8px;background:#000a;border:1px solid #39ff1433;border-radius:18px}
+#sideBar.show{display:grid}
+#sideBar .tg{min-height:48px;padding:6px 8px;font-size:13px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
+body.sidemode header{justify-content:center}
+body.sidemode .brand{margin-right:0}
+
+/* 横向き：拡大ボタンは右はしに縦1列（テーブルやボタンに重ならない） */
+body.landz #zBox{flex-direction:column;flex-wrap:nowrap;right:8px;bottom:8px;padding:5px;border-radius:22px;max-width:none!important}
+body.landz #zBox button{min-width:52px;width:52px;height:52px}
+body.landz #zBox #zLv{min-width:52px;font-size:14px}
+body.landz #mainBox{padding-right:84px;box-sizing:border-box}
+
+/* 横向き：お知らせ（初めて出会ったカード など）は、右の拡大ボタンにかからないよう、上のまん中に出す */
+body.landz .toasts{right:auto!important;left:50%;top:10px!important;transform:translateX(-50%);align-items:center;max-width:calc(100vw - 120px)}
+body.landz .toasts > *{max-width:100%;white-space:normal}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 <svg id="defsSvg" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span id="bT">タロット占い</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span id="bT">タロット占い</span><span class="ver" style="font:11px 'Courier New',monospace;opacity:.6;margin-left:6px">v1.1</span></div>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tSp1"></button><button class="tg" id="tSp3"></button><button class="tg" id="tSp10"></button>
@@ -133,9 +159,10 @@ body.gold .cb{border-color:#ffd25a88;background:radial-gradient(circle at 50% 50
   <button class="tg" id="tPal"></button>
   <button class="tg" id="tBook"></button>
   <button class="tg" id="tGuide"></button>
+  <button class="tg" id="tFull" title="全画面・横向き｜Full screen">⛶</button>
 </header>
 
-<div class="wrap">
+<div id="mainBox"><div class="wrap" id="main">
   <div class="table fan" id="table"><div class="tlabel">MERIDIPLAY · TAROT · ARCANA</div></div>
   <input class="qin" id="qin" maxlength="40" autocomplete="off">
   <div class="ctrl"><button class="btn main" id="bMain"></button><button class="btn" id="bAuto"></button></div>
@@ -145,7 +172,7 @@ body.gold .cb{border-color:#ffd25a88;background:radial-gradient(circle at 50% 50
   <div class="hint" id="hint"></div>
   <div class="disc" id="disc"></div>
 </div>
-
+</div>
 <div class="modal" id="guide"><div class="mbox">
   <h2 id="gT"></h2><div class="gtabs" id="gTabs"></div><div id="gBody"></div>
   <label class="gno"><input type="checkbox" id="gNo"> <span id="gNoL"></span></label>
@@ -228,7 +255,7 @@ const ART = [
 /* ================= 猫タロット 浮世絵風 絵柄 ================= */
 let INK, FILL, FILL2, MID, BG, LANG = 'ja';
 const PALS = {
-  matrix: { ink:'#39ff14', fill:'#0d2e0e', fill2:'#164a17', mid:'#0a240b', bg:'#040a05', page:'#030604', txt:'#e4f2e4', glow:'#39ff1433', ja:'Matrix Green', en:'Matrix Green' },
+  matrix: { ink:'#39ff14', fill:'#0d2e0e', fill2:'#164a17', mid:'#0a240b', bg:'#040a05', page:'#030604', txt:'#e4f2e4', glow:'#39ff1433', ja:'✨ 蛍火', en:'✨ Firefly' },
   sumi:   { ink:'#2b2622', fill:'#ddd2bb', fill2:'#c8b898', mid:'#e8dfcb', bg:'#f4eddd', page:'#e6dccb', txt:'#2b2622', glow:'#00000000', ja:'和紙と墨（目にやさしい）', en:'Washi & Sumi (easy on the eyes)' },
   ai:     { ink:'#9cc0ff', fill:'#17284a', fill2:'#22385f', mid:'#111e38', bg:'#0a1326', page:'#070d1a', txt:'#dfe8f7', glow:'#9cc0ff22', ja:'藍（暗い部屋向き）', en:'Indigo (for dark rooms)' },
   kin:    { ink:'#e8c26a', fill:'#33270c', fill2:'#4a3912', mid:'#241b08', bg:'#120d04', page:'#0b0803', txt:'#f2e8d0', glow:'#e8c26a22', ja:'金', en:'Gold' },
@@ -642,7 +669,7 @@ let D = { lang: 'ja', sound: true, sp: 3, rev: true, pal: 'matrix', got: {}, his
 try { const s = JSON.parse(lsGet(LS) || 'null'); if (s) D = Object.assign(D, s); } catch(e){}
 const save = () => lsSet(LS, JSON.stringify(D));
 const UI = {
-  ja: { title:'猫タロット v1.0.0', sp1:'🂠 1 枚引き', sp3:'🂠 3 枚引き', sp10:'🂠 ケルト十字', rev:v=>'↕ 逆位置 '+(v?'あり':'なし'), book:'📖 カード図鑑', guide:'📜 遊び方',
+  ja: { title:'猫タロット', sp1:'🂠 1 枚引き', sp3:'🂠 3 枚引き', sp10:'🂠 ケルト十字', rev:v=>'↕ 逆位置 '+(v?'あり':'なし'), book:'📖 カード図鑑', guide:'📜 遊び方',
     cut:'カードを切る', again:'もう一度', auto:'おまかせで引く', q:'占いたいこと（任意）',
     idle:'問いを思い浮かべて「カードを切る」（Space）', cutting:'カードを切っています…', choose:n=>`心が惹かれるカードを、あと ${n} 枚選んでください（← → ・ Enter）`, reading:'カードを開いています…', done:'',
     up:'正位置', rv:'逆位置', sumT:'総合のメッセージ', q2:q=>`問い：「${q}」`,
@@ -651,7 +678,7 @@ const UI = {
     hint:'🎨＝配色切替（「和紙と墨」は目にやさしい） ・ Space＝切る／おまかせ ・ ← →＝選ぶ ・ Enter＝引く ・ 1 / 3 / 0＝引き方 ・ R＝逆位置 ・ B＝図鑑 ・ G＝遊び方', disc:'※ 浮世絵風の猫の図柄と解釈は MeridiPlay オリジナルです。娯楽としてお楽しみください。',
     bkT:'カード図鑑', bkP:(a,c)=>`${a} / 22 枚 ・ 占った回数 ${c}`, reset:'記録を消す', confirm:'図鑑と履歴をすべて消しますか？', newC:'初めて出会ったカード：', lock:'？？？',
     gold:'✨ 星の金色に染まりました', meridi:'🐾 23 枚目のカード……は、まだ存在しません' },
-  en: { title:'Cat Tarot v1.0.0', sp1:'🂠 One card', sp3:'🂠 Three cards', sp10:'🂠 Celtic Cross', rev:v=>'↕ Reversals '+(v?'ON':'OFF'), book:'📖 Card book', guide:'📜 How to play',
+  en: { title:'Cat Tarot', sp1:'🂠 One card', sp3:'🂠 Three cards', sp10:'🂠 Celtic Cross', rev:v=>'↕ Reversals '+(v?'ON':'OFF'), book:'📖 Card book', guide:'📜 How to play',
     cut:'Shuffle the cards', again:'Again', auto:'Pick for me', q:'What would you like to ask? (optional)',
     idle:'Hold your question in mind, then shuffle (Space)', cutting:'Shuffling…', choose:n=>`Choose ${n} more card${n > 1 ? 's' : ''} that call to you (← → · Enter)`, reading:'Turning the cards…', done:'',
     up:'Upright', rv:'Reversed', sumT:'Overall message', q2:q=>`Question: "${q}"`,
@@ -996,6 +1023,106 @@ window.addEventListener('resize', () => { skySize(); fitBoard(); if (phase === '
 applyPal(); skySize(); requestAnimationFrame(skyLoop);
 buildBoard(); idleDeck(); apply();
 if (!D.noGuide) setTimeout(openGuide, 400);
+})();
+
+/* ================= スマホ対応（カジノ21 v8.4・バカラ v1.1 と同じ作り） ================= */
+(() => {
+const W0 = 1100, FITH = false, ZKEY = 'meridiplay_tarot_zoom';
+const gS = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const sS = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+const ZOOMS = [1, 1.25, 1.5, 2, 2.5];
+let ZOOM = (() => { const z = parseFloat(gS(ZKEY)); return ZOOMS.includes(z) ? z : 1; })();
+let SCALE = 1;
+const $$ = id => document.getElementById(id);
+function fit(){
+  try {
+    const W = window.innerWidth, Hh = window.innerHeight, m = $$('main'), box = $$('mainBox');
+    const hd = document.querySelector('header'), hH = hd ? hd.offsetHeight : 50;
+    m.style.zoom = 1;
+    const mh = m.offsetHeight || 700;
+    const land = W > Hh && Hh < 600;
+    const zb = $$('zBox'), zH = zb ? zb.offsetHeight + 16 : 80;
+    /* 横向きで左右に余白がないときは、右はしに拡大ボタンを縦に並べる場所をあける（ボタンが重ならないように） */
+    const gut = land ? 84 : 0;
+    document.body.classList.toggle('landz', land);
+    let base = Math.min((W - gut) / (W0 + 30), 1.3);
+    if (FITH && land) base = Math.min(base, (Hh - hH - 12) / mh);
+    else if (FITH && W > Hh) base = Math.min(base, (Hh - hH - 16 - zH) / mh);
+    document.body.style.paddingBottom = zH + 'px';
+    SCALE = base * ZOOM; if (!isFinite(SCALE) || SCALE <= 0) SCALE = 1;
+    m.style.zoom = SCALE; window.__SC = SCALE;
+    const wide = (W0 + 30) * SCALE > W - gut + 1;
+    box.style.justifyContent = wide ? 'flex-start' : 'center';
+    document.body.style.overflowX = wide ? 'auto' : 'hidden';
+    zoomUI(); sideUI(W, Hh, land);
+  } catch(e){}
+}
+function zoomUI(){
+  const lv = $$('zLv'); if (!lv) return;
+  lv.textContent = ZOOM + '×';
+  $$('zIn').disabled = ZOOM >= ZOOMS[ZOOMS.length - 1];
+  $$('zOut').disabled = ZOOM <= 1;
+  $$('zBox').classList.toggle('zoomed', ZOOM > 1);
+}
+function setZoom(z, focusEl){
+  const W = window.innerWidth, Hh = window.innerHeight, de = document.documentElement;
+  const cx = (window.scrollX + W / 2) / Math.max(1, de.scrollWidth), cy = (window.scrollY + Hh / 2) / Math.max(1, de.scrollHeight);
+  ZOOM = z; sS(ZKEY, String(z)); fit();
+  requestAnimationFrame(() => {
+    if (focusEl){ const r = focusEl.getBoundingClientRect();
+      window.scrollTo({ left: window.scrollX + r.left + r.width / 2 - W / 2, top: window.scrollY + r.top + r.height / 2 - Hh / 2, behavior: 'smooth' }); }
+    else window.scrollTo({ left: cx * de.scrollWidth - W / 2, top: cy * de.scrollHeight - Hh / 2 });
+  });
+}
+function sideUI(W, Hh, land){
+  const hd = document.querySelector('header'), bar = $$('sideBar'), zb = $$('zBox');
+  const spare = (W - (W0 + 30) * SCALE) / 2 - (land ? 42 : 0);
+  const on = land && spare >= 120;
+  const btns = [...document.querySelectorAll('header .tg, #sideBar .tg')];
+  if (on){
+    btns.forEach(x => { if (x.parentNode !== bar) bar.appendChild(x); });
+    const cols = spare >= 300 ? 2 : 1;
+    bar.style.width = Math.min(spare - 16, cols * 150) + 'px';
+    bar.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    zb.style.maxWidth = Math.max(120, spare - 16) + 'px'; zb.style.borderRadius = '22px';
+    const zt = zb.getBoundingClientRect().top;
+    bar.style.bottom = Math.max(80, Hh - zt + 12) + 'px';
+    bar.classList.add('show'); document.body.classList.add('sidemode');
+  } else {
+    btns.forEach(x => { if (x.parentNode !== hd) hd.appendChild(x); });
+    zb.style.maxWidth = ''; zb.style.borderRadius = '';
+    bar.classList.remove('show'); document.body.classList.remove('sidemode');
+  }
+}
+const z = document.createElement('div'); z.id = 'zBox';
+z.innerHTML = '<button id="zOut" aria-label="小さく｜Zoom out">－</button><button id="zLv" aria-label="元の大きさ｜Reset"></button><button id="zIn" aria-label="大きく｜Zoom in">＋</button><button id="zMe" aria-label="カードの場所へ｜Cards">🙋</button><button id="zFull" aria-label="全画面・横向き｜Full screen">⛶</button>';
+document.body.appendChild(z);
+const bar = document.createElement('div'); bar.id = 'sideBar'; document.body.appendChild(bar);
+const step = k => { const i = ZOOMS.indexOf(ZOOM) + k; if (i >= 0 && i < ZOOMS.length) setZoom(ZOOMS[i]); };
+$$('zIn').onclick = () => step(1); $$('zOut').onclick = () => step(-1); $$('zLv').onclick = () => setZoom(1);
+$$('zMe').onclick = () => setZoom(ZOOM === 1 ? 1.5 : ZOOM, document.querySelector('#table'));
+const root = document.documentElement, btn = $$('tFull'), zf = $$('zFull');
+const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const ja = () => (document.documentElement.lang || 'ja').startsWith('ja');
+const say2 = (j, e) => { try { toast(ja() ? j : e); } catch(x){} };
+const sync = () => { [btn, zf].forEach(x => { if (x){ x.textContent = isFS() ? '⤡' : '⛶'; x.classList.toggle('on', isFS()); } }); setTimeout(fit, 200); setTimeout(fit, 700); };
+document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+const go = async () => {
+  try {
+    if (isFS()){ try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
+      await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); return; }
+    if (!canFS){ say2('この端末では全画面にできません。画面の自動回転をオンにして、横にしてください', 'Full screen is not available here. Turn on auto-rotate and turn your phone sideways.'); return; }
+    await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+    try { await screen.orientation.lock('landscape'); say2('⛶ 全画面・横向きにしました。もう一度押すと元に戻ります', '⛶ Full screen, landscape. Tap again to exit.'); }
+    catch(e){ say2('⛶ 全画面にしました。スマートフォンを横にしてください', '⛶ Full screen. Please turn your phone sideways.'); }
+  } catch(e){ say2('全画面にできませんでした', 'Could not enter full screen.'); }
+  sync();
+};
+btn.onclick = go; zf.onclick = go;
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+zoomUI(); fit(); setTimeout(fit, 60); setTimeout(fit, 400);
 })();
 </script>
 <a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
