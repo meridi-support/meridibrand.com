@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カジノ21 オンライン試作 v0.1</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;background:#0d3b2a;color:#f4efe2;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;text-align:center;margin:8px 0 4px}
+.sub{text-align:center;font-size:13px;opacity:.75;margin-bottom:14px}
+.card{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:15px;margin-bottom:6px}
+input{width:100%;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid #c9b98a;background:#fffaf0;color:#222;min-height:48px}
+button{font-size:17px;min-height:52px;min-width:52px;padding:0 18px;border-radius:12px;border:0;background:#c9a24a;color:#1d1405;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.35;cursor:default}
+button.sub2{background:#3d6b57;color:#f4efe2}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1}
+.hidden{display:none}
+#qr{background:#fff;padding:10px;border-radius:10px;width:fit-content;margin:10px auto}
+.roomid{font-size:28px;letter-spacing:4px;text-align:center;font-weight:700}
+.link{font-size:12px;word-break:break-all;opacity:.8;text-align:center}
+.seat{padding:10px;border-radius:12px;margin:8px 0;background:rgba(255,255,255,.06);transition:background .3s}
+.seat.turn{background:rgba(201,162,74,.28)}
+.seat .nm{font-weight:700;font-size:16px}
+.chips{float:right;font-size:15px}
+.hand{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;min-height:66px}
+.pc{width:46px;height:64px;border-radius:7px;background:#fffdf7;color:#222;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.4);animation:dealIn .35s ease-out}
+.pc.r{color:#b3261e}
+.pc.back{background:repeating-linear-gradient(45deg,#7a1f2b 0 6px,#8f2a37 6px 12px);color:transparent}
+@keyframes dealIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.pts{font-size:13px;opacity:.85;margin-left:6px}
+.res{font-size:14px;margin-top:4px;color:#ffd98a}
+#msg{text-align:center;font-size:16px;min-height:24px;margin:6px 0}
+.note{font-size:12px;opacity:.7;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🃏 カジノ21 オンライン試作</h1>
+<div class="sub">v0.1 ・ 2人で遊ぶテスト ・ 1回の賭けは 100</div>
+
+<!-- 入口 -->
+<div id="vEntry" class="card">
+  <label for="nick">ニックネーム（20文字まで）</label>
+  <input id="nick" maxlength="20" placeholder="例：Kuni">
+  <div class="row">
+    <button id="bCreate">🃏 部屋を作る</button>
+    <button id="bJoin" class="sub2 hidden">🪑 この部屋に座る</button>
+  </div>
+  <div id="joinInfo" class="note hidden" style="margin-top:10px"></div>
+</div>
+
+<!-- 部屋 -->
+<div id="vRoom" class="hidden">
+  <div id="share" class="card hidden">
+    <div class="note" style="text-align:center">もう1人に、この QR かリンクを送ってください</div>
+    <div class="roomid" id="rid"></div>
+    <div id="qr"></div>
+    <div class="link" id="rlink"></div>
+    <div class="row"><button class="sub2" id="bCopy">🔗 リンクをコピー</button></div>
+  </div>
+
+  <div class="card">
+    <div class="seat" id="dealer"><span class="nm">🎩 ディーラー</span><span class="pts" id="dPts"></span><div class="hand" id="dHand"></div></div>
+    <div id="seats"></div>
+    <div id="msg"></div>
+    <div class="row">
+      <button id="bHit" disabled>ヒット</button>
+      <button id="bStand" disabled class="sub2">スタンド</button>
+    </div>
+    <div class="row">
+      <button id="bDeal" class="hidden">🎴 配る</button>
+      <button id="bClose" class="sub2 hidden">🚪 部屋を閉じる</button>
+    </div>
+  </div>
+  <div class="note">試作のため、カードの見た目はかんたんにしています。ためし終わったら「部屋を閉じる」を押してください。</div>
+</div>
+</div>
+
+<script>
+const firebaseConfig={
+  apiKey:"AIzaSyCzTo4sik6PCIHfR-PCb0DuOTLrd3oO_3k",
+  authDomain:"meridimeet.firebaseapp.com",
+  databaseURL:"https://meridimeet-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"meridimeet",
+  storageBucket:"meridimeet.firebasestorage.app",
+  messagingSenderId:"254458169537",
+  appId:"1:254458169537:web:0c6d863c2501a655b4ac40"
+};
+let db=null;
+try{if(window.firebase){firebase.initializeApp(firebaseConfig);db=firebase.database()}}catch(e){db=null}
+
+const $=id=>document.getElementById(id);
+const START=1000, BET=100, SEATS=['s0','s1'];
+let roomId=null, mySeat=null, isHost=false, roomRef=null, room=null, actCount=0;
+const lastAct={};
+
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+$('nick').value=lsGet('c21nick')||'';
+
+const qs=new URLSearchParams(location.search);
+if(qs.get('room')){
+  roomId=qs.get('room').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+  $('bCreate').classList.add('hidden');
+  $('bJoin').classList.remove('hidden');
+  $('joinInfo').classList.remove('hidden');
+  $('joinInfo').textContent='部屋 '+roomId+' にさそわれています。';
+}
+
+function nick(){
+  const n=$('nick').value.trim().slice(0,20);
+  if(!n){alert('ニックネームを入れてください');return null}
+  lsSet('c21nick',n);return n;
+}
+function newId(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';
+  for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s;
+}
+
+/* ---------- 部屋を作る（親） ---------- */
+$('bCreate').onclick=async()=>{
+  if(!db){alert('Firebase につながりません。本番の住所（meridibrand.com）で開いてください');return}
+  const n=nick();if(!n)return;
+  roomId=newId();isHost=true;mySeat='s0';
+  roomRef=db.ref('casino21/rooms/'+roomId);
+  const now=Date.now();
+  try{
+    await roomRef.set({host:n,createdAt:now,updatedAt:now,startChips:START,
+      seats:{s0:{name:n,chips:START}},game:{phase:'wait'}});
+  }catch(e){alert('部屋を作れませんでした：'+e.message);return}
+  roomRef.onDisconnect().remove();           // 親が閉じたら部屋ごと消える
+  showShare();enterRoom();
+};
+
+/* ---------- 部屋に座る（子） ---------- */
+$('bJoin').onclick=async()=>{
+  if(!db){alert('Firebase につながりません。本番の住所（meridibrand.com）で開いてください');return}
+  const n=nick();if(!n)return;
+  roomRef=db.ref('casino21/rooms/'+roomId);
+  const snap=await roomRef.once('value');
+  if(!snap.exists()){alert('この部屋は見つかりません（閉じられたかもしれません）');return}
+  const seats=snap.val().seats||{};
+  const free=SEATS.find(s=>!seats[s]);
+  if(!free){alert('満席です（観戦はこのあとの版で作ります）');return}
+  const r=await roomRef.child('seats/'+free).transaction(cur=>cur?undefined:{name:n,chips:START});
+  if(!r.committed){alert('ほかの人が先に座りました。もう一度押してください');return}
+  mySeat=free;
+  roomRef.child('seats/'+free).onDisconnect().remove();  // 子が閉じたら席だけ消える
+  enterRoom();
+};
+
+function showShare(){
+  const url=location.origin+location.pathname+'?room='+roomId;
+  $('share').classList.remove('hidden');
+  $('rid').textContent=roomId;$('rlink').textContent=url;
+  try{new QRCode($('qr'),{text:url,width:180,height:180})}catch(e){$('qr').textContent='QR を出せませんでした'}
+  $('bCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url);$('bCopy').textContent='✅ コピーしました'};
+}
+if(!db){window.addEventListener('DOMContentLoaded',()=>{const j=$('joinInfo');j.classList.remove('hidden');j.textContent='⚠️ ここでは Firebase につながりません（プレビューのため）。本番の住所で開くと遊べます。'})}
+
+function enterRoom(){
+  $('vEntry').classList.add('hidden');$('vRoom').classList.remove('hidden');
+  if(isHost){$('bDeal').classList.remove('hidden');$('bClose').classList.remove('hidden')}
+  roomRef.on('value',s=>{
+    if(!s.exists()){room=null;$('msg').textContent='🚪 部屋が閉じられました';lockBtns();return}
+    room=s.val();render();if(isHost)hostWatch();
+  });
+}
+
+/* ---------- カード ---------- */
+function newDeck(){
+  const su=['♠','♥','♦','♣'],rk=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],d=[];
+  for(let k=0;k<6;k++)for(const s of su)for(const r of rk)d.push(r+s);
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  return d;
+}
+function val(h){
+  let t=0,a=0;(h||[]).forEach(c=>{const r=c.slice(0,-1);if(r==='A'){t+=11;a++}else if('JQK'.includes(r)||r==='10')t+=10;else t+=+r});
+  while(t>21&&a){t-=10;a--}return t;
+}
+function cardHTML(c,hide){
+  if(hide)return '<div class="pc back">?</div>';
+  const red=/[♥♦]/.test(c);return '<div class="pc'+(red?' r':'')+'">'+c+'</div>';
+}
+
+/* ---------- 画面 ---------- */
+function render(){
+  const g=room.game||{},seats=room.seats||{};
+  const hideHole=g.phase==='play';
+  const dh=g.dealer||[];
+  $('dHand').innerHTML=dh.map((c,i)=>cardHTML(c,hideHole&&i===1)).join('');
+  $('dPts').textContent=dh.length?(hideHole?'':val(dh)+' 点'):'';
+  $('seats').innerHTML=SEATS.map(s=>{
+    const p=seats[s];
+    if(!p)return '<div class="seat"><span class="nm">🪑 空き席</span></div>';
+    const h=(g.hands||{})[s]||[];
+    const me=s===mySeat?'（あなた）':'';
+    const res=(g.result||{})[s]||'';
+    return '<div class="seat'+(g.turn===s?' turn':'')+'"><span class="nm">'+esc(p.name)+me+'</span>'+
+      '<span class="chips">🪙 '+p.chips+'</span>'+(h.length?'<span class="pts">'+val(h)+' 点</span>':'')+
+      '<div class="hand">'+h.map(c=>cardHTML(c)).join('')+'</div>'+(res?'<div class="res">'+res+'</div>':'')+'</div>';
+  }).join('');
+  const myTurn=g.phase==='play'&&g.turn===mySeat;
+  $('bHit').disabled=!myTurn;$('bStand').disabled=!myTurn;
+  const seated=SEATS.filter(s=>seats[s]).length;
+  if(g.phase==='wait')$('msg').textContent=seated<2?'もう1人が座るのを待っています…':(isHost?'「配る」を押してください':'親が配るのを待っています…');
+  else if(g.phase==='play')$('msg').textContent=myTurn?'あなたの番です':(seats[g.turn]?esc(seats[g.turn].name)+' さんの番です':'');
+  else if(g.phase==='done')$('msg').textContent=isHost?'結果が出ました。「配る」で次の勝負へ':'結果が出ました';
+  if(isHost)$('bDeal').disabled=!(seated>=1&&g.phase!=='play');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function lockBtns(){['bHit','bStand','bDeal'].forEach(b=>$(b).disabled=true)}
+
+/* ---------- 自分の操作（子は act を書く・親は直接） ---------- */
+function act(a){
+  if(isHost){hostApply('s0',a);return}
+  actCount++;roomRef.child('seats/'+mySeat+'/act').set({a:a,n:Date.now()+'_'+actCount});
+}
+$('bHit').onclick=()=>act('hit');
+$('bStand').onclick=()=>act('stand');
+
+/* ---------- ここから親だけ（親がカードを配る役） ---------- */
+$('bDeal').onclick=()=>{
+  const seats=room.seats||{};
+  const players=SEATS.filter(s=>seats[s]&&seats[s].chips>=BET);
+  if(!players.length){$('msg').textContent='チップが足りる人がいません';return}
+  const deck=newDeck(),hands={};
+  players.forEach(s=>hands[s]=[deck.pop()]);const dealer=[deck.pop()];
+  players.forEach(s=>hands[s].push(deck.pop()));dealer.push(deck.pop());
+  const g={phase:'play',deck:deck,hands:hands,dealer:dealer,order:players,turn:null,done:{},result:{}};
+  g.turn=nextTurn(g);
+  roomRef.update({game:g,updatedAt:Date.now()}).then(()=>{if(!g.turn)finish()});
+};
+function nextTurn(g){
+  for(const s of g.order){if(!(g.done||{})[s]&&val(g.hands[s])<21)return s}
+  return null;
+}
+function hostWatch(){
+  const seats=room.seats||{};
+  SEATS.forEach(s=>{
+    if(s==='s0'||!seats[s]||!seats[s].act)return;
+    const k=seats[s].act.n;if(lastAct[s]===k)return;lastAct[s]=k;
+    hostApply(s,seats[s].act.a);
+  });
+}
+function hostApply(s,a){
+  const g=JSON.parse(JSON.stringify(room.game||{}));
+  if(g.phase!=='play'||g.turn!==s)return;
+  g.done=g.done||{};
+  if(a==='hit'){g.hands[s].push(g.deck.pop());if(val(g.hands[s])>=21)g.done[s]=true}
+  else g.done[s]=true;
+  g.turn=nextTurn(g);
+  roomRef.update({game:g,updatedAt:Date.now()}).then(()=>{if(!g.turn)finish()});
+}
+function finish(){
+  const g=JSON.parse(JSON.stringify(room.game));
+  const live=g.order.some(s=>val(g.hands[s])<=21);
+  while(live&&val(g.dealer)<17)g.dealer.push(g.deck.pop());
+  const dv=val(g.dealer),up={};g.result={};
+  g.order.forEach(s=>{
+    const pv=val(g.hands[s]),bj=pv===21&&g.hands[s].length===2;let d=0,t;
+    if(pv>21){d=-BET;t='バースト… −'+BET}
+    else if(bj&&!(dv===21&&g.dealer.length===2)){d=BET*1.5;t='ブラックジャック！ ＋'+d}
+    else if(dv>21||pv>dv){d=BET;t='勝ち！ ＋'+BET}
+    else if(pv===dv){t='引き分け'}
+    else{d=-BET;t='負け −'+BET}
+    g.result[s]=t;up['seats/'+s+'/chips']=Math.max(0,room.seats[s].chips+d);
+  });
+  g.phase='done';g.turn=null;up.game=g;up.updatedAt=Date.now();
+  roomRef.update(up);
+}
+$('bClose').onclick=()=>{if(confirm('部屋を閉じますか？'))roomRef.remove()};
+</script>
+</body>
+</html>
