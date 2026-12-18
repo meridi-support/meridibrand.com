@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MeridiPlay — ビンゴマシン | Bingo Machine</title>
-<meta name="description" content="パーティー用の無料ビンゴマシン。75個の玉、読み上げ、自動抽選、ビンゴカード6枚まで。Free 75-ball bingo caller.">
+<title>MeridiPlay — ビンゴ | Bingo</title>
 <style>
 :root{--g:#39ff14;--c:#00d4ff;--gold:#ffd25a;--bg:#0a0a1e;--E:cubic-bezier(.22,1,.36,1);
   --B:#ff4d5e;--I:#ff9a3c;--N:#ffd25a;--G:#2fd66b;--O:#4a9aff}
@@ -107,20 +106,38 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;paddi
 @keyframes tout{to{opacity:0;transform:translateX(30px)}}
 .hint{text-align:center;font:11px 'Courier New',monospace;opacity:.5;margin-top:18px;letter-spacing:1px}
 .foot{text-align:center;font:11px 'Courier New',monospace;opacity:.35;margin-top:8px}
+
+/* ===== スマホ対応（カジノ21 v8.4・バカラ v1.1 と同じ作り） ===== */
+#mainBox{position:relative;width:100%;display:flex;justify-content:center;min-width:0}
+#main{width:1280px!important;max-width:none!important;flex:none;margin:0!important}
+#zBox{position:fixed;right:10px;bottom:10px;z-index:9998;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;background:#000c;border:1px solid #39ff1455;border-radius:30px;backdrop-filter:blur(4px)}
+#zBox.zoomed{box-shadow:0 0 0 1px #39ff1488,0 0 14px #39ff1433}
+#zBox button{min-width:52px;height:52px;border-radius:26px;border:1px solid #39ff1440;background:#0b1a10;color:#9fdc9f;font:bold 20px 'Courier New',monospace;cursor:pointer;touch-action:manipulation;transition:transform .3s,background .3s,opacity .3s}
+#zBox button:active{transform:scale(.92)}
+#zBox button:disabled{opacity:.35;cursor:default}
+#zBox #zLv{min-width:64px;font-size:16px}
+#zBox #zFull{font-size:24px;color:#39ff14;border-color:#39ff1488}
+#zBox #zFull.on{background:#39ff1420}
+#sideBar{position:fixed;right:10px;top:10px;z-index:9997;display:none;gap:8px;align-content:start;overflow-y:auto;padding:8px;background:#000a;border:1px solid #39ff1433;border-radius:18px}
+#sideBar.show{display:grid}
+#sideBar .tg{min-height:48px;padding:6px 8px;font-size:13px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
+body.sidemode header{justify-content:center}
+body.sidemode .brand{margin-right:0}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span>BINGO MACHINE · v2</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span>BINGO MACHINE · v3</span></div>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tVoice"></button>
   <button class="tg" id="tAuto"></button>
   <button class="tg" id="tDab"></button>
   <button class="tg" id="tNew"></button>
+  <button class="tg" id="tFull" title="全画面・横向き｜Full screen">⛶</button>
 </header>
 
-<div class="wrap">
+<div id="mainBox"><div class="wrap" id="main">
   <div class="top">
     <div class="card0 mach">
       <canvas id="cv"></canvas>
@@ -146,7 +163,7 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;paddi
   <div class="hint" id="hint"></div>
   <div class="foot">MeridiPlay · No Ads. No Subscriptions. Just Play. 🐾</div>
 </div>
-
+</div>
 <div class="ov" id="ov"><h2>BINGO!</h2><p id="ovP"></p><button class="btn" id="ovB"></button></div>
 <canvas id="fx"></canvas>
 <div class="toasts" id="toasts"></div>
@@ -220,10 +237,12 @@ function sfx(k, v = 1){
   if (!D.sound || !AC) return;
   try {
     const t = AC.currentTime;
-    if (k === 'clack'){ if (t - lastClack < .035) return; lastClack = t; noise(t, .018, .12 * v, 'bandpass', 2600 + Math.random() * 1800, 5); tone(1800 + Math.random() * 1200, t, .04, .012 * v, 'triangle'); }
-    else if (k === 'click') noise(t, .02, .1, 'bandpass', 1300, 6);
+    if (k === 'clack'){ if (t - lastClack < .028) return; lastClack = t; const f = 2000 + Math.random() * 2400; noise(t, .016 + .01 * v, (.05 + .14 * v), 'bandpass', f, 5); tone(f * .8, t, .035 + .03 * v, .006 + .014 * v, 'triangle'); }
+    else if (k === 'rumble'){ noise(t, .08, .028 * v, 'bandpass', 700 + Math.random() * 500, 1.2); if (Math.random() < .55) noise(t + .02, .012, .05 * v, 'bandpass', 2800 + Math.random() * 1500, 6); }
+    else if (k === 'rollTick'){ noise(t, .05, .02 + .03 * v, 'bandpass', 600 + 500 * v, 2); }
+    else if (k === 'click'){ noise(t, .02, .05 + .07 * v, 'bandpass', 1200, 6); tone(240, t, .05, .01 * v, 'sine'); }
     else if (k === 'drop'){ noise(t, .03, .25, 'bandpass', 1700, 4); tone(900, t, .1, .025, 'triangle'); }
-    else if (k === 'roll') noise(t, .5, .05, 'bandpass', 900, 1.5);
+    else if (k === 'roll') noise(t, .35, .04, 'bandpass', 800, 1.5);
     else if (k === 'ding'){ [1046.5, 1568].forEach((f, i) => tone(f, t + i * .12, 1.1, .04, 'triangle')); }
     else if (k === 'reach'){ [659.25, 880].forEach((f, i) => tone(f, t + i * .14, .7, .035, 'sine')); }
     else if (k === 'bingo'){ [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, t + i * .11, .8, .045, 'triangle')); }
@@ -254,13 +273,15 @@ function makeBalls(){
   });
 }
 function physics(dt){
-  omega += (omegaT - omega) * Math.min(1, dt * 2.2);
+  /* v3: ガラガラの回し方 — ゆっくり立ち上がって、ゆっくり止まる（ぎゅっと急に変わらない） */
+  omega += (omegaT - omega) * Math.min(1, dt * (omegaT > omega ? 1.4 : 1.0));
   theta += omega * dt;
-  const seg = Math.floor(theta / (Math.PI / 4)); if (seg !== lastSeg){ lastSeg = seg; if (Math.abs(omega) > .2) sfx('click'); }
-  const e = .35, mu = .18, e2 = .45;
-  let hits = 0;
+  const seg = Math.floor(theta / (Math.PI / 4)); if (seg !== lastSeg){ lastSeg = seg; if (Math.abs(omega) > .2) sfx('click', Math.min(1, Math.abs(omega) / 3)); }
+  const e = .42, mu = .32, e2 = .55;
+  let hitE = 0;
   for (const b of balls){
-    b.vy += GRAV * dt; b.vx *= .999; b.vy *= .999;
+    if (b.w == null) b.w = 0;
+    b.vy += GRAV * dt; b.vx *= .9995; b.vy *= .9995;
     b.x += b.vx * dt; b.y += b.vy * dt;
     for (let k = 0; k < 8; k++){
       const ph = theta + k * Math.PI / 4, nx = Math.cos(ph), ny = Math.sin(ph);
@@ -271,16 +292,26 @@ function physics(dt){
         let rx = b.vx - wx, ry = b.vy - wy;
         const vn = rx * nx + ry * ny;
         if (vn > 0){
-          if (vn > 260) hits++;
+          hitE = Math.max(hitE, vn);
           rx -= nx * vn * (1 + e); ry -= ny * vn * (1 + e);
           const tx = -ny, ty = nx, vt = rx * tx + ry * ty;
           rx -= tx * vt * mu; ry -= ty * vt * mu;
           b.vx = rx + wx; b.vy = ry + wy;
+          /* 壁にこすれた分だけ、球が転がって回る */
+          b.w += (vt / BR - b.w) * .5;
+        } else {
+          /* 壁に沿って転がるときも回る（ただし、ほとんど動いていないときは回さない） */
+          const tx = -ny, ty = nx, vt = rx * tx + ry * ty;
+          if (Math.abs(vt) > 45) b.w += (vt / BR - b.w) * Math.min(1, dt * 18);
         }
       }
     }
     const sp = Math.hypot(b.vx, b.vy); if (sp > 1500){ b.vx *= 1500 / sp; b.vy *= 1500 / sp; }
-    b.a += b.vx * dt / BR;
+    /* 止まっている球は、すぐに回るのをやめる（ツルツル回りつづけない） */
+    const still = Math.hypot(b.vx, b.vy) < 70 && Math.abs(omega) < .25;
+    b.w *= Math.pow(still ? .0005 : .5, dt);
+    if (Math.abs(b.w) < .15) b.w = 0;
+    b.a += b.w * dt;
   }
   for (let i = 0; i < balls.length; i++){
     const p = balls[i];
@@ -290,11 +321,20 @@ function physics(dt){
         const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = (2 * BR - d) / 2;
         p.x -= nx * ov; p.y -= ny * ov; q.x += nx * ov; q.y += ny * ov;
         const vr = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny;
-        if (vr > 0){ if (vr > 300) hits++; const im = vr * (1 + e2) / 2; p.vx -= nx * im; p.vy -= ny * im; q.vx += nx * im; q.vy += ny * im; }
+        if (vr > 0){
+          hitE = Math.max(hitE, vr * .9);
+          const im = vr * (1 + e2) / 2; p.vx -= nx * im; p.vy -= ny * im; q.vx += nx * im; q.vy += ny * im;
+          /* 球どうしがこすれて、おたがいに回る */
+          const tx = -ny, ty = nx, vt = (p.vx - q.vx) * tx + (p.vy - q.vy) * ty;
+          if (Math.abs(vt) > 60){ p.w += vt / BR * .2; q.w += vt / BR * .2; }
+        }
       }
     }
   }
-  if (hits) sfx('clack', Math.min(1, .3 + hits * .08));
+  if (hitE > 140) sfx('clack', Math.min(1, (hitE - 140) / 900));
+  /* がらんがらん：回っているあいだ、球のこすれる音をうすく流す */
+  rumbleV += (Math.min(1, Math.abs(omega) / 3.2) - rumbleV) * Math.min(1, dt * 3);
+  if (rumbleV > .05 && (rumbleT -= dt) <= 0){ rumbleT = .06 + Math.random() * .05; sfx('rumble', rumbleV); }
   // gate
   if (gate && !exitBall){
     let cand = null;
@@ -304,6 +344,7 @@ function physics(dt){
   }
   if (exitBall) stepExit(dt);
 }
+let rumbleV = 0, rumbleT = 0;
 function release(b){
   balls.splice(balls.indexOf(b), 1);
   exitBall = { n: b.n, x: CX, y: Math.max(b.y, CY + RIN - 2), vx: 0, vy: 60, a: b.a, st: 'fall', s: 0, bounce: 0 };
@@ -314,28 +355,50 @@ function stepExit(dt){
   const e = exitBall;
   if (e.st === 'fall'){
     e.vy += GRAV * dt; e.y += e.vy * dt; e.a += .02;
-    if (e.y >= chuteY(e.x) - BR){ e.y = chuteY(e.x) - BR; e.st = 'roll'; e.s = e.vy * Math.sin(SLOPE) * .5 + 40; sfx('drop'); sfx('roll'); }
+    if (e.y >= chuteY(e.x) - BR){
+      e.y = chuteY(e.x) - BR; sfx('drop');
+      /* 落ちた勢いで、すべり台の上で小さくはねる */
+      if (!e.hop && e.vy > 260){ e.hop = 1; e.vy = -e.vy * .32; e.vx = 70; return; }
+      e.st = 'roll'; e.s = Math.max(60, (e.vx || 0) + e.vy * Math.sin(SLOPE) * .5 + 40); sfx('roll', 1);
+    }
+    if (e.hop){ e.x += (e.vx || 0) * dt; }
   } else if (e.st === 'roll'){
-    e.s += GRAV * Math.sin(SLOPE) * dt * .7; e.s *= .999;
-    e.x += e.s * Math.cos(SLOPE) * dt; e.y = chuteY(e.x) - BR; e.a += e.s * dt / BR;
+    e.s += GRAV * Math.sin(SLOPE) * dt * .7; e.s *= Math.pow(.92, dt);
+    e.x += e.s * Math.cos(SLOPE) * dt; e.y = chuteY(e.x) - BR;
+    /* すべらずに転がる：進んだ長さの分だけ回る */
+    e.a += e.s * dt / BR;
+    if ((e.rt = (e.rt || 0) - dt) <= 0){ e.rt = .07; sfx('rollTick', Math.min(1, e.s / 500)); }
     const end = CH1.x - 24;
-    if (e.x > end){ e.x = end; e.y = chuteY(e.x) - BR; e.s = -Math.abs(e.s) * .28; e.bounce++; sfx('clack', .8);
-      if (e.bounce >= 2 || Math.abs(e.s) < 40){ e.st = 'rest'; e.s = 0; setTimeout(() => reveal(e.n), 250); } }
+    if (e.x > end){ e.x = end; e.y = chuteY(e.x) - BR; e.s = -Math.abs(e.s) * .3; e.bounce++; sfx('clack', .8);
+      if (e.bounce >= 3 || Math.abs(e.s) < 30){ e.st = 'settle'; e.t = 0; e.s0 = e.s; } }
+  } else if (e.st === 'settle'){
+    /* 最後に少しだけ行ったり来たりして、コトッと止まる */
+    e.t += dt; const k = Math.min(1, e.t / .7);
+    const off = Math.sin(k * Math.PI * 2.5) * 6 * (1 - k);
+    const end = CH1.x - 24; e.x = end - 2 + off; e.y = chuteY(e.x) - BR; e.a += off * .02;
+    if (k >= 1){ e.st = 'rest'; sfx('dab'); setTimeout(() => reveal(e.n), 220); }
   }
 }
 /* ---------- draw ---------- */
 function ballFill(n){ if (D.neo) return '#1fae3b'; if (D.gold) return '#e2b030'; return COL[letterOf(n)]; }
 function drawBall(g, x, y, n, a, r = BR){
   g.save(); g.translate(x, y);
-  g.beginPath(); g.arc(1.5, 2, r, 0, 7); g.fillStyle = 'rgba(0,0,0,.28)'; g.fill();
-  const c = ballFill(n), gr = g.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r);
-  gr.addColorStop(0, '#ffffff'); gr.addColorStop(.25, c); gr.addColorStop(1, shade(c, -.45));
+  g.beginPath(); g.ellipse(1.8, 2.6, r * 1.02, r * .9, 0, 0, 7); g.fillStyle = 'rgba(0,0,0,.26)'; g.fill();
+  const c = ballFill(n), gr = g.createRadialGradient(-r * .35, -r * .42, r * .08, 0, 0, r);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(.22, c); gr.addColorStop(.85, shade(c, -.35)); gr.addColorStop(1, shade(c, -.6));
   g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = gr; g.fill();
-  g.rotate(a);
-  const ox = Math.sin(a * .7) * r * .12;
-  g.beginPath(); g.arc(ox, 0, r * .6, 0, 7); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill();
-  g.fillStyle = '#111'; g.font = `bold ${Math.round(r * .78)}px Segoe UI,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(n, ox, r * .04);
+  /* 白い丸と数字は、球といっしょに転がる（回る向きに少しつぶれて、球の向こうへ回りこむ） */
+  const ph = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const ox = Math.sin(ph) * r * .55, sq = Math.max(.15, Math.cos(ph));
+  if (Math.cos(ph) > -.2){
+    g.save(); g.translate(ox, 0); g.scale(Math.abs(sq), 1);
+    g.beginPath(); g.arc(0, 0, r * .58, 0, 7); g.fillStyle = 'rgba(255,255,255,.96)'; g.fill();
+    g.fillStyle = '#111'; g.font = `bold ${Math.round(r * .76)}px Segoe UI,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(n, 0, r * .04);
+    g.restore();
+  }
+  /* 光の映りこみは、球が回っても同じ場所 */
+  g.beginPath(); g.ellipse(-r * .38, -r * .45, r * .26, r * .16, -.6, 0, 7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();
   g.restore();
 }
 function shade(hex, k){ const p = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return `rgb(${p.map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)).join(',')})`; }
@@ -391,10 +454,12 @@ async function spin(){
   try { ac(); } catch(e){}
   st = 'spin'; ui();
   hideBig();
-  omegaT = 3.1 + rnd() * .6;
-  await sleep(2100 + rnd() * 700);
-  omegaT = .55;
-  await sleep(650);
+  omegaT = 1.4; await sleep(450);
+  omegaT = 3.3 + rnd() * .5;
+  await sleep(2300 + rnd() * 700);
+  omegaT = 1.2; await sleep(500);
+  omegaT = .5;
+  await sleep(600);
   gate = true; gateT = performance.now();
 }
 function hideBig(){ $('big').classList.remove('show'); $('callTxt').classList.remove('show'); }
@@ -618,6 +683,103 @@ sizeCv(); makeBalls(); buildBoard(); renderRecent(); buildCards(); apply();
 const last = D.called[D.called.length - 1];
 if (last){ const L = letterOf(last), big = $('big'); big.style.setProperty('--bc', COL[L]); $('callTxt').style.setProperty('--bc', COL[L]); $('bigL').textContent = L; $('bigN').textContent = last; $('callTxt').textContent = `${L}-${last}`; big.classList.add('show'); $('callTxt').classList.add('show'); }
 requestAnimationFrame(loop);
+})();
+
+/* ================= スマホ対応（カジノ21 v8.4・バカラ v1.1 と同じ作り） ================= */
+(() => {
+const W0 = 1280, FITH = false, ZKEY = 'meridiplay_bingo_zoom';
+const gS = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const sS = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+const ZOOMS = [1, 1.25, 1.5, 2, 2.5];
+let ZOOM = (() => { const z = parseFloat(gS(ZKEY)); return ZOOMS.includes(z) ? z : 1; })();
+let SCALE = 1;
+const $$ = id => document.getElementById(id);
+function fit(){
+  try {
+    const W = window.innerWidth, Hh = window.innerHeight, m = $$('main'), box = $$('mainBox');
+    const hd = document.querySelector('header'), hH = hd ? hd.offsetHeight : 50;
+    m.style.zoom = 1;
+    const mh = m.offsetHeight || 700;
+    const land = W > Hh && Hh < 600;
+    const zb = $$('zBox'), zH = zb ? zb.offsetHeight + 16 : 80;
+    let base = Math.min(W / (W0 + 30), 1.3);
+    if (FITH && land) base = Math.min(base, (Hh - hH - 12) / mh);
+    else if (FITH && W > Hh) base = Math.min(base, (Hh - hH - 16 - zH) / mh);
+    document.body.style.paddingBottom = zH + 'px';
+    SCALE = base * ZOOM; if (!isFinite(SCALE) || SCALE <= 0) SCALE = 1;
+    m.style.zoom = SCALE; window.__SC = SCALE;
+    const wide = (W0 + 30) * SCALE > W + 1;
+    box.style.justifyContent = wide ? 'flex-start' : 'center';
+    document.body.style.overflowX = wide ? 'auto' : 'hidden';
+    zoomUI(); sideUI(W, Hh, land);
+  } catch(e){}
+}
+function zoomUI(){
+  const lv = $$('zLv'); if (!lv) return;
+  lv.textContent = ZOOM + '×';
+  $$('zIn').disabled = ZOOM >= ZOOMS[ZOOMS.length - 1];
+  $$('zOut').disabled = ZOOM <= 1;
+  $$('zBox').classList.toggle('zoomed', ZOOM > 1);
+}
+function setZoom(z, focusEl){
+  const W = window.innerWidth, Hh = window.innerHeight, de = document.documentElement;
+  const cx = (window.scrollX + W / 2) / Math.max(1, de.scrollWidth), cy = (window.scrollY + Hh / 2) / Math.max(1, de.scrollHeight);
+  ZOOM = z; sS(ZKEY, String(z)); fit();
+  requestAnimationFrame(() => {
+    if (focusEl){ const r = focusEl.getBoundingClientRect();
+      window.scrollTo({ left: window.scrollX + r.left + r.width / 2 - W / 2, top: window.scrollY + r.top + r.height / 2 - Hh / 2, behavior: 'smooth' }); }
+    else window.scrollTo({ left: cx * de.scrollWidth - W / 2, top: cy * de.scrollHeight - Hh / 2 });
+  });
+}
+function sideUI(W, Hh, land){
+  const hd = document.querySelector('header'), bar = $$('sideBar'), zb = $$('zBox');
+  const spare = (W - (W0 + 30) * SCALE) / 2;
+  const on = land && spare >= 120;
+  const btns = [...document.querySelectorAll('header .tg, #sideBar .tg')];
+  if (on){
+    btns.forEach(x => { if (x.parentNode !== bar) bar.appendChild(x); });
+    const cols = spare >= 300 ? 2 : 1;
+    bar.style.width = Math.min(spare - 16, cols * 150) + 'px';
+    bar.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    zb.style.maxWidth = Math.max(120, spare - 16) + 'px'; zb.style.borderRadius = '22px';
+    const zt = zb.getBoundingClientRect().top;
+    bar.style.bottom = Math.max(80, Hh - zt + 12) + 'px';
+    bar.classList.add('show'); document.body.classList.add('sidemode');
+  } else {
+    btns.forEach(x => { if (x.parentNode !== hd) hd.appendChild(x); });
+    zb.style.maxWidth = ''; zb.style.borderRadius = '';
+    bar.classList.remove('show'); document.body.classList.remove('sidemode');
+  }
+}
+const z = document.createElement('div'); z.id = 'zBox';
+z.innerHTML = '<button id="zOut" aria-label="小さく｜Zoom out">－</button><button id="zLv" aria-label="元の大きさ｜Reset"></button><button id="zIn" aria-label="大きく｜Zoom in">＋</button><button id="zMe" aria-label="ガラガラへ｜Machine">🙋</button><button id="zFull" aria-label="全画面・横向き｜Full screen">⛶</button>';
+document.body.appendChild(z);
+const bar = document.createElement('div'); bar.id = 'sideBar'; document.body.appendChild(bar);
+const step = k => { const i = ZOOMS.indexOf(ZOOM) + k; if (i >= 0 && i < ZOOMS.length) setZoom(ZOOMS[i]); };
+$$('zIn').onclick = () => step(1); $$('zOut').onclick = () => step(-1); $$('zLv').onclick = () => setZoom(1);
+$$('zMe').onclick = () => setZoom(ZOOM === 1 ? 1.5 : ZOOM, document.querySelector('#cv'));
+const root = document.documentElement, btn = $$('tFull'), zf = $$('zFull');
+const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const ja = () => (document.documentElement.lang || 'ja').startsWith('ja');
+const say2 = (j, e) => { try { toast(ja() ? j : e); } catch(x){} };
+const sync = () => { [btn, zf].forEach(x => { if (x){ x.textContent = isFS() ? '⤡' : '⛶'; x.classList.toggle('on', isFS()); } }); setTimeout(fit, 200); setTimeout(fit, 700); };
+document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+const go = async () => {
+  try {
+    if (isFS()){ try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
+      await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); return; }
+    if (!canFS){ say2('この端末では全画面にできません。画面の自動回転をオンにして、横にしてください', 'Full screen is not available here. Turn on auto-rotate and turn your phone sideways.'); return; }
+    await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+    try { await screen.orientation.lock('landscape'); say2('⛶ 全画面・横向きにしました。もう一度押すと元に戻ります', '⛶ Full screen, landscape. Tap again to exit.'); }
+    catch(e){ say2('⛶ 全画面にしました。スマートフォンを横にしてください', '⛶ Full screen. Please turn your phone sideways.'); }
+  } catch(e){ say2('全画面にできませんでした', 'Could not enter full screen.'); }
+  sync();
+};
+btn.onclick = go; zf.onclick = go;
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+zoomUI(); fit(); setTimeout(fit, 60); setTimeout(fit, 400);
 })();
 </script>
 <a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
