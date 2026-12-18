@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MeridiPlay — ルーレット・抽選 | Decision Roulette</title>
-<meta name="description" content="重さを変えられる無料の抽選ルーレット。最大40項目、プリセット保存、消していくモード。広告なし。A free spin-the-wheel picker.">
+<title>MeridiPlay — ルーレット | Roulette</title>
 <style>
 :root{--g:#39ff14;--c:#00d4ff;--gold:#ffd25a;--bg:#0a0a1e;--E:cubic-bezier(.22,1,.36,1)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -67,16 +66,48 @@ textarea.show{display:block}
 .toast.out{animation:tout .5s ease forwards}
 @keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes tout{to{opacity:0;transform:translateX(30px)}}
+
+/* ===== v4.1: 横向きで左に円・右に一覧。右下に ⛶ 全画面 ===== */
+body.land .wrap{grid-template-columns:auto minmax(260px,1fr)!important;max-width:none;padding:6px 12px 10px;align-items:start}
+body.land .wheelBox{width:var(--wb,360px)!important}
+body.land .res{min-height:0;margin-top:4px}
+body.land .res b{font-size:28px}
+body.land .list{max-height:var(--lh,220px)}
+body.land header{padding-top:6px;padding-bottom:6px}
+#fsBtn{position:fixed;right:10px;bottom:10px;z-index:9998;width:56px;height:56px;border-radius:28px;border:1px solid #39ff1488;background:#0b1a10e6;color:#39ff14;font:bold 24px 'Courier New',monospace;cursor:pointer;touch-action:manipulation;transition:transform .3s,background .3s}
+#fsBtn:active{transform:scale(.92)}
+#fsBtn.on{background:#39ff1426}
+
+/* v4.1: 縦向きで円が右によらないように（まわりの余白の分だけ小さく） */
+.wheelBox{width:min(560px,calc(100vw - 72px))!important;margin:0 auto}
+body.land .wheelBox{width:var(--wb,340px)!important}
+/* 横向き：円の下に SPIN がかぶらないように、すき間をあける */
+body.land .stage .res{margin-top:10px}
+body.land .stage .ctrl{margin-top:2px}
+body.land .stage{overflow:visible}
+
+/* v4.1: 横向きでホイールの下のふちが切れないように（光るふちの分だけ下にすき間をあけ、ホイールを前に出す） */
+body.land .wheelBox{margin-bottom:18px;z-index:3;overflow:visible}
+body.land .stage .res{position:relative;z-index:1;min-height:34px!important;margin-top:4px!important}
+body.land .stage .ctrl{position:relative;z-index:2}
+.wheelBox{overflow:visible}
+
+/* v4.1: 横向きは上の帯を1行に（ホイールを大きく出すため） */
+body.land header{flex-wrap:nowrap;overflow-x:auto;gap:5px}
+body.land header .tg{padding:5px 9px;font-size:11px}
+body.land .stage .res{min-height:30px!important}
+body.land .hint{margin-top:4px}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span>ROULETTE · v4</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span>ROULETTE · v4.1</span></div>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tVoice"></button>
   <button class="tg" id="tElim"></button>
   <button class="tg" id="tTheme"></button>
+  <button class="tg" id="tFull" title="全画面・横向き｜Full screen">⛶</button>
 </header>
 
 <div class="wrap">
@@ -201,7 +232,7 @@ function step(dt){
   glow += ((winIdx >= 0 && !spinning ? 1 : 0) - glow) * Math.min(1, dt * 3);
 }
 function draw(){
-  const L = layout(), cx = S / 2, cy = S / 2 + 6, R = S * .43;
+  const L = layout(), cx = S / 2, cy = S / 2, R = S / 2 - 26;  /* v4.1: 光るふち（＋12）とぼかし（18）が絵の中に収まる大きさに */
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, S, S);
   // outer rim
   g.save(); g.shadowColor = rimC(); g.shadowBlur = 18;
@@ -273,7 +304,7 @@ function hideRes(){ $('res').classList.remove('show'); }
 
 /* drag & flick */
 let drag = null;
-function angAt(e){ const r = cv.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - (r.height / 2 + 6 * r.height / S), e.clientX - r.left - r.width / 2); }
+function angAt(e){ const r = cv.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - (r.height / 2), e.clientX - r.left - r.width / 2); }
 cv.addEventListener('pointerdown', e => {
   if (spinning) return; try { ac(); } catch(_){}
   cv.setPointerCapture(e.pointerId);
@@ -403,10 +434,52 @@ document.addEventListener('keydown', e => {
   if (word.endsWith('neo')){ buf = []; egg = egg === 'neo' ? null : 'neo'; renderList(); if (egg) toast(T('neo')); return; }
   if (k === ' ' || k === 'enter'){ e.preventDefault(); spin(); }
 });
-window.addEventListener('resize', size);
+window.addEventListener('resize', size); window.addEventListener('resize-wheel', size);
 
 /* ================= INIT ================= */
 size(); apply(); requestAnimationFrame(loop);
+})();
+
+/* ================= v4.1: 横向き・全画面 ================= */
+(() => {
+const $$ = id => document.getElementById(id);
+const fb = document.createElement('button'); fb.id = 'fsBtn'; fb.setAttribute('aria-label', '全画面・横向き｜Full screen'); fb.textContent = '⛶'; document.body.appendChild(fb);
+function fitLand(){
+  const W = window.innerWidth, Hh = window.innerHeight, land = W > Hh && Hh < 900;
+  document.body.classList.toggle('land', land);
+  if (land){
+    const hd = document.querySelector('header'), hH = hd ? hd.offsetHeight : 46;
+    /* 円は画面の高さに合わせる（下の結果とボタンの分をのこす） */
+    const wb = Math.max(200, Math.min(W * .52, Hh - hH - 130));
+    document.documentElement.style.setProperty('--wb', wb + 'px');
+    document.documentElement.style.setProperty('--lh', Math.max(120, Hh - hH - 230) + 'px');
+  } else {
+    document.documentElement.style.removeProperty('--wb'); document.documentElement.style.removeProperty('--lh');
+  }
+  setTimeout(() => window.dispatchEvent(new Event('resize-wheel')), 30);
+}
+const root = document.documentElement, b1 = $$('tFull');
+const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const ja = () => (document.documentElement.lang || 'ja').startsWith('ja');
+const say2 = (j, e) => { try { toast(ja() ? j : e); } catch(x){} };
+const sync = () => { [b1, fb].forEach(x => { if (x){ x.textContent = isFS() ? '⤡' : '⛶'; x.classList.toggle('on', isFS()); } }); setTimeout(fitLand, 200); setTimeout(fitLand, 700); };
+document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+const go = async () => {
+  try {
+    if (isFS()){ try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
+      await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); return; }
+    if (!canFS){ say2('この端末では全画面にできません。画面の自動回転をオンにして、横にしてください', 'Full screen is not available here. Turn on auto-rotate and turn your phone sideways.'); return; }
+    await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+    try { await screen.orientation.lock('landscape'); say2('⛶ 全画面・横向きにしました。もう一度押すと元に戻ります', '⛶ Full screen, landscape. Tap again to exit.'); }
+    catch(e){ say2('⛶ 全画面にしました。スマートフォンを横にしてください', '⛶ Full screen. Please turn your phone sideways.'); }
+  } catch(e){ say2('全画面にできませんでした', 'Could not enter full screen.'); }
+  sync();
+};
+b1.onclick = go; fb.onclick = go;
+window.addEventListener('resize', fitLand);
+window.addEventListener('orientationchange', () => setTimeout(fitLand, 250));
+fitLand(); setTimeout(fitLand, 80);
 })();
 </script>
 <a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
