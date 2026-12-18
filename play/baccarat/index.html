@@ -237,11 +237,17 @@ body.sidemode header{justify-content:center}
 body.sidemode .brand{margin-right:0}
 body.sidemode #sidePanels{display:none!important}
 body.sidemode .wrap{padding:4px 0 0}
+
+/* v1.2: 右上の「SHOE · 8 DECKS／残り ○枚」を、シューの左にまとめて置く（BANKER の「－」の丸に重ならない） */
+.shoeBox{top:8px!important;right:20px!important}
+.sbLbl{right:auto!important;left:-118px!important;bottom:auto!important;top:12px!important;width:110px;text-align:right;color:#f2d58aaa!important}
+.shoe{right:122px!important;top:30px!important;width:110px!important;justify-content:flex-end!important;font-size:11px!important}
+.hands{margin-top:14px}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span>BACCARAT · v1.1</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span>BACCARAT · v1.2</span></div>
   <button class="tg" id="tHelp">📖</button>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
@@ -459,8 +465,8 @@ function renderChips(){ const box = $('chips'); box.replaceChildren(); CHIPS.for
 let shownBank = D.bank;
 function updBank(anim){
   const target = D.bank - (phase === 'bet' ? total() : 0);
-  if (anim){ const from = shownBank, t0 = performance.now(); const st = now => { const k = Math.min(1, (now - t0) / 900); shownBank = from + (target - from) * (1 - Math.pow(1 - k, 3)); $('bank').textContent = Math.round(shownBank).toLocaleString(); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
-  else { shownBank = target; $('bank').textContent = Math.round(target).toLocaleString(); }
+  if (anim){ const from = shownBank, t0 = performance.now(); const st = now => { const k = Math.min(1, (now - t0) / 900); shownBank = from + (target - from) * (1 - Math.pow(1 - k, 3)); $('bank').textContent = Math.round(shownBank).toLocaleString(); const mc = document.querySelector('#seat_me .ch'); if (mc) mc.textContent = Math.round(shownBank).toLocaleString(); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
+  else { shownBank = target; $('bank').textContent = Math.round(target).toLocaleString(); const mc = document.querySelector('#seat_me .ch'); if (mc) mc.textContent = Math.round(target).toLocaleString(); }
   $('betSum').textContent = (phase === 'bet' ? total() : stake).toLocaleString();
   $('bClear').disabled = phase !== 'bet' || !total();
   const lt = Object.values(D.last).reduce((a, b) => a + b, 0); $('bRebet').disabled = phase !== 'bet' || !lt || lt > D.bank;
@@ -733,7 +739,7 @@ function renderSeats(){
     const bt = id === 'me' ? (phase === 'bet' ? bets : playBets) : (AIBETS[id] || {});
     const tags = Object.entries(bt || {}).filter(([, v]) => v > 0).map(([k, v]) => `<i class="${k === 'pp' || k === 'bp' ? 'T' : k}" data-k="${k}">${({ P:'P', B:'B', T:'T', pp:'Pペア', bp:'Bペア' })[k]} ${fmtN(v)}</i>`).join('');
     if (id === 'me'){
-      el.innerHTML = `<button class="drink${D.drink ? '' : ' empty'}" id="myCup" title="${JA() ? 'ドリンクを頼む（無料）' : 'Order a drink (free)'}">${D.drink || '🥤'}</button><button class="ic" id="myIcon" title="${JA() ? 'サングラス（押すと切りかえ）' : 'Sunglasses (tap)'}">${D.shades ? '😎' : '🧑'}</button><div class="nm">${JA() ? 'あなた' : 'YOU'}</div><div class="ch">${fmtN(D.bank - (phase === 'bet' ? total() : 0))}</div><div class="bt">${tags}</div>`;
+      el.innerHTML = `<button class="drink${D.drink ? '' : ' empty'}" id="myCup" title="${JA() ? 'ドリンクを頼む（無料）' : 'Order a drink (free)'}">${D.drink || '🥤'}</button><button class="ic" id="myIcon" title="${JA() ? 'サングラス（押すと切りかえ）' : 'Sunglasses (tap)'}">${D.shades ? '😎' : '🧑'}</button><div class="nm">${JA() ? 'あなた' : 'YOU'}</div><div class="ch">${fmtN(typeof shownBank === 'number' ? shownBank : D.bank - (phase === 'bet' ? total() : 0))}</div><div class="bt">${tags}</div>`;
     } else {
       const P = PERS[id];
       el.innerHTML = `<div class="ic">${P.icon}</div><div class="nm">${P.name}</div><div class="ty">${P.ty[JA() ? 0 : 1]}</div><div class="ch">${fmtN(AIBANK[id])}</div><div class="bt">${tags}</div>`;
