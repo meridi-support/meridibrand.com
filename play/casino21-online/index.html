@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>カジノ21 オンライン試作 v0.1</title>
+<title>カジノ21 オンライン試作 v0.2</title>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -18,7 +18,7 @@ label{display:block;font-size:15px;margin-bottom:6px}
 input{width:100%;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid #c9b98a;background:#fffaf0;color:#222;min-height:48px}
 button{font-size:17px;min-height:52px;min-width:52px;padding:0 18px;border-radius:12px;border:0;background:#c9a24a;color:#1d1405;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s}
 button:active{transform:scale(.96)}
-button:disabled{opacity:.35;cursor:default}
+button:disabled,button.sub2:disabled{background:#2c3833;color:#6f7d76;opacity:1;cursor:default;box-shadow:none}
 button.sub2{background:#3d6b57;color:#f4efe2}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .row button{flex:1}
@@ -44,12 +44,12 @@ button.sub2{background:#3d6b57;color:#f4efe2}
 <body>
 <div class="wrap">
 <h1>🃏 カジノ21 オンライン試作</h1>
-<div class="sub">v0.1 ・ 2人で遊ぶテスト ・ 1回の賭けは 100</div>
+<div class="sub">v0.2 ・ 2人で遊ぶテスト ・ 1回の賭けは 100</div>
 
 <!-- 入口 -->
 <div id="vEntry" class="card">
   <label for="nick">ニックネーム（20文字まで）</label>
-  <input id="nick" maxlength="20" placeholder="例：Kuni">
+  <input id="nick" maxlength="20" placeholder="例：たろう / Taro">
   <div class="row">
     <button id="bCreate">🃏 部屋を作る</button>
     <button id="bJoin" class="sub2 hidden">🪑 この部屋に座る</button>
@@ -115,6 +115,7 @@ if(qs.get('room')){
   $('joinInfo').textContent='部屋 '+roomId+' にさそわれています。';
 }
 
+if(roomId&&db){db.ref('casino21/rooms/'+roomId+'/host').once('value').then(x=>{if(!x.exists()){$('bJoin').classList.add('hidden');$('joinInfo').innerHTML='🚪 <b>この部屋は閉じられました。</b><br>親の人に、新しい QR かリンクをもらってください。'}}).catch(()=>{})}
 function nick(){
   const n=$('nick').value.trim().slice(0,20);
   if(!n){alert('ニックネームを入れてください');return null}
@@ -146,7 +147,7 @@ $('bJoin').onclick=async()=>{
   const n=nick();if(!n)return;
   roomRef=db.ref('casino21/rooms/'+roomId);
   const snap=await roomRef.once('value');
-  if(!snap.exists()){alert('この部屋は見つかりません（閉じられたかもしれません）');return}
+  if(!snap.exists()){$('bJoin').classList.add('hidden');$('joinInfo').innerHTML='🚪 <b>この部屋は閉じられました。</b><br>親の人に、新しい QR かリンクをもらってください。';return}
   const seats=snap.val().seats||{};
   const free=SEATS.find(s=>!seats[s]);
   if(!free){alert('満席です（観戦はこのあとの版で作ります）');return}
@@ -203,7 +204,7 @@ function render(){
     if(!p)return '<div class="seat"><span class="nm">🪑 空き席</span></div>';
     const h=(g.hands||{})[s]||[];
     const me=s===mySeat?'（あなた）':'';
-    const res=(g.result||{})[s]||'';
+    let res=(g.result||{})[s]||'';if(!res&&g.phase==='play'&&(g.done||{})[s]&&val(h)<=21)res=(val(h)===21?'🎯 21':'✋ スタンド');
     return '<div class="seat'+(g.turn===s?' turn':'')+'"><span class="nm">'+esc(p.name)+me+'</span>'+
       '<span class="chips">🪙 '+p.chips+'</span>'+(h.length?'<span class="pts">'+val(h)+' 点</span>':'')+
       '<div class="hand">'+h.map(c=>cardHTML(c)).join('')+'</div>'+(res?'<div class="res">'+res+'</div>':'')+'</div>';
