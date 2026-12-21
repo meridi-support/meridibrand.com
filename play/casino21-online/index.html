@@ -538,7 +538,7 @@ body.sidemode header.top h1{margin-right:0}
 <button id="netBadge"></button>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 1-b3)</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 1-b4)</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -1507,7 +1507,7 @@ function promptPlay(){
 const betTotal = () => BETS.main + BETS.s213 + BETS.pp;
 function promptBet(){
   phase = 'bet';
-  if (NETMIRROR){ show(['clear'], { clear: BETS.main > 0 }); msg(JA() ? (BETS.main ? `🤝 ${fmt(BETS.main)} かけました。親が配るのを待っています…` : '🤝 チップをかけて、親が配るのを待ちましょう') : (BETS.main ? `🤝 Bet ${fmt(BETS.main)}. Waiting for the host…` : '🤝 Place a bet and wait for the host')); chipState(); updBetCircle(); return; }
+  if (NETMIRROR){ const lb = DATA.lastBet, lm = lb ? lb.main : 0, av = DATA.chips + BETS.main; show(['clear', 'rebet', 'rebet2'], { clear: BETS.main > 0, rebet: lm > 0 && av >= lm, rebet2: lm > 0 && av >= lm * 2 && lm * 2 <= CFG.max }); msg(JA() ? (BETS.main ? `🤝 ${fmt(BETS.main)} かけました。親が配るのを待っています…` : '🤝 チップをかけて、親が配るのを待ちましょう') : (BETS.main ? `🤝 Bet ${fmt(BETS.main)}. Waiting for the host…` : '🤝 Place a bet and wait for the host')); chipState(); updBetCircle(); return; }
   if (DATA.chips + betTotal() < CFG.min){ show(['newgame']); msg(T('broke')); }
   else {
     const lb = DATA.lastBet, lt = lb ? lb.main + lb.s213 + lb.pp : 0, avail = DATA.chips + betTotal();
@@ -2564,7 +2564,7 @@ function netMyBet(){
   NET.ref.child('seats/' + NET.me + '/bet').set(BETS.main).catch(() => {});
 }
 function netMirrorStart(){
-  NETMIRROR = true; NET.solo = { chips: DATA.chips, ai: SET.ai };
+  NETMIRROR = true; NET.solo = { chips: DATA.chips, ai: SET.ai, lastBet: DATA.lastBet }; DATA.lastBet = null;
   DATA.chips = (NET.guests[NET.me] && NET.guests[NET.me].chips) || 1000; BETS.main = BETS.s213 = BETS.pp = 0;
   shownBank = DATA.chips; updBank();
   NET.round = null; NET.done = {};
@@ -2582,7 +2582,7 @@ function netMirrorStop(){
   if (!NETMIRROR) return;
   try { NET.ref.child('game').off(); } catch(e){}
   NETMIRROR = false;
-  const sv = NET.solo || {}; DATA.chips = sv.chips != null ? sv.chips : DATA.chips; SET.ai = sv.ai || 0; BETS.main = BETS.s213 = BETS.pp = 0;
+  const sv = NET.solo || {}; DATA.chips = sv.chips != null ? sv.chips : DATA.chips; DATA.lastBet = sv.lastBet || null; SET.ai = sv.ai || 0; BETS.main = BETS.s213 = BETS.pp = 0;
   busy = false; phase = 'bet';
   clearTable().then(() => { buildSeats(); applySettings(); shownBank = DATA.chips; updBank(); promptBet(); });
 }
@@ -2608,7 +2608,7 @@ function buildMirrorSeats(list){
 }
 async function mirrorBegin(g){
   busy = true; show([]); hideBanner(); $('hintTxt').textContent = '';
-  if (BETS.main){ DATA.chips += BETS.main; }   // かけた分は親から「hand」で確定する
+  if (BETS.main){ DATA.lastBet = { main: BETS.main, s213: 0, pp: 0 }; DATA.chips += BETS.main; }   // かけた分は親から「hand」で確定する
   BETS.main = 0; updBetCircle();
   await clearTable();
   buildMirrorSeats(g.seats || []);
