@@ -538,7 +538,7 @@ body.sidemode header.top h1{margin-right:0}
 <button id="netBadge"></button>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 1-b4)</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 2-a)</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -1507,6 +1507,7 @@ function promptPlay(){
 const betTotal = () => BETS.main + BETS.s213 + BETS.pp;
 function promptBet(){
   phase = 'bet';
+  if (NETMIRROR && !NET.me){ show([]); msg(JA() ? '👀 観戦中です。席が空いたら、次の勝負から座れます' : '👀 Watching. You will be seated when a seat opens'); chipState(); return; }
   if (NETMIRROR){ const lb = DATA.lastBet, lm = lb ? lb.main : 0, av = DATA.chips + BETS.main; show(['clear', 'rebet', 'rebet2'], { clear: BETS.main > 0, rebet: lm > 0 && av >= lm, rebet2: lm > 0 && av >= lm * 2 && lm * 2 <= CFG.max }); msg(JA() ? (BETS.main ? `🤝 ${fmt(BETS.main)} かけました。親が配るのを待っています…` : '🤝 チップをかけて、親が配るのを待ちましょう') : (BETS.main ? `🤝 Bet ${fmt(BETS.main)}. Waiting for the host…` : '🤝 Place a bet and wait for the host')); chipState(); updBetCircle(); return; }
   if (DATA.chips + betTotal() < CFG.min){ show(['newgame']); msg(T('broke')); }
   else {
@@ -1611,6 +1612,7 @@ async function settleSide(h){
 function setTarget(t){ if (phase !== 'bet' || busy) return; if (NET.on && t !== 'main'){ msg(JA() ? '🤝 みんなで遊ぶときは、サイドベットはお休みです' : '🤝 Side bets are off when playing together'); return; } target = t; updBetCircle(); }
 function addChip(v, src){
   if (phase !== 'bet' || busy) return;
+  if (NETMIRROR && !NET.me) return;
   if (DATA.chips < v){ msg(T('noChips')); return; }
   const lim = target === 'main' ? CFG.max : CFG.sideMax;
   if (BETS[target] + v > lim){ msg(T(target === 'main' ? 'maxBet' : 'sideMax')); return; }
@@ -1758,12 +1760,13 @@ async function runTurns(){
       while (!h.done){ await doAction(h, aiDecide(h)); if (!h.done) await sleep(350); }
       cur++; continue;
     }
-    busy = false; return promptPlay();
+    busy = false; if (NET.on && NET.host){ NET.turnUntil = SNOW() + 30000; NET.myTurnKey = cur + '_' + h.cards.length; } return promptPlay();
   }
   setActive(-1); netEv({ t: 'act', i: -1 });
   return dealerTurn();
 }
 async function act(a){
+  if (NET.on && NET.host) NET.turnUntil = 0;
   if (NETMIRROR){ if (phase === 'play' && !busy && NET.myTurn && NET.al[a]){ NET.myTurn = false; lockAll(); NET.ref.child('seats/' + NET.me + '/act').set({ a, n: Date.now() + '_' + rand(1e6) }); msg('…'); } return; }
   if (phase !== 'play' || busy) return;
   const h = hands[cur]; if (!h || h.seat.ai || !allowed(h)[a]) return;
@@ -2363,7 +2366,11 @@ const FB_CFG = { apiKey:"AIzaSyCzTo4sik6PCIHfR-PCb0DuOTLrd3oO_3k", authDomain:"m
 let FDB = null;
 try { if (window.firebase){ if (!firebase.apps.length) firebase.initializeApp(FB_CFG); FDB = firebase.database(); } } catch(e){ FDB = null; }
 const GSEATS = ['s1','s2','s3','s4','s5','s6'];
-const NET = { on: false, host: false, room: null, ref: null, me: null, nick: '', guests: {}, dirty: false, bets: {}, lastAct: {}, wait: null, evn: 0, myTurn: false, al: {}, q: Promise.resolve(), started: false, net: 0, res: [], solo: null,
+let CID = lsGet('meridiplay_bj_cid'); if (!CID){ CID = 'p' + Date.now().toString(36) + rand(1e9).toString(36); lsSet('meridiplay_bj_cid', CID); }
+let TOFF = 0; try { if (FDB) FDB.ref('.info/serverTimeOffset').on('value', x => { TOFF = x.val() || 0; }); } catch(e){}
+const SNOW = () => Date.now() + TOFF;
+const TS = () => firebase.database.ServerValue.TIMESTAMP;
+const NET = { on: false, host: false, room: null, ref: null, me: null, nick: '', guests: {}, dirty: false, bets: {}, lastAct: {}, wait: null, watchers: {}, hostOff: 0, turnUntil: 0, myUntil: 0, discMode: '', abortSeen: 0, evn: 0, myTurn: false, al: {}, q: Promise.resolve(), started: false, net: 0, res: [], solo: null,
   guestKeys(){ return GSEATS.filter(k => this.guests[k]).map(k => 'g_' + k); } };
 const JA = () => SET.lang === 'ja';
 const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
@@ -2374,14 +2381,18 @@ function netBadge(){
   const b = $('netBadge'); if (!NET.on){ b.classList.remove('show'); return; }
   const n = Object.keys(NET.guests).length;
   b.textContent = NET.host ? (JA() ? `🤝 部屋 ${NET.room}・友だち ${n} 人` : `🤝 Room ${NET.room} · ${n} friend(s)`)
-                           : (JA() ? `🤝 部屋 ${NET.room}・あなたの席に座っています` : `🤝 Room ${NET.room} · seated`);
+                           : NET.me ? (JA() ? `🤝 部屋 ${NET.room}・あなたの席に座っています` : `🤝 Room ${NET.room} · seated`)
+                                    : (JA() ? `👀 部屋 ${NET.room}・観戦中` : `👀 Room ${NET.room} · watching`);
+  if (!NET.host && NET.hostOff){ const r = Math.max(0, 60 - Math.floor((SNOW() - NET.hostOff) / 1000)); b.textContent = JA() ? `👑 親の電波が切れました。もどるのを待っています…（のこり ${r} 秒）` : `👑 Host disconnected. Waiting… (${r}s)`; }
+  const wn = Object.keys(NET.watchers || {}).length;
+  if (NET.host && wn) b.textContent += JA() ? `・観戦 ${wn} 人` : ` · ${wn} watching`;
   b.classList.add('show'); $('tNet').classList.add('on');
 }
 /* 友だちを AI の席の代わりに座らせる */
 function netApplyGuests(){
   GSEATS.forEach(k => {
     const g = NET.guests[k], key = 'g_' + k;
-    if (g){ PERSONAS[key] = { icon: '🙋', name: String(g.name).slice(0, 20), ja: '友だち', en: 'Friend', bet: () => 25 }; if (AIBANK[key] == null) AIBANK[key] = g.chips || 1000; }
+    if (g){ PERSONAS[key] = { icon: g.off ? '📶' : '🙋', name: String(g.name).slice(0, 20), ja: g.off ? '待っています' : '友だち', en: g.off ? 'waiting' : 'Friend', bet: () => 25 }; if (AIBANK[key] == null || (phase === 'bet' && !busy)) AIBANK[key] = g.chips != null ? g.chips : 1000; }
   });
   if (phase === 'bet' && !busy){ NET.dirty = false; buildSeats(); applySettings(); }
   else NET.dirty = true;
@@ -2408,8 +2419,16 @@ async function netCreate(){
   const now = Date.now();
   try { await NET.ref.set({ host: n, createdAt: now, updatedAt: now, startChips: 1000, seats: { s0: { name: n, chips: DATA.chips } }, game: { phase: 'wait', ver: '8.5', cfg: { max: 7 } } }); }
   catch(e){ alert((JA() ? '部屋を作れませんでした：' : 'Could not create room: ') + e.message); return; }
-  NET.ref.onDisconnect().remove();
+  lsSet('meridiplay_bj_host_' + NET.room, '1');
+  try { history.replaceState(null, '', location.pathname + '?room=' + NET.room); } catch(e){}
   NET.on = true; NET.host = true; NET.me = 's0';
+  netHostListen();
+  netRoomDlg(); netBadge();
+}
+function netHostListen(){
+  NET.discMode = ''; netHostDisc();
+  NET.ref.child('watchers').on('value', x => { NET.watchers = x.val() || {}; netHostDisc(); netBadge(); netPromote(); });
+  FDB.ref('.info/connected').on('value', x => { if (x.val() && NET.on && NET.host){ NET.discMode = ''; netHostDisc(); if (NET.ref) NET.ref.child('game/hostOff').remove().catch(() => {}); } });
   NET.ref.child('seats').on('value', x => {
     const v = x.val() || {}, g = {};
     GSEATS.forEach(k => { if (v[k]) g[k] = v[k]; });
@@ -2419,26 +2438,57 @@ async function netCreate(){
       const a = g[k] && g[k].act;
       if (a && a.n !== NET.lastAct[k]){ NET.lastAct[k] = a.n; if (NET.wait && NET.wait.k === k) NET.wait.res(a.a); }
     });
-    NET.guests = g; if (before !== after){ netApplyGuests(); if ($('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg(); }
+    const offB = GSEATS.map(k => NET.guests[k] && NET.guests[k].off ? 1 : 0).join(), offA = GSEATS.map(k => g[k] && g[k].off ? 1 : 0).join();
+    NET.guests = g;
+    if (before !== after){ netApplyGuests(); if ($('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg(); }
+    else if (offB !== offA){ netApplyGuests(); netLobby(); }
+    netHostDisc(); netPromote();
   });
-  netRoomDlg(); netBadge();
+}
+/* 親の電波が切れたとき：だれかいれば「待つ」、ひとりなら部屋ごと消す */
+function netHostDisc(){
+  if (!NET.on || !NET.host || !NET.ref) return;
+  const others = Object.keys(NET.guests).length + Object.keys(NET.watchers || {}).length;
+  const mode = others ? 'wait' : 'alone';
+  if (mode === NET.discMode) return; NET.discMode = mode;
+  NET.ref.onDisconnect().cancel(); NET.ref.child('game/hostOff').onDisconnect().cancel();
+  if (mode === 'alone') NET.ref.onDisconnect().remove();
+  else NET.ref.child('game/hostOff').onDisconnect().set(TS());
+}
+/* 観戦の人を、来た順に空いた席へ（勝負と勝負のあいだだけ） */
+let promoting = false;
+async function netPromote(){
+  if (!NET.on || !NET.host || promoting || phase !== 'bet' || busy) return;
+  const free = GSEATS.find(k => !NET.guests[k]);
+  const q = Object.keys(NET.watchers || {}).map(c => Object.assign({ cid: c }, NET.watchers[c])).sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (!free || !q.length) return;
+  promoting = true;
+  try {
+    const w = q[0];
+    const r = await NET.ref.child('seats/' + free).transaction(c => c ? undefined : { name: String(w.name || '?').slice(0, 20), chips: 1000, cid: w.cid });
+    if (r.committed) await NET.ref.child('watchers/' + w.cid).remove();
+  } catch(e){}
+  promoting = false;
 }
 function netRoomDlg(){
-  const names = GSEATS.filter(k => NET.guests[k]).map(k => '🙋 ' + esc(NET.guests[k].name) + (k === NET.me && !NET.host ? (JA() ? '（あなた）' : ' (you)') : ''));
+  const names = GSEATS.filter(k => NET.guests[k]).map(k => (NET.guests[k].off ? '📶 ' : '🙋 ') + esc(NET.guests[k].name) + (k === NET.me && !NET.host ? (JA() ? '（あなた）' : ' (you)') : ''));
+  const wl = Object.keys(NET.watchers || {}).map(c => '👀 ' + esc(NET.watchers[c].name) + (c === CID && !NET.host ? (JA() ? '（あなた）' : ' (you)') : ''));
   if (NET.host){
     netDlg(`<h3 id="nRoom">🤝 ${JA() ? '部屋ができました' : 'ROOM READY'}</h3>
     <p style="text-align:center">${JA() ? '友だちに、この QR かリンクを送ってください' : 'Share this QR or link'}</p>
     <div class="rid">${NET.room}</div><div class="qrw" id="nQR"></div><div class="lnk">${esc(netUrl())}</div>
     <p>${JA() ? '座っている友だち' : 'Friends seated'}：${names.length ? names.join('、') : (JA() ? 'まだいません' : 'none yet')}</p>
+    ${wl.length ? `<p>${JA() ? '観戦中' : 'Watching'}：${wl.join('、')}</p>` : ''}
     <div class="tbtns"><button id="nCopy">🔗 ${JA() ? 'リンクをコピー' : 'Copy link'}</button><button class="go" id="nOK">${JA() ? 'テーブルにもどる' : 'Back to table'}</button><button class="ghost" id="nEnd">🚪 ${JA() ? '部屋を閉じる' : 'Close room'}</button></div>`);
     try { new QRCode($('nQR'), { text: netUrl(), width: 180, height: 180 }); } catch(e){ $('nQR').textContent = 'QR'; }
     $('nCopy').onclick = () => { try { navigator.clipboard.writeText(netUrl()); } catch(e){} $('nCopy').textContent = JA() ? '✅ コピーしました' : '✅ Copied'; };
     $('nOK').onclick = netClose; $('nEnd').onclick = netEnd;
   } else {
     netDlg(`<h3 id="nRoom">🤝 ${JA() ? '部屋' : 'ROOM'} ${NET.room}</h3>
-    <p style="text-align:center">${JA() ? `<b>${esc(NET.nick)}</b> さんとして座りました。` : `Seated as <b>${esc(NET.nick)}</b>.`}</p>
+    <p style="text-align:center">${NET.me ? (JA() ? `<b>${esc(NET.nick)}</b> さんとして座りました。` : `Seated as <b>${esc(NET.nick)}</b>.`) : (JA() ? `満席なので、<b>${esc(NET.nick)}</b> さんは観戦しています。席が空いたら、次の勝負から座れます。` : `The table is full. <b>${esc(NET.nick)}</b> is watching and will be seated from the next hand when a seat opens.`)}</p>
     <p>${JA() ? '親' : 'Host'}：${esc(NET.hostName || '')}</p>
     <p>${JA() ? '座っている友だち' : 'Friends seated'}：${names.join('、')}</p>
+    ${wl.length ? `<p>${JA() ? '観戦中' : 'Watching'}：${wl.join('、')}</p>` : ''}
     <p>${JA() ? 'チップをかけて待っていると、親が配ったカードがこのテーブルに出ます。自分の番になったら、ボタンが光ります。' : 'Place a bet and wait. The host deals and the cards show up here. Your buttons light up on your turn.'}</p>
     <div class="tbtns"><button class="go" id="nOK">${JA() ? 'テーブルへ' : 'To the table'}</button></div>
     <div class="tbtns"><button class="ghost" id="nLeave">🚪 ${JA() ? '部屋を出る' : 'Leave'}</button></div>`);
@@ -2447,7 +2497,7 @@ function netRoomDlg(){
 }
 function netEnd(){
   if (!confirm(JA() ? '部屋を閉じますか？' : 'Close the room?')) return;
-  try { NET.ref.onDisconnect().cancel(); NET.ref.child('seats').off(); NET.ref.remove(); } catch(e){}
+  try { NET.ref.onDisconnect().cancel(); NET.ref.child('game/hostOff').onDisconnect().cancel(); NET.ref.child('seats').off(); NET.ref.child('watchers').off(); NET.ref.remove(); lsSet('meridiplay_bj_host_' + NET.room, ''); } catch(e){}
   GSEATS.forEach(k => { delete PERSONAS['g_' + k]; delete AIBANK['g_' + k]; });
   NET.on = false; NET.host = false; NET.guests = {}; NET.ref = null;
   $('tNet').classList.remove('on'); netBadge(); netClose(); netApplyGuests();
@@ -2456,6 +2506,19 @@ function netEnd(){
 /* ---- 友だちの側 ---- */
 async function netJoinDlg(room){
   if (!FDB) return netMenu();
+  if (lsGet('meridiplay_bj_host_' + room) === '1'){
+    const hs = await FDB.ref('casino21/rooms/' + room + '/game/hostOff').once('value').catch(() => null);
+    const ex = await FDB.ref('casino21/rooms/' + room + '/host').once('value').catch(() => null);
+    if (ex && ex.exists()){
+      NET.room = room; NET.ref = FDB.ref('casino21/rooms/' + room); NET.nick = ex.val();
+      NET.on = true; NET.host = true; NET.me = 's0';
+      await NET.ref.child('game/hostOff').remove().catch(() => {});
+      await NET.ref.child('game/abort').set(Date.now()).catch(() => {});
+      netHostListen(); netBadge();
+      netDlg(`<h3>👑</h3><p style="text-align:center"><b>${JA() ? '親にもどりました。' : 'You are the host again.'}</b><br>${JA() ? '途中だった勝負は、なかったことにしました。もう一度チップをかけて配ってください。' : 'The unfinished hand was cancelled. Please bet and deal again.'}</p><div class="tbtns"><button class="go" id="nX">OK</button></div>`);
+      $('nX').onclick = netClose; return;
+    }
+  }
   const snap = await FDB.ref('casino21/rooms/' + room + '/host').once('value').catch(() => null);
   if (!snap || !snap.exists()){
     netDlg(`<h3>🚪</h3><p style="text-align:center"><b>${JA() ? 'この部屋は閉じられました。' : 'This room has been closed.'}</b><br>${JA() ? '親の人に、新しい QR かリンクをもらってください。' : 'Ask the host for a new QR or link.'}</p><div class="tbtns"><button class="ghost" id="nX">OK</button></div>`);
@@ -2470,21 +2533,55 @@ async function netJoinDlg(room){
   $('nX').onclick = () => { netClose(); try { history.replaceState(null, '', location.pathname); } catch(e){} };
   $('nSit').onclick = async () => {
     const n = netNick(); if (!n) return;
-    const ref = FDB.ref('casino21/rooms/' + room), v = ((await ref.child('seats').once('value')).val()) || {};
-    const free = GSEATS.find(k => !v[k]);
-    if (!free){ alert(JA() ? '満席です（観戦は次の版で作ります）' : 'Full (watching comes in the next build)'); return; }
-    const r = await ref.child('seats/' + free).transaction(c => c ? undefined : { name: n, chips: 1000 });
-    if (!r.committed){ alert(JA() ? 'ほかの人が先に座りました。もう一度押してください' : 'Someone took it. Please try again'); return; }
-    ref.child('seats/' + free).onDisconnect().remove();
-    Object.assign(NET, { on: true, host: false, room, ref, me: free, nick: n });
-    ref.child('seats').on('value', x => { const s = x.val() || {}; NET.guests = {}; GSEATS.forEach(k => { if (s[k]) NET.guests[k] = s[k]; }); if (NET.on && $('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg(); });
-    ref.child('host').on('value', x => { if (!x.exists() && NET.on){ netMirrorStop(); NET.on = false; netBadge(); netDlg(`<h3>🚪</h3><p style="text-align:center"><b>${JA() ? '部屋が閉じられました' : 'The room was closed'}</b></p><div class="tbtns"><button class="ghost" id="nX">OK</button></div>`); $('nX').onclick = netClose; } });
+    const ref = FDB.ref('casino21/rooms/' + room);
+    Object.assign(NET, { on: true, host: false, room, ref, me: null, nick: n });
+    netGuestListen();
+    await netGuestSit(n);
     netBadge(); netRoomDlg(); netMirrorStart();
   };
 }
+/* 友だち：席をさがす（前の席があればそこへ・なければ空き席・満席なら観戦） */
+async function netGuestSit(n){
+  const ref = NET.ref, v = ((await ref.child('seats').once('value')).val()) || {};
+  let k = GSEATS.find(s => v[s] && v[s].cid === CID);
+  if (k){ await ref.child('seats/' + k + '/off').remove(); }
+  else {
+    const free = GSEATS.find(s => !v[s]);
+    if (free){
+      const r = await ref.child('seats/' + free).transaction(c => c ? undefined : { name: n, chips: 1000, cid: CID });
+      if (r.committed) k = free;
+    }
+  }
+  if (k){ NET.me = k; ref.child('watchers/' + CID).remove().catch(() => {}); ref.child('seats/' + k + '/off').onDisconnect().set(TS()); return; }
+  NET.me = null;
+  const w = ref.child('watchers/' + CID);
+  const old = ((await w.once('value')).val()) || {};
+  await w.set({ name: n, at: old.at || Date.now() });
+  w.onDisconnect().remove();
+}
+function netGuestListen(){
+  const ref = NET.ref;
+  ref.child('seats').on('value', x => {
+    const s = x.val() || {}; NET.guests = {}; GSEATS.forEach(k => { if (s[k]) NET.guests[k] = s[k]; });
+    const mine = GSEATS.find(k => s[k] && s[k].cid === CID) || null;
+    if (mine !== NET.me){
+      const was = NET.me; NET.me = mine;
+      if (mine){ ref.child('seats/' + mine + '/off').onDisconnect().set(TS()); ref.child('watchers/' + CID).onDisconnect().cancel(); if (!was) netToast(JA() ? '🪑 席が空いたので、次の勝負から座ります' : '🪑 A seat opened. You will play from the next hand'); }
+      else if (was && NET.on){ netToast(JA() ? '👀 観戦にもどりました' : '👀 Back to watching'); netGuestSit(NET.nick); }
+      netBadge();
+    }
+    if (mine && s[mine].off) ref.child('seats/' + mine + '/off').remove().catch(() => {});
+    if (NET.on && $('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg();
+  });
+  ref.child('watchers').on('value', x => { NET.watchers = x.val() || {}; if (NET.on && $('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg(); });
+  ref.child('game/hostOff').on('value', x => { NET.hostOff = x.val() || 0; netBadge(); });
+  ref.child('host').on('value', x => { if (!x.exists() && NET.on){ netMirrorStop(); NET.on = false; NET.me = null; netBadge(); netDlg(`<h3>🚪</h3><p style="text-align:center"><b>${JA() ? '部屋が閉じられました' : 'The room was closed'}</b></p><div class="tbtns"><button class="ghost" id="nX">OK</button></div>`); $('nX').onclick = netClose; } });
+  FDB.ref('.info/connected').on('value', x => { if (x.val() && NET.on && !NET.host && NET.ref) netGuestSit(NET.nick).catch(() => {}); });
+}
+function netToast(t){ msg(t); }
 function netLeave(){
   if (!confirm(JA() ? '部屋を出ますか？' : 'Leave the room?')) return;
-  try { NET.ref.child('seats/' + NET.me).onDisconnect().cancel(); NET.ref.child('seats/' + NET.me).remove(); NET.ref.off(); NET.ref.child('seats').off(); NET.ref.child('host').off(); } catch(e){}
+  try { if (NET.me){ NET.ref.child('seats/' + NET.me + '/off').onDisconnect().cancel(); NET.ref.child('seats/' + NET.me).remove(); } NET.ref.child('watchers/' + CID).onDisconnect().cancel(); NET.ref.child('watchers/' + CID).remove(); ['seats', 'watchers', 'host', 'game/hostOff'].forEach(p => NET.ref.child(p).off()); } catch(e){}
   netMirrorStop(); NET.on = false; NET.ref = null; netBadge(); $('tNet').classList.remove('on'); netClose();
   try { history.replaceState(null, '', location.pathname); } catch(e){}
 }
@@ -2532,14 +2629,14 @@ async function netGuestTurn(h){
   while (!h.done){
     const al = allowed(h); al.split = h.cards.length === 2 && hands.filter(x => x.seat === h.seat).length < 4 && h.cards[0].v === h.cards[1].v && AIBANK[h.seat.ai] >= h.bet && !h.aces;
     busy = true; show([]); msg(T('msgAI', '🙋 ' + PERSONAS[h.seat.ai].name));
-    netEv({ t: 'ask', i: hands.indexOf(h), k, al, until: Date.now() + 30000 });
+    const until = SNOW() + 30000; NET.turnUntil = until; netEv({ t: 'ask', i: hands.indexOf(h), k, al, until });
     let a = await new Promise(res => {
       NET.wait = { k, res };
-      const t = setTimeout(() => res('stand'), 30000);
+      const t = setTimeout(() => res('stand'), Math.max(1000, until - SNOW()));
       const chk = setInterval(() => { if (!NET.guests[k]){ clearInterval(chk); clearTimeout(t); res('stand'); } }, 1000);
       NET.wait.res = x => { clearTimeout(t); clearInterval(chk); res(x); };
     });
-    NET.wait = null;
+    NET.wait = null; NET.turnUntil = 0;
     if (!al[a]) a = 'stand';
     if (a === 'split'){
       const nh = newHand(h.seat, h.bet); nh.split = h.split = true;
@@ -2567,10 +2664,11 @@ function netMirrorStart(){
   NETMIRROR = true; NET.solo = { chips: DATA.chips, ai: SET.ai, lastBet: DATA.lastBet }; DATA.lastBet = null;
   DATA.chips = (NET.guests[NET.me] && NET.guests[NET.me].chips) || 1000; BETS.main = BETS.s213 = BETS.pp = 0;
   shownBank = DATA.chips; updBank();
-  NET.round = null; NET.done = {};
+  NET.round = null; NET.done = {}; NET.abortSeen = 0;
   NET.ref.child('game').on('value', x => {
     const g = x.val() || {};
     if (g.phase === 'play' && g.round && g.round !== NET.round){ NET.round = g.round; NET.done = {}; NET.q = NET.q.then(() => mirrorBegin(g)); }
+    if (g.abort && g.abort !== NET.abortSeen){ const first = !NET.abortSeen; NET.abortSeen = g.abort; if (!first || NET.round){ NET.round = null; NET.done = {}; NET.q = NET.q.then(() => mirrorAbort()); } }
     const lk = JSON.stringify(g.lobby || []);
     if (g.phase !== 'play' && g.lobby && lk !== NET.lobbyKey && phase === 'bet' && !busy){ NET.lobbyKey = lk; buildMirrorSeats(g.lobby); promptBet(); }
     const ev = g.ev || {};
@@ -2590,11 +2688,11 @@ function netMirrorStop(){
 let MSEAT = {};
 function buildMirrorSeats(list){
   const box = $('seats'); box.replaceChildren(); seats = []; MSEAT = {};
-  const all = list || [{ pos: 3, k: NET.me, name: NET.nick }];
-  const mine = all.find(x => x.k === NET.me);
+  const all = list || (NET.me ? [{ pos: 3, k: NET.me, name: NET.nick }] : []);
+  const mine = NET.me ? all.find(x => x.k === NET.me) : null;
   const shift = mine ? 3 - mine.pos : 0;
   all.forEach(x => {
-    const p = ((x.pos + shift) % 7 + 7) % 7, me = x.k === NET.me;
+    const p = ((x.pos + shift) % 7 + 7) % 7, me = !!NET.me && x.k === NET.me;
     const s = { pos: p, ai: me ? null : 'm_' + x.pos, mirror: true };
     if (!me) PERSONAS[s.ai] = { icon: x.ai ? '' : (x.k === 's0' ? '👑' : '🙋'), name: x.name, ja: x.ai ? 'AI' : (x.k === 's0' ? '親' : '友だち'), en: x.ai ? 'AI' : (x.k === 's0' ? 'Host' : 'Friend'), bet: () => 0 };
     if (!me) AIBANK[s.ai] = x.chips || 0;
@@ -2605,6 +2703,11 @@ function buildMirrorSeats(list){
   });
   seats.sort((a, b) => a.pos - b.pos);
   updPlates(); fitSeats(); mountCup();
+}
+async function mirrorAbort(){
+  hands.forEach(h => { if (!h.seat.ai && !h.res) DATA.chips += h.bet; });
+  updBank(); hideBanner(); await clearTable(); busy = false; NET.myTurn = false; NET.lobbyKey = ''; promptBet();
+  msg(JA() ? '👑 親がもどりました。途中の勝負はなかったことに（かけたチップはもどりました）' : '👑 Host is back. The unfinished hand was cancelled (bets returned)');
 }
 async function mirrorBegin(g){
   busy = true; show([]); hideBanner(); $('hintTxt').textContent = '';
@@ -2655,7 +2758,7 @@ async function mirrorEv(e){
     if (e.k !== NET.me) return;
     NET.myTurn = true; NET.al = e.al || {}; busy = false; phase = 'play';
     show(['hit', 'stand', 'double', 'split', 'surr'], NET.al);
-    msg((JA() ? '🙋 あなたの番です（30秒）' : '🙋 Your turn (30s)'));
+    NET.myUntil = e.until || (SNOW() + 30000); msg((JA() ? '🙋 あなたの番です（のこり 30 秒）' : '🙋 Your turn (30s)'));
     sfx('chip'); return;
   }
   if (e.t === 'res'){
@@ -2686,6 +2789,28 @@ async function mirrorEv(e){
   }
 }
 
+
+/* 1秒ごと：のこり秒数・席が空くまでの時間・親の電波 */
+setInterval(() => {
+  if (!NET.on) return;
+  const t = SNOW();
+  netBadge();
+  if (NET.host){
+    if (NET.turnUntil && phase === 'play'){
+      const r = Math.max(0, Math.ceil((NET.turnUntil - t) / 1000));
+      const h = hands[cur];
+      if (h && !h.seat.ai){ $('hintTxt').textContent = (JA() ? '⏱ のこり ' : '⏱ ') + r + (JA() ? ' 秒' : 's'); if (r <= 0 && !busy){ NET.turnUntil = 0; act('stand'); } }
+      else if (h && h.seat.guest) $('hintTxt').textContent = (JA() ? '⏱ のこり ' : '⏱ ') + r + (JA() ? ' 秒' : 's');
+    }
+    const up = {};
+    GSEATS.forEach(k => { const g = NET.guests[k]; if (g && g.off && t - g.off > 60000) up['seats/' + k] = null; });
+    if (Object.keys(up).length && phase === 'bet' && !busy) NET.ref.update(up).catch(() => {});
+    netPromote();
+  } else {
+    if (NET.myUntil && NET.myTurn){ const r = Math.max(0, Math.ceil((NET.myUntil - t) / 1000)); msg((JA() ? '🙋 あなたの番です（のこり ' : '🙋 Your turn (') + r + (JA() ? ' 秒）' : 's)')); }
+    if (NET.hostOff && t - NET.hostOff > 60000 && NET.ref){ NET.ref.remove().catch(() => {}); }
+  }
+}, 1000);
 $('tNet').onclick = netMenu;
 $('netBadge').onclick = netMenu;
 /* ================= INIT ================= */
