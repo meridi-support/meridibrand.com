@@ -3,14 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>カジノ21 オンライン試作 v0.4</title>
+<title>カジノ21 オンライン試作 v0.5</title>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;background:#0d3b2a;color:#f4efe2;min-height:100vh}
-.wrap{max-width:720px;margin:0 auto;padding:16px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 84px}
+#zBox{position:fixed;right:10px;bottom:10px;display:flex;gap:6px;z-index:30}
+#zBox button{min-width:52px;min-height:52px;padding:0 10px;background:#3d6b57;color:#f4efe2;font-size:18px;opacity:.94}
+#tmr{text-align:center;font-size:15px;min-height:20px;color:#ffd98a}
 h1{font-size:22px;text-align:center;margin:8px 0 4px}
 .sub{text-align:center;font-size:13px;opacity:.75;margin-bottom:14px}
 .card{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -56,9 +59,10 @@ button:disabled,button.sub2:disabled{background:#2c3833;color:#6f7d76;opacity:1;
 </head>
 <body>
 <div id="bubbles"></div>
-<div class="wrap">
+<div id="zBox"><button id="zM" aria-label="小さく">－</button><button id="z1">1×</button><button id="zP" aria-label="大きく">＋</button></div>
+<div class="wrap" id="wrap">
 <h1>🃏 カジノ21 オンライン試作</h1>
-<div class="sub">v0.4 ・ 7人まで・AI・観戦・会話のテスト ・ 1回の賭けは 100</div>
+<div class="sub">v0.5 ・ 7人まで・AI・観戦・会話のテスト ・ 1回の賭けは 100</div>
 
 <!-- 入口 -->
 <div id="vEntry" class="card">
@@ -94,6 +98,7 @@ button:disabled,button.sub2:disabled{background:#2c3833;color:#6f7d76;opacity:1;
     <div id="seats"></div>
     <div id="watchers"></div>
     <div id="msg"></div>
+    <div id="tmr"></div>
     <div class="row">
       <button id="bHit" disabled>ヒット</button>
       <button id="bStand" disabled class="sub2">スタンド</button>
@@ -142,12 +147,19 @@ const CLOSED_HTML='🚪 <b>この部屋は閉じられました。</b><br>親の
 let roomId=null, mySeat=null, isHost=false, roomRef=null, room=null, actCount=0, myName='';
 let seatDiscRef=null, aiKey='', chatStarted=false;
 const lastAct={};
+let tOff=0;if(db){db.ref('.info/serverTimeOffset').on('value',x=>{tOff=x.val()||0})}
+const now2=()=>Date.now()+tOff;
+const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+let hostDiscMode='',toKey='',myW=null;
 
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function rid(n){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
 let cid=lsGet('c21cid');if(!cid){cid='p'+rid(10);lsSet('c21cid',cid)}
 $('nick').value=lsGet('c21nick')||'';
+let zm=parseFloat(lsGet('c21zoom'))||1;
+function setZ(v){zm=Math.min(1.8,Math.max(0.8,Math.round(v*10)/10));$('wrap').style.zoom=zm;lsSet('c21zoom',String(zm));$('z1').textContent=zm===1?'1×':zm.toFixed(1)+'×'}
+$('zM').onclick=()=>setZ(zm-0.1);$('zP').onclick=()=>setZ(zm+0.1);$('z1').onclick=()=>setZ(1);setZ(zm);
 
 const qs=new URLSearchParams(location.search);
 if(qs.get('room')){
@@ -181,7 +193,8 @@ $('bCreate').onclick=async()=>{
     await roomRef.set({host:n,createdAt:now,updatedAt:now,startChips:START,
       seats:{s0:{name:n,chips:START,cid:cid}},game:{phase:'wait',cfg:{max:mx}}});
   }catch(e){alert('部屋を作れませんでした：'+e.message);return}
-  roomRef.onDisconnect().remove();           // 親が閉じたら部屋ごと消える
+  lsSet('c21host_'+roomId,'1');
+  try{history.replaceState(null,'',location.pathname+'?room='+roomId)}catch(e){}
   showShare();enterRoom();
 };
 
@@ -194,7 +207,7 @@ $('bJoin').onclick=async()=>{
   if(!snap.exists()){$('bJoin').classList.add('hidden');$('joinInfo').innerHTML=CLOSED_HTML;return}
   const r0=snap.val(),seats=r0.seats||{};
   const mx=Math.min(7,Math.max(1,((r0.game||{}).cfg||{}).max||7));
-  if(ALL.some(s=>seats[s]&&seats[s].cid===cid)){enterRoom();return}   // もう座っている（読み直し）
+  if(ALL.some(s=>seats[s]&&seats[s].cid===cid)){if(seats.s0&&seats.s0.cid===cid&&lsGet('c21host_'+roomId))isHost=true;enterRoom();return}   // もう座っている（読み直し）
   const free=ALL.slice(0,mx).find(s=>!seats[s]);
   if(free){
     const r=await roomRef.child('seats/'+free).transaction(cur=>cur?undefined:{name:n,chips:START,cid:cid});
@@ -220,23 +233,41 @@ function enterRoom(){
   if(isHost){['bDeal','bAI','bClose'].forEach(b=>$(b).classList.remove('hidden'))}
   roomRef.on('value',s=>{
     if(!s.exists()){room=null;$('msg').textContent='🚪 部屋が閉じられました';lockBtns();return}
-    room=s.val();trackSeat();render();if(isHost){hostWatch();hostAuto()}
+    room=s.val();if(isHost&&(room.game||{}).hostOff){hostDiscMode='';roomRef.child('game/hostOff').remove()}trackSeat();render();if(isHost){hostDisc();hostWatch();hostAuto()}
   });
   startChat();
+  if(db)db.ref('.info/connected').on('value',x=>{if(x.val()&&room){hostDiscMode='';trackSeat(true);if(isHost)hostDisc()}});
+}
+/* 親の電波が切れたとき：ほかに人がいれば「待つ」、ひとりなら部屋ごと消す */
+function hostDisc(){
+  const seats=room.seats||{};
+  const others=ALL.filter(s=>seats[s]&&!seats[s].ai&&seats[s].cid!==cid).length+Object.keys(room.watchers||{}).length;
+  const mode=others?'wait':'alone';
+  if(mode===hostDiscMode)return;hostDiscMode=mode;
+  roomRef.onDisconnect().cancel();
+  if(mode==='alone')roomRef.onDisconnect().remove();
+  else roomRef.child('game/hostOff').onDisconnect().set(TS());
 }
 
 /* 自分の席を見つける（観戦から座ったとき・チップがなくなって観戦になったとき） */
-function trackSeat(){
+function trackSeat(force){
   const seats=room.seats||{};
-  const now=ALL.find(s=>seats[s]&&seats[s].cid===cid)||null;
-  if(now!==mySeat){
+  const mine=ALL.find(s=>seats[s]&&seats[s].cid===cid)||null;
+  if(mine!==mySeat||force){
     if(!isHost){
       if(seatDiscRef){seatDiscRef.onDisconnect().cancel();seatDiscRef=null}
-      if(now){seatDiscRef=roomRef.child('seats/'+now);seatDiscRef.onDisconnect().remove()}
+      if(mine){seatDiscRef=roomRef.child('seats/'+mine+'/off');seatDiscRef.onDisconnect().set(TS())}
       else if((room.watchers||{})[cid]){roomRef.child('watchers/'+cid).onDisconnect().remove()}
     }
-    mySeat=now;
+    mySeat=mine;
   }
+  // 電波がもどったら「つながりを待っています」を消す
+  if(mine&&!isHost&&seats[mine].off){roomRef.child('seats/'+mine+'/off').remove();if(seatDiscRef)seatDiscRef.onDisconnect().set(TS())}
+  // 観戦中に電波が切れてもどったら、同じ順番で観戦にもどる
+  const w=(room.watchers||{})[cid];
+  if(mine)myW=null;
+  else if(w)myW=w;
+  else if(myW&&!isHost){const wr=roomRef.child('watchers/'+cid);wr.set(myW);wr.onDisconnect().remove()}
 }
 
 /* ---------- カード ---------- */
@@ -275,6 +306,7 @@ function render(){
     if(!res&&g.phase==='play'&&h.length===2&&val(h)===21)res='🃏 ブラックジャック！';
     if(!res&&g.phase==='play'&&(g.done||{})[s]&&val(h)<=21)res=(val(h)===21?'🎯 21':'✋ スタンド');
     if(!res&&p.chips<BET)res='🪙 チップがなくなりました';
+    if(p.off)res='📶 つながりを待っています…（1分たつと席が空きます）';
     return '<div class="seat'+(g.turn===s?' turn':'')+'"><span class="nm">'+esc(p.name)+me+'</span>'+
       (isHost&&p.ai&&g.phase!=='play'?'<button class="kick sub2" data-kick="'+s+'">✕ 立たせる</button>':'')+'<span class="chips">🪙 '+p.chips+'</span>'+(h.length?'<span class="pts">'+val(h)+' 点</span>':'')+
       '<div class="hand">'+h.map(c=>cardHTML(c)).join('')+'</div>'+(res?'<div class="res">'+res+'</div>':'')+'</div>';
@@ -297,7 +329,7 @@ function render(){
     else m=myTurn?'あなたの番です':(seats[g.turn]?esc(seats[g.turn].name)+' さんの番です':'');
   }
   else if(g.phase==='done')m=isHost?'結果が出ました。「配る」で次の勝負へ':'結果が出ました';
-  $('msg').textContent=m;
+  $('msg').textContent=m;renderTimer();
   if(isHost){
     $('bDeal').disabled=g.phase==='play';
     $('bAI').disabled=g.phase==='play'||!seatList().some(s=>!seats[s]);
@@ -369,7 +401,7 @@ $('bDeal').onclick=()=>{
   players.forEach(s=>hands[s]=[deck.pop()]);const dealer=[deck.pop()];
   players.forEach(s=>hands[s].push(deck.pop()));dealer.push(deck.pop());
   const g={phase:'play',cfg:cfg,deck:deck,hands:hands,dealer:dealer,order:players,turn:null,done:{},result:{}};
-  g.turn=nextTurn(g);
+  g.turn=nextTurn(g);g.turnAt=now2();
   up.game=g;up.updatedAt=now;
   roomRef.update(up).then(()=>{if(!g.turn)finish()});
 };
@@ -406,7 +438,7 @@ function hostApply(s,a){
   g.done=g.done||{};
   if(a==='hit'){g.hands[s].push(g.deck.pop());if(val(g.hands[s])>=21)g.done[s]=true}
   else g.done[s]=true;
-  g.turn=nextTurn(g);
+  g.turn=nextTurn(g);g.turnAt=now2();
   roomRef.update({game:g,updatedAt:Date.now()}).then(()=>{if(!g.turn)finish()});
 }
 function finish(){
@@ -434,7 +466,39 @@ $('seats').addEventListener('click',e=>{
   if(!p||!p.ai||(room.game||{}).phase==='play')return;
   if(confirm(p.name+' を立たせますか？'))roomRef.child('seats/'+s).remove();
 });
-$('bClose').onclick=()=>{if(confirm('部屋を閉じますか？'))roomRef.remove()};
+$('bClose').onclick=()=>{if(confirm('部屋を閉じますか？')){roomRef.onDisconnect().cancel();roomRef.remove()}};
+
+/* ---------- 時計（1秒ごと） ---------- */
+function renderTimer(){
+  if(!room){$('tmr').textContent='';return}
+  const g=room.game||{};let t='';
+  if(g.phase==='play'&&g.turn&&g.turnAt){
+    const r=Math.max(0,30-Math.floor((now2()-g.turnAt)/1000));
+    t='⏱ のこり '+r+' 秒'+(r<=10?'（時間になると自動でスタンド）':'');
+  }
+  if(g.hostOff&&!isHost){
+    const r=Math.max(0,60-Math.floor((now2()-g.hostOff)/1000));
+    t='👑 親の電波が切れました。もどるのを待っています…（のこり '+r+' 秒）';
+  }
+  $('tmr').textContent=t;
+}
+setInterval(()=>{
+  if(!room)return;
+  renderTimer();
+  const g=room.game||{},seats=room.seats||{},t=now2();
+  if(isHost){
+    // 1分もどらない人の席を空ける（その人の番のときは、先に時間切れでスタンド）
+    const up={};
+    ALL.forEach(s=>{const p=seats[s];if(p&&p.off&&t-p.off>60000&&!(g.phase==='play'&&g.turn===s))up['seats/'+s]=null});
+    if(Object.keys(up).length)roomRef.update(up);
+    // 番の時間切れ（30秒）
+    if(g.phase==='play'&&g.turn&&g.turnAt&&t-g.turnAt>30000){
+      const k=g.turn+'_'+g.turnAt;if(toKey!==k){toKey=k;hostApply(g.turn,'stand')}
+    }
+  }else if(g.hostOff&&t-g.hostOff>60000){
+    roomRef.remove().catch(()=>{});   // 親が1分もどらない → 部屋を閉じる
+  }
+},1000);
 </script>
 </body>
 </html>
