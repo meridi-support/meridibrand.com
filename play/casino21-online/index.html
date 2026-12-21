@@ -538,7 +538,7 @@ body.sidemode header.top h1{margin-right:0}
 <button id="netBadge"></button>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 1-b)</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 1-b2)</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -912,6 +912,7 @@ function buildSeats(){
     s.lamp = H('i', 'lamp seatlamp'); s.node.append(s.hands, s.lamp, s.plate); box.append(s.node);
   });
   updPlates(); fitSeats(); mountCup();
+  if (typeof netLobby === 'function') try { netLobby(); } catch(e){}
 }
 function updPlates(){
   seats.forEach(s => {
@@ -2500,11 +2501,13 @@ function netEv(e){
   if (e.t === 'act'){ e.pos = e.i >= 0 ? posOfHand(e.i) : null; e.k = e.i >= 0 && hands[e.i] && hands[e.i].seat.guest ? hands[e.i].seat.ai.slice(2) : null; }
   NET.ref.child('game/ev/' + String(NET.evn++).padStart(4, '0')).set(e).catch(() => {});
 }
+function netSeatList(){ return seats.map(s => ({ pos: s.pos, k: s.guest ? s.ai.slice(2) : (s.ai ? null : 's0'), name: s.guest ? PERSONAS[s.ai].name : s.ai ? PERSONAS[s.ai].icon + ' ' + PERSONAS[s.ai].name : NET.nick, ai: !!(s.ai && !s.guest), chips: s.ai ? AIBANK[s.ai] : DATA.chips })); }
+function netLobby(){ if (NET.on && NET.host && NET.ref) NET.ref.child('game/lobby').set(netSeatList()).catch(() => {}); }
 function netStart(){
   if (!NET.on || !NET.host) return;
   NET.evn = 0; NET.started = true;
-  const seatsOut = seats.map(s => ({ pos: s.pos, k: s.guest ? s.ai.slice(2) : (s.ai ? null : 's0'), name: s.guest ? PERSONAS[s.ai].name : s.ai ? PERSONAS[s.ai].icon + ' ' + PERSONAS[s.ai].name : NET.nick, ai: !!(s.ai && !s.guest), chips: s.ai ? AIBANK[s.ai] : DATA.chips }));
-  NET.ref.child('game').set({ phase: 'play', ver: '8.5', cfg: { max: 7 }, round: Date.now(), decks: CFG.decks, h17: !!SET.h17, seats: seatsOut }).catch(() => {});
+  const seatsOut = netSeatList();
+  NET.ref.child('game').set({ phase: 'play', ver: '8.5', cfg: { max: 7 }, round: Date.now(), decks: CFG.decks, h17: !!SET.h17, seats: seatsOut, lobby: seatsOut }).catch(() => {});
 }
 function netAfterBets(){
   if (!NET.on || !NET.host) return;
@@ -2518,7 +2521,7 @@ function netRoundEnd(){
   NET.started = false;
   setTimeout(() => {
     if (!NET.on || !NET.ref) return;
-    const up = { 'game/phase': 'done', updatedAt: Date.now(), 'seats/s0/chips': DATA.chips };
+    const up = { 'game/phase': 'done', updatedAt: Date.now(), 'seats/s0/chips': DATA.chips, 'game/lobby': netSeatList() };
     seats.forEach(s => { if (s.guest) up['seats/' + s.ai.slice(2) + '/chips'] = AIBANK[s.ai]; });
     NET.ref.update(up).catch(() => {});
   }, 1500);
@@ -2568,10 +2571,12 @@ function netMirrorStart(){
   NET.ref.child('game').on('value', x => {
     const g = x.val() || {};
     if (g.phase === 'play' && g.round && g.round !== NET.round){ NET.round = g.round; NET.done = {}; NET.q = NET.q.then(() => mirrorBegin(g)); }
+    const lk = JSON.stringify(g.lobby || []);
+    if (g.phase !== 'play' && g.lobby && lk !== NET.lobbyKey && phase === 'bet' && !busy){ NET.lobbyKey = lk; buildMirrorSeats(g.lobby); promptBet(); }
     const ev = g.ev || {};
     if (g.round === NET.round) Object.keys(ev).sort().forEach(id => { if (NET.done[id]) return; NET.done[id] = 1; const e = ev[id]; NET.q = NET.q.then(() => mirrorEv(e)).catch(() => {}); });
   });
-  buildMirrorSeats(null); promptBet();
+  NET.lobbyKey = ''; buildMirrorSeats(null); promptBet();
 }
 function netMirrorStop(){
   if (!NETMIRROR) return;
@@ -2677,7 +2682,7 @@ async function mirrorEv(e){
     setActive(-1); NET.myTurn = false;
     await sleep(900);
     hands.forEach(h => h.bet = 0); updScores();
-    busy = false; promptBet();
+    busy = false; NET.lobbyKey = ''; promptBet();
   }
 }
 
