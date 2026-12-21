@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>カジノ21 オンライン試作 v0.5</title>
+<title>カジノ21 オンライン試作 v0.6</title>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;background:#0d3b2a;color:#f4efe2;min-height:100vh}
-.wrap{max-width:720px;margin:0 auto;padding:16px 16px 84px}
-#zBox{position:fixed;right:10px;bottom:10px;display:flex;gap:6px;z-index:30}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+@media (max-width:880px){.wrap{padding-right:76px}}
+#zBox{position:fixed;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;z-index:30}
 #zBox button{min-width:52px;min-height:52px;padding:0 10px;background:#3d6b57;color:#f4efe2;font-size:18px;opacity:.94}
 #tmr{text-align:center;font-size:15px;min-height:20px;color:#ffd98a}
 h1{font-size:22px;text-align:center;margin:8px 0 4px}
@@ -62,7 +63,7 @@ button:disabled,button.sub2:disabled{background:#2c3833;color:#6f7d76;opacity:1;
 <div id="zBox"><button id="zM" aria-label="小さく">－</button><button id="z1">1×</button><button id="zP" aria-label="大きく">＋</button></div>
 <div class="wrap" id="wrap">
 <h1>🃏 カジノ21 オンライン試作</h1>
-<div class="sub">v0.5 ・ 7人まで・AI・観戦・会話のテスト ・ 1回の賭けは 100</div>
+<div class="sub">v0.6 ・ 7人まで・AI・観戦・会話のテスト ・ 1回の賭けは 100</div>
 
 <!-- 入口 -->
 <div id="vEntry" class="card">
