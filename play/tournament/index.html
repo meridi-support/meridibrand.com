@@ -287,6 +287,8 @@ body.th-kaisei .score,body.th-yasashii .score,body.th-shinryoku .score{border-co
 .meetRow .q{flex:1;min-width:200px;font-size:14px;word-break:break-all}
 .meetRow .q small{display:block;opacity:.65;font-size:11px}
 .meetRow button{min-height:48px;padding:8px 16px}
+.meetRow .q{flex:1 1 200px}
+@media(max-width:600px){.meetRow button{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -450,7 +452,7 @@ const DICT = {
     tabPod:'🏆 ポッド式', tabGroup:'📋 予選リーグ', tabBracket:'⚔️ トーナメント',
     tabLeague:'⚽ リーグ戦', guideBtn:'🔰 使い方',
     thBtn:'🎨 テーマ', thL:'☀ 明るい', thD:'🌙 暗い', th_kaisei:'☀️ 快晴', th_yasashii:'🍵 やさしい', th_shinryoku:'🌿 新緑', th_hoshi:'🌙 星あかり', th_yugure:'🌇 夕暮れ', th_hotaru:'✨ 蛍火',
-    mtT:'📅 試合の日時を決める', mtHint:'対戦が決まった試合から、MeridiMeet で日時の候補を出せます。渡すのは試合の名前（回戦とチーム名）だけです。', mtGo:'📅 時間を決める', mtVs:'vs', mtDesc:'MeridiPlay トーナメント', mtDone:'結果あり',
+    mtT:'📅 試合の日時を決める', mtHint:'対戦が決まった試合から、MeridiMeet で日時の候補を出せます（渡すのは回戦とチーム名だけ）。🃏 はカジノ21 を開くだけです。部屋を作って QR かリンクを送り、勝ち上がりはこの表に手で入れてください。', mtGo:'📅 時間を決める', mtVs:'vs', mtDesc:'MeridiPlay トーナメント', mtDone:'結果あり', mtC21:'🃏 この試合をカジノ21 で', mtC21s:'カジノ21 が開きます。部屋を作って、QR かリンクを相手に送ってね。勝ち上がりはこの表に手で入れてください',
     gdT:'🔰 こんなときは、このタブ', gdNote:'どのタブも、名前はいちばん上の欄で共通です。記録はこの端末の中だけ。広告なし・登録なし。', gdGo:'開く →',
     gd1:'🎲 チームを公平に分けたい', gd1s:'くじ引きのように名前をシャッフルして、チームに分けます', gd2:'⚽ 全員と戦って順位を決めたい', gd2s:'総当たり（1回 or ホーム＆アウェー）。🥇🥈🥉 の最終順位、上位でプレーオフも', gd3:'🌍 グループで予選 → 決勝トーナメント', gd3s:'W杯のように、各組の上位が勝ち上がります', gd4:'⚔️ すぐに勝ち抜き戦', gd4s:'名前からトーナメント表を作ります（☆ でシード）', gd5:'📅 試合の日時を決めたい', gd5s:'海外の人とも時差なしで（MeridiMeet）',
     lgMake:'⚽ この名前でリーグ戦を始める', lgLegs:'対戦', lgLeg1:'1回ずつ（総当たり）', lgLeg2:'2回ずつ（ホーム＆アウェー）', lgTie:'同じ勝点なら', lgTieGD:'得失点差 → 総得点 → 直接対決', lgTieH2H:'直接対決 → 得失点差 → 総得点',
@@ -484,7 +486,7 @@ const DICT = {
     tabPod:'🏆 Pods', tabGroup:'📋 Group Stage', tabBracket:'⚔️ Tournament',
     tabLeague:'⚽ League', guideBtn:'🔰 Guide',
     thBtn:'🎨 Theme', thL:'☀ Light', thD:'🌙 Dark', th_kaisei:'☀️ Clear Sky', th_yasashii:'🍵 Gentle', th_shinryoku:'🌿 Fresh Green', th_hoshi:'🌙 Starlight', th_yugure:'🌇 Dusk', th_hotaru:'✨ Firefly',
-    mtT:'📅 Pick a time for each match', mtHint:'Once both sides of a match are known, open MeridiMeet to find a time. Only the match name (round and team names) is passed.', mtGo:'📅 Pick a time', mtVs:'vs', mtDesc:'MeridiPlay Tournament', mtDone:'played',
+    mtT:'📅 Pick a time for each match', mtHint:'Once both sides of a match are known, open MeridiMeet to find a time (only the round and team names are passed). 🃏 just opens Casino 21 — make a room, send the QR or link, and enter the winner here by hand.', mtGo:'📅 Pick a time', mtVs:'vs', mtDesc:'MeridiPlay Tournament', mtDone:'played', mtC21:'🃏 Play this match in Casino 21', mtC21s:'Opens Casino 21. Make a room and send the QR or link. Enter the winner in this bracket by hand',
     gdT:'🔰 Which tab do I need?', gdNote:'All tabs share the names at the top. Saved only on this device. No ads, no sign-up.', gdGo:'Open →',
     gd1:'🎲 Split people into fair teams', gd1s:'Shuffle names like a lottery and split them into teams', gd2:'⚽ Everyone plays everyone, then rank', gd2s:'Round-robin (single or home & away). 🥇🥈🥉 final table, playoffs for the top teams', gd3:'🌍 Group stage → knockout', gd3s:'Like the World Cup: top teams from each group go through', gd4:'⚔️ Straight knockout', gd4s:'Build a bracket from the names (☆ for seeds)', gd5:'📅 Pick a match time', gd5s:'Across time zones (MeridiMeet)',
     lgMake:'⚽ Start a league with these names', lgLegs:'Matches', lgLeg1:'Once each (round-robin)', lgLeg2:'Twice each (home & away)', lgTie:'If points are level', lgTieGD:'Goal diff → goals → head-to-head', lgTieH2H:'Head-to-head → goal diff → goals',
@@ -1237,14 +1239,17 @@ function meetList(){
     const sm = document.createElement('small'); sm.textContent = rn + (m.w ? ' · ' + T('mtDone') : ''); q.append(sm);
     const go = document.createElement('button'); go.textContent = T('mtGo');
     go.onclick = () => window.open('https://meridibrand.com/meet/?title=' + encodeURIComponent(title) + '&desc=' + encodeURIComponent(T('mtDesc') + ' — ' + rn), '_blank', 'noopener');
-    row.append(q, go); list.append(row);
+    // v15.1: 🃏 この試合をカジノ21 で（カジノ21 を開くだけ。名前などは渡さない）
+    const c21 = document.createElement('button'); c21.textContent = T('mtC21'); c21.title = T('mtC21s');
+    c21.onclick = () => window.open('https://meridibrand.com/play/casino21/', '_blank', 'noopener');
+    row.append(q, go, c21); list.append(row);
   });
 }
 
 function status(){
   if (!B.root) return;
   const byes = B.S - B.N;
-  const left = B.list.filter(m => m.ta && m.tb && !m.w).length + (B.third && !B.third.w ? 1 : 0);
+  const left = B.list.filter(m => !m.w).length + (B.third && !B.third.w ? 1 : 0);   // v15.1: まだ相手が決まっていない試合（決勝など）も数える
   const head = T('head', B.N, B.S) + (byes ? T('byes', byes) : '') + (B.playIn ? T('pin', B.list.filter(m => m.round === 0).length) : '') + (B.label ? T('fromG') : '');
   const tail = B.edit ? T('editing') : (B.champ && !left) ? T('allDone') : T('left', left);
   info(head + '<br>' + tail);
