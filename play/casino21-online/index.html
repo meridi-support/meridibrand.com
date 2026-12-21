@@ -209,6 +209,11 @@ html,body{background:#050505;color:#fff;font-family:'Segoe UI',system-ui,sans-se
 .plate em{font-style:normal;opacity:.6;font-size:10px}
 .seat.me .plate{border-color:#39ff1455;color:var(--g)}
 .plate{position:relative;top:-12px;z-index:5}
+/* v8.5: 7席のときは名札を短く・まっすぐに（はしの名前とチップが切れないように） */
+.seats.seven .plate em{display:none}
+.seats.seven .seat.ai .plate{max-width:142px;overflow:hidden;text-overflow:ellipsis;gap:5px;padding:3px 7px}
+.seats.seven .seat.p0 .plate{transform:rotate(-9deg)}.seats.seven .seat.p6 .plate{transform:rotate(9deg)}
+.seats.seven .seat.p1 .plate{transform:rotate(-6deg)}.seats.seven .seat.p5 .plate{transform:rotate(6deg)}
 .hand{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .4s}
 .hand .hcards{transition:transform .45s var(--E)}
 .hand.active .hcards{transform:translateY(-8px)}
@@ -538,7 +543,7 @@ body.sidemode header.top h1{margin-right:0}
 <button id="netBadge"></button>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 2-d)</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 2-e)</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -972,8 +977,8 @@ function arcSeats(){
   });
 }
 function fitSeats(){
-  const el = $('seats'); el.style.transform = ''; el.classList.toggle('many', seats.length > 5); arcSeats();
-  const w = el.scrollWidth, W = seats.length >= 7 ? 880 : 1020;   /* v8.5: 7席のときは少し内側に */
+  const el = $('seats'); el.style.transform = ''; el.classList.toggle('many', seats.length > 5); el.classList.toggle('seven', seats.length >= 7); arcSeats();
+  const w = el.scrollWidth, W = seats.length >= 7 ? 860 : 1020;   /* v8.5: 7席のときは少し内側に */
   if (w > W) el.style.transform = `scale(${W / w})`;
 }
 const playOrder = () => seats.slice().sort((a, b) => b.pos - a.pos);   // ファーストベース（画面右）から
