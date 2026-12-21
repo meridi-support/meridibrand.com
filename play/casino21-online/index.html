@@ -538,7 +538,7 @@ body.sidemode header.top h1{margin-right:0}
 <button id="netBadge"></button>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 2-b)</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 2-c)</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -967,13 +967,13 @@ function arcSeats(){
   /* seats sit around the round table: the farther from the middle, the higher and the more they turn toward the dealer */
   seats.forEach(s => {
     /* v8.5: 7席のときは弧をゆるく（はしの席がテーブルのふちにかからないように） */
-    const n = seats.length, k = s.pos - 3, y = -(k * k) * (n >= 7 ? 7.5 : n > 5 ? 11 : 15), r = -k * (n >= 7 ? 4 : n > 5 ? 5.5 : 7);
+    const n = seats.length, k = s.pos - 3, y = -(k * k) * (n >= 7 ? 3 : n > 5 ? 11 : 15), r = -k * (n >= 7 ? 3 : n > 5 ? 5.5 : 7);
     s.node.style.transform = `translateY(${y}px) rotate(${r}deg)`;
   });
 }
 function fitSeats(){
   const el = $('seats'); el.style.transform = ''; el.classList.toggle('many', seats.length > 5); arcSeats();
-  const w = el.scrollWidth, W = seats.length >= 7 ? 960 : 1020;   /* v8.5: 7席のときは少し内側に */
+  const w = el.scrollWidth, W = seats.length >= 7 ? 880 : 1020;   /* v8.5: 7席のときは少し内側に */
   if (w > W) el.style.transform = `scale(${W / w})`;
 }
 const playOrder = () => seats.slice().sort((a, b) => b.pos - a.pos);   // ファーストベース（画面右）から
@@ -2544,7 +2544,8 @@ async function netJoinDlg(room){
 /* 友だち：席をさがす（前の席があればそこへ・なければ空き席・満席なら観戦） */
 async function netGuestSit(n){
   const ref = NET.ref, v = ((await ref.child('seats').once('value')).val()) || {};
-  let k = GSEATS.find(s => v[s] && v[s].cid === CID);
+  let k = GSEATS.find(s => v[s] && v[s].cid === CID) || GSEATS.find(s => v[s] && v[s].off && v[s].name === n);
+  if (k && v[k].cid !== CID) await ref.child('seats/' + k + '/cid').set(CID);
   if (k){ await ref.child('seats/' + k + '/off').remove(); }
   else {
     const free = GSEATS.find(s => !v[s]);
@@ -2691,7 +2692,7 @@ function buildMirrorSeats(list){
   const box = $('seats'); box.replaceChildren(); seats = []; MSEAT = {};
   const all = list || (NET.me ? [{ pos: 3, k: NET.me, name: NET.nick }] : []);
   const mine = NET.me ? all.find(x => x.k === NET.me) : null;
-  const shift = mine ? 3 - mine.pos : 0;
+  const shift = 0;   /* v8.5 2-c: 親のテーブルと同じ場所に座る（ぐるっと回さない） */
   all.forEach(x => {
     const p = ((x.pos + shift) % 7 + 7) % 7, me = !!NET.me && x.k === NET.me;
     const s = { pos: p, ai: me ? null : 'm_' + x.pos, mirror: true };
@@ -2711,6 +2712,7 @@ async function mirrorAbort(){
   msg(JA() ? '👑 親がもどりました。途中の勝負はなかったことに（かけたチップはもどりました）' : '👑 Host is back. The unfinished hand was cancelled (bets returned)');
 }
 async function mirrorBegin(g){
+  if (NET.me && !(g.seats || []).some(x => x.k === NET.me)) netToast(JA() ? '🪑 今回は親のテーブルにまだ席がありません。次の勝負から座ります' : '🪑 Not seated this hand. You will play from the next hand');
   busy = true; show([]); hideBanner(); $('hintTxt').textContent = '';
   if (BETS.main){ DATA.lastBet = { main: BETS.main, s213: 0, pp: 0 }; DATA.chips += BETS.main; }   // かけた分は親から「hand」で確定する
   BETS.main = 0; updBetCircle();
