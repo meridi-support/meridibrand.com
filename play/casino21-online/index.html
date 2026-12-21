@@ -445,6 +445,24 @@ canvas.layer{position:absolute;left:0;top:0;width:1100px;height:850px;pointer-ev
 #netDlg .rid{font:bold 30px monospace;letter-spacing:5px;color:#ffd700;text-align:center}
 #netDlg .lnk{font-size:12px;word-break:break-all;color:#c9b88a;text-align:center}
 #netDlg .tb{font-size:16px;max-width:560px}#netDlg p,#netDlg li{font-size:16px}#netDlg h3{font-size:26px}
+
+/* v8.5: 💬 スタンプと会話 */
+#netChat{position:fixed;left:10px;bottom:62px;z-index:9001;display:none;align-items:center;gap:8px}
+#netChat.show{display:flex}
+#ncOpen{min-width:56px;min-height:56px;border-radius:28px;border:1px solid #ffd70088;background:#0a2414ee;color:#ffd700;font-size:26px;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+#ncOpen:active{transform:scale(.94)}
+#ncPanel{display:none;background:#0a2414f2;border:1px solid #ffd70088;border-radius:18px;padding:10px;gap:8px;flex-direction:column;max-width:min(92vw,420px);box-shadow:0 10px 30px #000a}
+#ncPanel.show{display:flex;animation:payIn .3s cubic-bezier(.22,1,.36,1)}
+#ncPanel .st{display:flex;gap:6px;flex-wrap:wrap}
+#ncPanel .st button{min-width:52px;min-height:52px;font-size:26px;border-radius:14px;border:1px solid #ffffff22;background:#123a1e;cursor:pointer}
+#ncPanel .rw{display:flex;gap:6px}
+#ncPanel input{flex:1;min-height:52px;font-size:17px;padding:6px 12px;border-radius:12px;border:1px solid #c9a24a;background:#fffaf0;color:#222;min-width:0}
+#ncPanel .go{min-height:52px;min-width:64px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffd700,#c9a24a);color:#1a1000;font:bold 16px sans-serif;cursor:pointer}
+#ncPanel .nt{font-size:12px;color:#c9b88a}
+#netBubbles{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:9002;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,560px)}
+#netBubbles .bub{background:#fffaf0;color:#222;border-radius:18px;padding:8px 16px;font:17px sans-serif;box-shadow:0 4px 14px #0008;animation:payIn .3s cubic-bezier(.22,1,.36,1);transition:opacity .6s,transform .6s}
+#netBubbles .bub b{color:#7a4a12}
+#netBubbles .bub.out{opacity:0;transform:translateY(-8px)}
 #netBadge{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9000;background:#0a2414ee;border:1px solid #ffd70088;color:#ffd700;border-radius:18px;padding:6px 14px;font:bold 14px sans-serif;display:none;cursor:pointer;min-height:36px}
 #netBadge.show{display:block}
 #tourBar{position:absolute;z-index:40;left:14px;top:66px;min-width:170px;padding:8px 10px;border-radius:12px;background:#000000b8;border:1px solid #ffd70066;color:#f6dfa8;font:12px 'Courier New',monospace;display:none;box-shadow:0 8px 20px #000a}
@@ -541,9 +559,14 @@ body.sidemode header.top h1{margin-right:0}
 <body>
 <div id="netDlg" role="dialog" aria-modal="true"><div class="tb" id="netBody"></div></div>
 <button id="netBadge"></button>
+<div id="netBubbles"></div>
+<div id="netChat"><button id="ncOpen" title="スタンプと会話｜Stamps &amp; chat">💬</button><div id="ncPanel">
+<div class="st"><button data-s="🎉">🎉</button><button data-s="👏">👏</button><button data-s="😱">😱</button><button data-s="😂">😂</button><button data-s="🍀">🍀</button><button data-s="🙏">🙏</button></div>
+<div class="rw"><input id="ncIn" maxlength="40"><button class="go" id="ncSend"></button></div>
+<div class="nt" id="ncNote"></div></div></div>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 2-e)</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 3-a)</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -2063,6 +2086,7 @@ $('trainer').onclick = e => { if (e.target.id === 'trainer') closeTrainer(); };
 
 document.addEventListener('keydown', e => {
   if (e.repeat) return;
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (TR.open){
     if ('hsdpr'.includes(k) && k.length === 1) trAnswer(k.toUpperCase());
@@ -2384,6 +2408,7 @@ const rid6 = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; f
 function netNick(){ const v = (($('netNick') || {}).value || '').trim().slice(0, 20); if (!v){ alert(JA() ? 'ニックネームを入れてください' : 'Please enter a nickname'); return null; } lsSet('meridiplay_bj_nick', v); return v; }
 function netUrl(){ return location.origin + location.pathname + '?room=' + NET.room; }
 function netBadge(){
+  try { netChatUI(); } catch(e){}
   const b = $('netBadge'); if (!NET.on){ b.classList.remove('show'); return; }
   const n = Object.keys(NET.guests).length;
   b.textContent = NET.host ? (JA() ? `🤝 部屋 ${NET.room}・友だち ${n} 人` : `🤝 Room ${NET.room} · ${n} friend(s)`)
@@ -2485,6 +2510,7 @@ function netRoomDlg(){
     <p style="text-align:center">${JA() ? '友だちに、この QR かリンクを送ってください' : 'Share this QR or link'}</p>
     <div class="rid">${NET.room}</div><div class="qrw" id="nQR"></div><div class="lnk">${esc(netUrl())}</div>
     <p>${JA() ? '座っている友だち' : 'Friends seated'}：${names.length ? names.join('、') : (JA() ? 'まだいません' : 'none yet')}</p>
+    <p style="font-size:13px">${JA() ? '📖 7人まで（あいた席には AI）・満席なら観戦・番は30秒・電波が切れても1分以内ならもどれます。保険・サイドベット・ピークはお休み。左下の 💬 でスタンプとひとこと。' : '📖 Up to 7 (AI fills empty seats) · full = watch · 30s per turn · reconnect within 1 min. No insurance/side bets/peek. 💬 bottom-left for stamps & chat.'}</p>
     ${wl.length ? `<p>${JA() ? '観戦中' : 'Watching'}：${wl.join('、')}</p>` : ''}
     <div class="tbtns"><button id="nCopy">🔗 ${JA() ? 'リンクをコピー' : 'Copy link'}</button><button class="go" id="nOK">${JA() ? 'テーブルにもどる' : 'Back to table'}</button><button class="ghost" id="nEnd">🚪 ${JA() ? '部屋を閉じる' : 'Close room'}</button></div>`);
     try { new QRCode($('nQR'), { text: netUrl(), width: 180, height: 180 }); } catch(e){ $('nQR').textContent = 'QR'; }
@@ -2823,6 +2849,36 @@ setInterval(() => {
     if (NET.hostOff && t - NET.hostOff > 60000 && NET.ref){ NET.ref.remove().catch(() => {}); }
   }
 }, 1000);
+
+/* ---- 💬 スタンプと会話（吹き出しは数秒で消える・会話は残さない） ---- */
+let chatOn = false, chatT0 = 0;
+function netChatUI(){
+  const c = $('netChat'); c.classList.toggle('show', !!NET.on);
+  $('ncIn').placeholder = JA() ? 'ひとこと（40文字まで）' : 'A few words (max 40)';
+  $('ncSend').textContent = JA() ? '送る' : 'Send';
+  $('ncNote').textContent = JA() ? '吹き出しは数秒で消えます。会話は残りません。定型文を使いたい人は、パソコンなら MeridiSync でも打てます。' : 'Bubbles fade in a few seconds. Nothing is kept. On a PC, you can also type set phrases with MeridiSync.';
+  if (NET.on && NET.ref && !chatOn){
+    chatOn = true; chatT0 = SNOW() - 5000;
+    NET.ref.child('chat').on('child_added', x => { const v = x.val() || {}; if ((v.at || 0) < chatT0) return; netBubble(v.from, v.text); });
+  }
+  if (!NET.on && chatOn){ chatOn = false; $('ncPanel').classList.remove('show'); }
+}
+function netBubble(from, text){
+  const box = $('netBubbles'), d = H('div', 'bub');
+  d.innerHTML = '<b>' + esc(from || '') + '</b>：' + esc(text || '');
+  box.append(d); while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 700); }, 4500);
+}
+function netSay(text){
+  text = String(text || '').trim().slice(0, 40); if (!text || !NET.on || !NET.ref) return;
+  const r = NET.ref.child('chat').push();
+  r.set({ from: String(NET.nick || '?').slice(0, 20), text, at: SNOW() }).catch(() => {});
+  r.onDisconnect().remove(); setTimeout(() => r.remove().catch(() => {}), 8000);
+}
+$('ncOpen').onclick = () => $('ncPanel').classList.toggle('show');
+document.querySelectorAll('#ncPanel .st button').forEach(x => x.onclick = () => { netSay(x.dataset.s); $('ncPanel').classList.remove('show'); });
+$('ncSend').onclick = () => { netSay($('ncIn').value); $('ncIn').value = ''; $('ncPanel').classList.remove('show'); };
+$('ncIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); $('ncSend').click(); } });
 $('tNet').onclick = netMenu;
 $('netBadge').onclick = netMenu;
 /* ================= INIT ================= */
