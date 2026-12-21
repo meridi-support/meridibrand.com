@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MeridiPlay — カジノ21 | Casino 21</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{--g:#39ff14;--gold:#ffd700;--red:#ff4d5e;--cyan:#00d4ff;--felt1:#0f5a2e;--felt2:#04190c;--wood:#3a2210;--cush:#6e1a1f;--E:cubic-bezier(.22,1,.36,1)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -206,6 +209,11 @@ html,body{background:#050505;color:#fff;font-family:'Segoe UI',system-ui,sans-se
 .plate em{font-style:normal;opacity:.6;font-size:10px}
 .seat.me .plate{border-color:#39ff1455;color:var(--g)}
 .plate{position:relative;top:-12px;z-index:5}
+/* v8.5: 7席のときは名札を短く・まっすぐに（はしの名前とチップが切れないように） */
+.seats.seven .plate em{display:none}
+.seats.seven .seat.ai .plate{max-width:142px;overflow:hidden;text-overflow:ellipsis;gap:5px;padding:3px 7px}
+.seats.seven .seat.p0 .plate{transform:rotate(-9deg)}.seats.seven .seat.p6 .plate{transform:rotate(9deg)}
+.seats.seven .seat.p1 .plate{transform:rotate(-6deg)}.seats.seven .seat.p5 .plate{transform:rotate(6deg)}
 .hand{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .4s}
 .hand .hcards{transition:transform .45s var(--E)}
 .hand.active .hcards{transform:translateY(-8px)}
@@ -411,6 +419,52 @@ canvas.layer{position:absolute;left:0;top:0;width:1100px;height:850px;pointer-ev
 #tourDlg .rk li{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:4px 0;border-radius:10px;background:#ffffff0d;font-size:15px}
 #tourDlg .rk li.me{background:#39ff1422;outline:1px solid #39ff1488}
 #tourDlg .rk b{color:#ffd700;font-family:monospace}
+#tourDlg input{width:100%;min-height:52px;font-size:18px;padding:8px 14px;border-radius:12px;border:1px solid #c9a24a;background:#fffaf0;color:#222;margin:6px 0}
+#tourDlg .qrw{background:#fff;padding:10px;border-radius:12px;width:fit-content;margin:10px auto}
+#tourDlg .rid{font:bold 30px monospace;letter-spacing:5px;color:#ffd700;text-align:center}
+#tourDlg .lnk{font-size:12px;word-break:break-all;color:#c9b88a;text-align:center}
+#netDlg{position:fixed;inset:0;z-index:9999;background:#000c;display:none;align-items:center;justify-content:center;padding:16px}
+#netDlg.show{display:flex;animation:payIn .35s cubic-bezier(.22,1,.36,1)}
+#netDlg .tb{background:linear-gradient(180deg,#0e3a22,#06160c);border:2px solid #c9a24a;border-radius:16px;box-shadow:0 20px 60px #000;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:20px;color:#f6dfa8;text-align:center}
+#netDlg h3{margin:0 0 8px;font:bold 24px Georgia,serif;letter-spacing:3px;color:#ffd700}
+#netDlg p,#netDlg li{font-size:14px;line-height:1.7;text-align:left;color:#e9dcb4}
+#netDlg ul{margin:8px 0 12px;padding-left:20px}
+#netDlg .tbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+#netDlg button{min-height:56px;min-width:150px;padding:6px 16px;border-radius:28px;border:1px solid #ffd70088;background:#0a2414;color:#ffd700;font:bold 15px sans-serif;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1),background .3s}
+#netDlg button small{display:block;font-size:11px;font-weight:normal;color:#c9b88a}
+#netDlg button:hover{transform:translateY(-2px);background:#12361f}
+#netDlg button:disabled{opacity:.35;cursor:default;transform:none}
+#netDlg button.go{background:linear-gradient(180deg,#ffd700,#c9a24a);color:#1a1000;border-color:#ffd700}
+#netDlg button.ghost{border-color:#ffffff33;color:#ddd;background:#111}
+#netDlg .rk{list-style:none;padding:0;margin:12px 0}
+#netDlg .rk li{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:4px 0;border-radius:10px;background:#ffffff0d;font-size:15px}
+#netDlg .rk li.me{background:#39ff1422;outline:1px solid #39ff1488}
+#netDlg .rk b{color:#ffd700;font-family:monospace}
+#netDlg input{width:100%;min-height:52px;font-size:18px;padding:8px 14px;border-radius:12px;border:1px solid #c9a24a;background:#fffaf0;color:#222;margin:6px 0}
+#netDlg .qrw{background:#fff;padding:10px;border-radius:12px;width:fit-content;margin:10px auto}
+#netDlg .rid{font:bold 30px monospace;letter-spacing:5px;color:#ffd700;text-align:center}
+#netDlg .lnk{font-size:12px;word-break:break-all;color:#c9b88a;text-align:center}
+#netDlg .tb{font-size:16px;max-width:560px}#netDlg p,#netDlg li{font-size:16px}#netDlg h3{font-size:26px}
+
+/* v8.5: 💬 スタンプと会話 */
+#netChat{position:fixed;left:10px;bottom:62px;z-index:9001;display:none;align-items:center;gap:8px}
+#netChat.show{display:flex}
+#ncOpen{min-width:56px;min-height:56px;border-radius:28px;border:1px solid #ffd70088;background:#0a2414ee;color:#ffd700;font-size:26px;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+#ncOpen:active{transform:scale(.94)}
+#ncPanel{display:none;background:#0a2414f2;border:1px solid #ffd70088;border-radius:18px;padding:10px;gap:8px;flex-direction:column;max-width:min(92vw,420px);box-shadow:0 10px 30px #000a}
+#ncPanel.show{display:flex;animation:payIn .3s cubic-bezier(.22,1,.36,1)}
+#ncPanel .st{display:flex;gap:6px;flex-wrap:wrap}
+#ncPanel .st button{min-width:52px;min-height:52px;font-size:26px;border-radius:14px;border:1px solid #ffffff22;background:#123a1e;cursor:pointer}
+#ncPanel .rw{display:flex;gap:6px}
+#ncPanel input{flex:1;min-height:52px;font-size:17px;padding:6px 12px;border-radius:12px;border:1px solid #c9a24a;background:#fffaf0;color:#222;min-width:0}
+#ncPanel .go{min-height:52px;min-width:64px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffd700,#c9a24a);color:#1a1000;font:bold 16px sans-serif;cursor:pointer}
+#ncPanel .nt{font-size:12px;color:#c9b88a}
+#netBubbles{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:9002;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,560px)}
+#netBubbles .bub{background:#fffaf0;color:#222;border-radius:18px;padding:8px 16px;font:17px sans-serif;box-shadow:0 4px 14px #0008;animation:payIn .3s cubic-bezier(.22,1,.36,1);transition:opacity .6s,transform .6s}
+#netBubbles .bub b{color:#7a4a12}
+#netBubbles .bub.out{opacity:0;transform:translateY(-8px)}
+#netBadge{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9000;background:#0a2414ee;border:1px solid #ffd70088;color:#ffd700;border-radius:18px;padding:6px 14px;font:bold 14px sans-serif;display:none;cursor:pointer;min-height:36px}
+#netBadge.show{display:block}
 #tourBar{position:absolute;z-index:40;left:14px;top:66px;min-width:170px;padding:8px 10px;border-radius:12px;background:#000000b8;border:1px solid #ffd70066;color:#f6dfa8;font:12px 'Courier New',monospace;display:none;box-shadow:0 8px 20px #000a}
 #tourBar.show{display:block;animation:payIn .4s}
 #tourBar .th{color:#ffd700;font-weight:bold;font-size:14px;letter-spacing:1px;margin-bottom:4px;text-align:center}
@@ -503,9 +557,16 @@ body.sidemode header.top h1{margin-right:0}
 </style>
 </head>
 <body>
+<div id="netDlg" role="dialog" aria-modal="true"><div class="tb" id="netBody"></div></div>
+<button id="netBadge"></button>
+<div id="netBubbles"></div>
+<div id="netChat"><button id="ncOpen" title="スタンプと会話｜Stamps &amp; chat">💬</button><div id="ncPanel">
+<div class="st"><button data-s="🎉">🎉</button><button data-s="👏">👏</button><button data-s="😱">😱</button><button data-s="😂">😂</button><button data-s="🍀">🍀</button><button data-s="🙏">🙏</button></div>
+<div class="rw"><input id="ncIn" maxlength="40"><button class="go" id="ncSend"></button></div>
+<div class="nt" id="ncNote"></div></div></div>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.4</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.5</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -520,6 +581,7 @@ body.sidemode header.top h1{margin-right:0}
     <button class="tg" id="t3D">🎥 3D</button>
     <button class="tg" id="tBack">🂠 赤</button>
     <button class="tg" id="tTour" title="大会モード｜Tournament">🏆</button>
+<button class="tg" id="tNet" title="みんなで遊ぶ｜Play together">🤝</button>
     <button class="tg" id="tPay" title="配当表｜Payouts">📋</button>
     <button class="tg" id="tStats">📊</button>
   </header>
@@ -674,7 +736,8 @@ try {
   }
 } catch(e){}
 const TOUR = { on: false, hand: 0, total: 20, out: {}, save: null };
-const persist = () => lsSet(LS, JSON.stringify({ set: SET, data: TOUR.on && TOUR.save ? Object.assign({}, DATA, { chips: TOUR.save.chips, hist: TOUR.save.hist }) : DATA }));
+let NETMIRROR = false;
+const persist = () => NETMIRROR ? null : lsSet(LS, JSON.stringify({ set: SET, data: TOUR.on && TOUR.save ? Object.assign({}, DATA, { chips: TOUR.save.chips, hist: TOUR.save.hist }) : DATA }));
 const dur = ms => ms / SET.speed;
 const sleep = ms => new Promise(r => setTimeout(r, dur(ms)));
 const fmt = n => (Math.round(n * 10) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 });
@@ -861,10 +924,13 @@ let seats = [];
 let SHADES = false; try { SHADES = localStorage.getItem('meridiplay_bj_shades') === '1'; } catch(e){}
 function buildSeats(){
   seats = [{ pos: 3, ai: null }];
-  for (let i = 0; i < SET.ai; i++){
+  const G = (NET.on && NET.host) ? NET.guestKeys() : [];
+  G.forEach((k, i) => seats.push({ pos: AI_POS[i], ai: k, guest: true }));
+  const nAI = Math.min(SET.ai, 6 - G.length);
+  for (let i = 0; i < nAI; i++){
     const k = AI_ORDER[i];
     if (AIBANK[k] == null) AIBANK[k] = 1000;
-    seats.push({ pos: AI_POS[i], ai: k });
+    seats.push({ pos: AI_POS[G.length + i], ai: k });
   }
   seats.sort((a, b) => a.pos - b.pos);
   const box = $('seats'); box.replaceChildren();
@@ -874,6 +940,7 @@ function buildSeats(){
     s.lamp = H('i', 'lamp seatlamp'); s.node.append(s.hands, s.lamp, s.plate); box.append(s.node);
   });
   updPlates(); fitSeats(); mountCup();
+  if (typeof netLobby === 'function') try { netLobby(); } catch(e){}
 }
 function updPlates(){
   seats.forEach(s => {
@@ -927,13 +994,14 @@ function serveDrink(cup, d){
 function arcSeats(){
   /* seats sit around the round table: the farther from the middle, the higher and the more they turn toward the dealer */
   seats.forEach(s => {
-    const k = s.pos - 3, y = -(k * k) * (seats.length > 5 ? 11 : 15), r = -k * (seats.length > 5 ? 5.5 : 7);
+    /* v8.5: 7席のときは弧をゆるく（はしの席がテーブルのふちにかからないように） */
+    const n = seats.length, k = s.pos - 3, y = -(k * k) * (n >= 7 ? 3 : n > 5 ? 11 : 15), r = -k * (n >= 7 ? 3 : n > 5 ? 5.5 : 7);
     s.node.style.transform = `translateY(${y}px) rotate(${r}deg)`;
   });
 }
 function fitSeats(){
-  const el = $('seats'); el.style.transform = ''; el.classList.toggle('many', seats.length > 5); arcSeats();
-  const w = el.scrollWidth, W = 1020;
+  const el = $('seats'); el.style.transform = ''; el.classList.toggle('many', seats.length > 5); el.classList.toggle('seven', seats.length >= 7); arcSeats();
+  const w = el.scrollWidth, W = seats.length >= 7 ? 860 : 1020;   /* v8.5: 7席のときは少し内側に */
   if (w > W) el.style.transform = `scale(${W / w})`;
 }
 const playOrder = () => seats.slice().sort((a, b) => b.pos - a.pos);   // ファーストベース（画面右）から
@@ -1177,11 +1245,11 @@ async function dealCard(container, root, c, down, extra){
   await an.finished;
   return el;
 }
-async function dealP(h, extra, down){ const c = draw(); h.cards.push(c); const el = await dealCard(h.hc, $('seats'), c, !!down, extra); h.els.push(el); updScores(); return c; }
-async function dealD(down){ const c = draw(); dealer.push(c); const el = await dealCard($('dCards'), $('dCards'), c, down); dEls.push(el); if (down) holeDown = true; updScores(); }
+async function dealP(h, extra, down){ const c = draw(); netEv({ t: 'p', i: hands.indexOf(h), c: { r: c.r, s: c.s }, dn: !!down, x: extra || '' }); h.cards.push(c); const el = await dealCard(h.hc, $('seats'), c, !!down, extra); h.els.push(el); updScores(); return c; }
+async function dealD(down){ const c = draw(); netEv({ t: 'd', c: { r: c.r, s: c.s }, dn: !!down }); dealer.push(c); const el = await dealCard($('dCards'), $('dCards'), c, down); dEls.push(el); if (down) holeDown = true; updScores(); }
 async function revealHole(){
   if (!holeDown) return;
-  holeDown = false; dEls[1].classList.remove('peek', 'down'); sfx('flip'); countCard(dealer[1]); updScores();
+  holeDown = false; netEv({ t: 'rev' }); dEls[1].classList.remove('peek', 'down'); sfx('flip'); countCard(dealer[1]); updScores();
   await sleep(600);
 }
 async function clearTable(){
@@ -1422,6 +1490,7 @@ function updScores(){
 function setActive(i){ hands.forEach((h, k) => { h.node.classList.toggle('active', k === i); h.node.classList.toggle('wait', i >= 0 && k !== i); }); seats.forEach(s => s.lamp && s.lamp.classList.toggle('on', i >= 0 && hands[i] && hands[i].seat === s)); }
 const RES_TXT = { win: 'WIN', bj: 'BLACKJACK', lose: 'LOSE', bust: 'BUST', push: 'PUSH', surr: 'SURRENDER' };
 function showRes(h, net){
+  netEv({ t: 'res', i: hands.indexOf(h), res: h.res, n: net || 0 });
   h.resEl.className = 'hres r-' + h.res;
   h.resEl.textContent = RES_TXT[h.res] + (net ? ` ${net > 0 ? '+' : ''}${fmt(net)}` : '');
   requestAnimationFrame(() => h.resEl.classList.add('show'));
@@ -1467,6 +1536,8 @@ function promptPlay(){
 const betTotal = () => BETS.main + BETS.s213 + BETS.pp;
 function promptBet(){
   phase = 'bet';
+  if (NETMIRROR && !NET.me){ show([]); msg(JA() ? '👀 観戦中です。席が空いたら、次の勝負から座れます' : '👀 Watching. You will be seated when a seat opens'); chipState(); return; }
+  if (NETMIRROR){ const lb = DATA.lastBet, lm = lb ? lb.main : 0, av = DATA.chips + BETS.main; show(['clear', 'rebet', 'rebet2'], { clear: BETS.main > 0, rebet: lm > 0 && av >= lm, rebet2: lm > 0 && av >= lm * 2 && lm * 2 <= CFG.max }); msg(JA() ? (BETS.main ? `🤝 ${fmt(BETS.main)} かけました。親が配るのを待っています…` : '🤝 チップをかけて、親が配るのを待ちましょう') : (BETS.main ? `🤝 Bet ${fmt(BETS.main)}. Waiting for the host…` : '🤝 Place a bet and wait for the host')); chipState(); updBetCircle(); return; }
   if (DATA.chips + betTotal() < CFG.min){ show(['newgame']); msg(T('broke')); }
   else {
     const lb = DATA.lastBet, lt = lb ? lb.main + lb.s213 + lb.pp : 0, avail = DATA.chips + betTotal();
@@ -1567,9 +1638,10 @@ async function settleSide(h){
 }
 
 /* ================= BETTING ================= */
-function setTarget(t){ if (phase !== 'bet' || busy) return; target = t; updBetCircle(); }
+function setTarget(t){ if (phase !== 'bet' || busy) return; if (NET.on && t !== 'main'){ msg(JA() ? '🤝 みんなで遊ぶときは、サイドベットはお休みです' : '🤝 Side bets are off when playing together'); return; } target = t; updBetCircle(); }
 function addChip(v, src){
   if (phase !== 'bet' || busy) return;
+  if (NETMIRROR && !NET.me) return;
   if (DATA.chips < v){ msg(T('noChips')); return; }
   const lim = target === 'main' ? CFG.max : CFG.sideMax;
   if (BETS[target] + v > lim){ msg(T(target === 'main' ? 'maxBet' : 'sideMax')); return; }
@@ -1577,12 +1649,13 @@ function addChip(v, src){
   if (target === 'main' && BETS.main >= 1000) unlock('high_roller');
   const dest = target === 'main' ? $('betc') : target === 's213' ? $('sb213') : $('sbpp');
   flyChip(src, dest, v).then(() => updBetCircle());
+  netMyBet();
   promptBet();
 }
 function clearBet(){
   if (phase !== 'bet' || busy || !betTotal()) return;
   [['betc', 'main'], ['sb213', 's213'], ['sbpp', 'pp']].forEach(([id, k]) => { if (BETS[k]) flyAmount($(id), $('bank'), BETS[k]); });
-  DATA.chips += betTotal(); BETS.main = BETS.s213 = BETS.pp = 0; updBank(); promptBet();
+  DATA.chips += betTotal(); BETS.main = BETS.s213 = BETS.pp = 0; updBank(); netMyBet(); promptBet();
 }
 function rebet(mult){
   if (phase !== 'bet' || busy || !DATA.lastBet) return;
@@ -1592,35 +1665,43 @@ function rebet(mult){
   DATA.chips += betTotal() - need; Object.assign(BETS, want); updBank();
   [['betc', 'main'], ['sb213', 's213'], ['sbpp', 'pp']].forEach(([id, k]) => { if (want[k]) flyAmount($('bank'), $(id), want[k]); });
   if (want.main >= 1000) unlock('high_roller');
-  setTimeout(updBetCircle, dur(500)); promptBet();
+  setTimeout(updBetCircle, dur(500)); netMyBet(); promptBet();
 }
 
 /* ================= ROUND ================= */
 async function startRound(){
+  if (NETMIRROR){ msg(JA() ? '🤝 親が配るのを待っています…' : '🤝 Waiting for the host to deal…'); return; }
   if (phase !== 'bet' || busy) return;
   if (!(TOUR.on && TOUR.out.me) && BETS.main < CFG.min){ say('nobet'); msg(BETS.main > 0 ? T('minBet') : T('msgBet')); return; }
   busy = true; show([]); hideBanner(); $('hintTxt').textContent = ''; if (TOUR.on) tourFold(true);
   DATA.lastBet = { ...BETS }; sideNet = 0;
   await clearTable();
   if (cutOut || !shoe.length) await doShuffle();
+  netStart();
   phase = 'deal'; chipState();
   $('lightD').classList.add('on'); $('lightP').classList.add('on');
   const order = playOrder();
   order.forEach(s => {
     let b;
     if (TOUR.on && TOUR.out[s.ai || 'me']) return;
-    if (s.ai){
+    if (s.guest){
+      const k = s.ai.slice(2); b = Math.min(NET.bets[k] || 0, AIBANK[s.ai], CFG.max);
+      if (b < CFG.min) return;
+      AIBANK[s.ai] -= b;
+    } else if (s.ai){
       if (!TOUR.on && AIBANK[s.ai] < CFG.min) AIBANK[s.ai] = 1000;
       b = Math.min(PERSONAS[s.ai].bet(), AIBANK[s.ai], CFG.max);
       if (TOUR.on && TOUR.total - TOUR.hand <= 3 && AIBANK[s.ai] < tourLead()) b = Math.min(AIBANK[s.ai], CFG.max, Math.max(b * 3, Math.ceil((tourLead() - AIBANK[s.ai]) / 5) * 5));
       b = Math.max(CFG.min, b - b % 5); if (!TOUR.on && AIBANK[s.ai] < b) AIBANK[s.ai] = b + 1000; b = Math.min(b, AIBANK[s.ai]); AIBANK[s.ai] -= b;
     } else { b = BETS.main; BETS.main = 0; }
     const h = newHand(s, b); hands.push(h); s.hands.append(h.node);
+    netEv({ t: 'hand', pos: s.pos, b });
   });
+  netAfterBets();
   updPlates(); updScores(); updBetCircle(); fitSeats();
   say('deal'); msg('');
   await sleep(250);
-  const pd = h => PITCH() && !h.seat.ai;
+  const pd = h => PITCH() && !h.seat.ai && !NET.on;
   hands.forEach(h => { if (pd(h)) h.hidden = true; });
   for (const h of hands) await dealP(h, undefined, pd(h));
   await dealD(false);
@@ -1632,7 +1713,7 @@ async function startRound(){
   if (me) await settleSide(me);
 
   const up = dealer[0];
-  if (up.r === 'A' && me){
+  if (up.r === 'A' && me && !NET.on){
     phase = 'ins'; say('ins'); msg(T('msgIns'));
     show(['ins', 'noins'], { ins: DATA.chips >= me.bet / 2, noins: true });
     busy = false;
@@ -1668,7 +1749,7 @@ async function doAction(h, a){
   if (a === 'stand'){ if (!h.seat.ai) say('stand'); h.done = true; await sleep(250); return; }
   if (a === 'double'){
     addChips(h.seat, -h.bet); updBank(); flyAmount(h.seat.ai ? h.seat.plate : $('bank'), h.tag, h.bet);
-    h.bet *= 2; h.dbl = true; updScores(); updBetCircle(); if (!h.seat.ai) say('double');
+    h.bet *= 2; h.dbl = true; netEv({ t: 'bet', i: hands.indexOf(h), b: h.bet }); updScores(); updBetCircle(); if (!h.seat.ai) say('double');
     await sleep(350); await dealP(h, 'dbl');
     if (hv(h.cards).t > 21){ h.res = 'bust'; showRes(h, -h.bet); if (!h.seat.ai){ sfx('lose'); say('playerBust'); } }
     h.done = true; await sleep(600); return;
@@ -1684,7 +1765,7 @@ async function doAction(h, a){
     const aces = h.cards[0].r === 'A'; nh.aces = h.aces = aces;
     const card = h.cards.pop(), el = h.els.pop();
     nh.cards.push(card); nh.els.push(el);
-    hands.splice(cur + 1, 0, nh);
+    hands.splice(cur + 1, 0, nh); netEv({ t: 'split', i: cur });
     flipMutate($('seats'), () => { h.node.after(nh.node); nh.hc.append(el); });
     if (hands.filter(x => x.seat === h.seat).length >= 4) unlock('split4');
     updScores(); setActive(cur); updBetCircle();
@@ -1697,22 +1778,25 @@ async function doAction(h, a){
 
 async function runTurns(){
   while (cur < hands.length){
-    const h = hands[cur]; setActive(cur);
+    const h = hands[cur]; setActive(cur); netEv({ t: 'act', i: cur });
     if (h.cards.length === 1){ await sleep(300); await dealP(h); }
     if (h.done){ cur++; continue; }
     if (h.aces || hv(h.cards).t === 21){ h.done = true; await sleep(350); cur++; continue; }
+    if (h.seat.guest){ await netGuestTurn(h); cur++; continue; }
     if (h.seat.ai){
       busy = true; show([]); msg(T('msgAI', PERSONAS[h.seat.ai].icon + ' ' + PERSONAS[h.seat.ai].name));
       await sleep(450);
       while (!h.done){ await doAction(h, aiDecide(h)); if (!h.done) await sleep(350); }
       cur++; continue;
     }
-    busy = false; return promptPlay();
+    busy = false; if (NET.on && NET.host){ NET.turnUntil = SNOW() + 30000; NET.myTurnKey = cur + '_' + h.cards.length; } return promptPlay();
   }
-  setActive(-1);
+  setActive(-1); netEv({ t: 'act', i: -1 });
   return dealerTurn();
 }
 async function act(a){
+  if (NET.on && NET.host) NET.turnUntil = 0;
+  if (NETMIRROR){ if (phase === 'play' && !busy && NET.myTurn && NET.al[a]){ NET.myTurn = false; lockAll(); NET.ref.child('seats/' + NET.me + '/act').set({ a, n: Date.now() + '_' + rand(1e6) }); msg('…'); } return; }
   if (phase !== 'play' || busy) return;
   const h = hands[cur]; if (!h || h.seat.ai || !allowed(h)[a]) return;
   busy = true; lockAll(); $('hintTxt').textContent = '';
@@ -1762,6 +1846,7 @@ async function settle(early){
     if (n > 0 && h.dbl) unlock('dbl_win');
     if (n > 0 && h.cards.length >= 5) unlock('charlie');
   });
+  netRoundEnd();
   if (insurance){
     if (dBJ){ DATA.chips += insurance * 3; net += insurance * 2; unlock('ins_paid'); }
     else net -= insurance;
@@ -1964,6 +2049,7 @@ $('tHint').onclick = () => { SET.hint = !SET.hint; applySettings(); };
 $('tCount').onclick = () => { SET.count = !SET.count; applySettings(); };
 $('tRule').onclick = () => { if (phase !== 'bet' || busy) return; SET.h17 = !SET.h17; applySettings(); };
 $('tDeck').onclick = () => {
+  if (NETMIRROR) return;
   if (TOUR.on) return tourBusy();
   if (phase !== 'bet' || busy) return;
   const ORDER = [6, 8, 1, 2], cur0 = ORDER.indexOf(CFG.decks);
@@ -1979,6 +2065,7 @@ $('tBJ').onclick = () => { if (phase !== 'bet' || busy || !PITCH()) return; SET.
 $('tSpeed').onclick = () => { SET.speed = SET.speed === 1 ? 1.6 : SET.speed === 1.6 ? 2.5 : 1; applySettings(); };
 $('tAI').onclick = async () => {
   if (TOUR.on) return tourBusy();
+  if (NETMIRROR) return;
   if (phase !== 'bet' || busy) return;
   busy = true; await clearTable(); busy = false;
   SET.ai = (SET.ai + 1) % 7; buildSeats(); applySettings();
@@ -1999,6 +2086,7 @@ $('trainer').onclick = e => { if (e.target.id === 'trainer') closeTrainer(); };
 
 document.addEventListener('keydown', e => {
   if (e.repeat) return;
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (TR.open){
     if ('hsdpr'.includes(k) && k.length === 1) trAnswer(k.toUpperCase());
@@ -2089,6 +2177,7 @@ function tourFold(m){ TB_MINI = m; if (TOUR.on){ $('tourBar').classList.toggle('
 function tourDlg(html){ $('tourBody').innerHTML = html; $('tourDlg').classList.add('show'); }
 function tourClose(){ $('tourDlg').classList.remove('show'); }
 function tourOpen(){
+  if (NET.on){ msg(SET.lang === 'ja' ? '🤝 みんなで遊んでいるあいだは、大会モードは使えません' : '🤝 Tournament is off while playing together'); return; }
   const ja = SET.lang === 'ja';
   if (TOUR.on){
     return tourDlg(`<h3>🏆 ${ja ? '大会中' : 'TOURNAMENT'}</h3><p>${ja ? `今 ${TOUR.hand} / ${TOUR.total} ハンドです。やめると、大会のチップはなくなり、ふだんのチップに戻ります。` : `Hand ${TOUR.hand} of ${TOUR.total}. Quitting discards tournament chips and returns your normal bankroll.`}</p>
@@ -2299,10 +2388,553 @@ function msgUI(){
   if (side) new MutationObserver(() => requestAnimationFrame(() => { try { msgUI(); } catch(e){} })).observe(side, { childList: true, subtree: true, characterData: true });
   window.addEventListener('resize', () => setTimeout(() => { try { msgUI(); } catch(e){} }, 120));
 })();
+
+/* ================= v8.5: 🤝 みんなで遊ぶ（1-a：部屋・QR・席） ================= */
+const FB_CFG = { apiKey:"AIzaSyCzTo4sik6PCIHfR-PCb0DuOTLrd3oO_3k", authDomain:"meridimeet.firebaseapp.com",
+  databaseURL:"https://meridimeet-default-rtdb.asia-southeast1.firebasedatabase.app", projectId:"meridimeet",
+  storageBucket:"meridimeet.firebasestorage.app", messagingSenderId:"254458169537", appId:"1:254458169537:web:0c6d863c2501a655b4ac40" };
+let FDB = null;
+try { if (window.firebase){ if (!firebase.apps.length) firebase.initializeApp(FB_CFG); FDB = firebase.database(); } } catch(e){ FDB = null; }
+const GSEATS = ['s1','s2','s3','s4','s5','s6'];
+let CID = lsGet('meridiplay_bj_cid'); if (!CID){ CID = 'p' + Date.now().toString(36) + rand(1e9).toString(36); lsSet('meridiplay_bj_cid', CID); }
+let TOFF = 0; try { if (FDB) FDB.ref('.info/serverTimeOffset').on('value', x => { TOFF = x.val() || 0; }); } catch(e){}
+const SNOW = () => Date.now() + TOFF;
+const TS = () => firebase.database.ServerValue.TIMESTAMP;
+const NET = { on: false, host: false, room: null, ref: null, me: null, nick: '', guests: {}, dirty: false, bets: {}, lastAct: {}, wait: null, watchers: {}, hostOff: 0, turnUntil: 0, myUntil: 0, discMode: '', abortSeen: 0, evn: 0, myTurn: false, al: {}, q: Promise.resolve(), started: false, net: 0, res: [], solo: null,
+  guestKeys(){ return GSEATS.filter(k => this.guests[k]).map(k => 'g_' + k); } };
+const JA = () => SET.lang === 'ja';
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const rid6 = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; for (let i = 0; i < 6; i++) r += c[rand(c.length)]; return r; };
+function netNick(){ const v = (($('netNick') || {}).value || '').trim().slice(0, 20); if (!v){ alert(JA() ? 'ニックネームを入れてください' : 'Please enter a nickname'); return null; } lsSet('meridiplay_bj_nick', v); return v; }
+function netUrl(){ return location.origin + location.pathname + '?room=' + NET.room; }
+function netBadge(){
+  try { netChatUI(); } catch(e){}
+  const b = $('netBadge'); if (!NET.on){ b.classList.remove('show'); return; }
+  const n = Object.keys(NET.guests).length;
+  b.textContent = NET.host ? (JA() ? `🤝 部屋 ${NET.room}・友だち ${n} 人` : `🤝 Room ${NET.room} · ${n} friend(s)`)
+                           : NET.me ? (JA() ? `🤝 部屋 ${NET.room}・あなたの席に座っています` : `🤝 Room ${NET.room} · seated`)
+                                    : (JA() ? `👀 部屋 ${NET.room}・観戦中` : `👀 Room ${NET.room} · watching`);
+  if (!NET.host && NET.hostOff){ const r = Math.max(0, 60 - Math.floor((SNOW() - NET.hostOff) / 1000)); b.textContent = JA() ? `👑 親の電波が切れました。もどるのを待っています…（のこり ${r} 秒）` : `👑 Host disconnected. Waiting… (${r}s)`; }
+  const wn = Object.keys(NET.watchers || {}).length;
+  if (NET.host && wn) b.textContent += JA() ? `・観戦 ${wn} 人` : ` · ${wn} watching`;
+  b.classList.add('show'); $('tNet').classList.add('on');
+}
+/* 友だちを AI の席の代わりに座らせる */
+function netApplyGuests(){
+  GSEATS.forEach(k => {
+    const g = NET.guests[k], key = 'g_' + k;
+    if (g){ PERSONAS[key] = { icon: g.off ? '📶' : '🙋', name: String(g.name).slice(0, 20), ja: g.off ? '待っています' : '友だち', en: g.off ? 'waiting' : 'Friend', bet: () => 25 }; if (AIBANK[key] == null || (phase === 'bet' && !busy)) AIBANK[key] = g.chips != null ? g.chips : 1000; }
+  });
+  if (phase === 'bet' && !busy){ NET.dirty = false; buildSeats(); applySettings(); }
+  else NET.dirty = true;
+  netBadge();
+}
+setInterval(() => { if (NET.dirty && phase === 'bet' && !busy){ NET.dirty = false; buildSeats(); applySettings(); } }, 800);
+
+function netMenu(){
+  if (TOUR.on) return tourBusy();
+  if (NET.on) return netRoomDlg();
+  if (!FDB){ netDlg(`<h3>🤝</h3><p>${JA() ? 'ここでは、みんなで遊ぶしくみにつながりません。meridibrand.com のページで開いてください。' : 'Cannot connect here. Please open this page on meridibrand.com.'}</p><div class="tbtns"><button class="ghost" id="nX">OK</button></div>`); $('nX').onclick = netClose; return; }
+  netDlg(`<h3>🤝 ${JA() ? 'みんなで遊ぶ' : 'PLAY TOGETHER'}</h3>
+  <p>${JA() ? '部屋を作って、QR かリンクを友だちに送ります。友だちは AI の席の代わりに座ります（7人まで）。声は通話アプリでどうぞ。' : 'Create a room and share the QR or link. Friends take AI seats (up to 7). Use any call app for voice.'}</p>
+  ${JA() ? `<details style="margin:8px 0;text-align:left"><summary style="cursor:pointer;color:#ffd700;font-size:15px;min-height:40px">📖 共有の仕方・遊び方（押すと開きます）</summary>
+<ol style="font-size:14px">
+<li>親（部屋を作る人）が、ニックネームを入れて「🃏 部屋を作る」を押します。</li>
+<li>出てきた QR を見せるか、「🔗 リンクをコピー」で LINE やメールに送ります。</li>
+<li>友だちは、スマホのカメラで QR を読むか、リンクを開いて「🪑 この部屋に入る」を押します。</li>
+<li>みんな自分の画面でチップをかけて、親が DEAL を押すと、同じカードが配られます。</li>
+<li>自分の番になるとボタンが光ります（30秒）。声は、ふだんの通話アプリでどうぞ。</li>
+</ol>
+<p style="font-size:13px">7人まで。あいた席には AI。満席なら観戦して、空いたら次の勝負から座れます。電波が切れても、1分以内なら同じ席にもどれます。みんなで遊ぶときは、保険・サイドベット・ピークはお休みです。</p></details><details style="margin:8px 0;text-align:left"><summary style="cursor:pointer;color:#ffd700;font-size:15px;min-height:40px">🔒 安心して遊ぶために（押すと開きます）</summary>
+<ul style="font-size:14px">
+<li><b>置くのは遊ぶための5つだけ</b>：ニックネーム・チップの数・だれの番か・配られたカード・スタンプとひとこと。名前・メール・電話番号・場所などは、どこにも送りません。登録もログインもいりません。</li>
+<li><b>すぐに消えます</b>：ひとことは数秒で消えて、残りません。部屋は、親が閉じたとき・みんながいなくなったときに、まるごと消えます。</li>
+<li><b>入れるのは、QR かリンクを受け取った人だけ</b>：部屋の番号はでたらめな6文字です。知り合いだけに送ってください。SNS など、みんなが見える場所には貼らないでください。</li>
+<li><b>ニックネームは本名でなくて大丈夫</b>：あだ名がおすすめです。</li>
+<li><b>本物のお金は使いません</b>：チップは遊び用の点数だけです。</li>
+<li>しくみ：Google の Firebase（シンガポールのサーバー）を、通信をかくした形（https）で使っています。広告や、あとを追う Cookie はありません。</li>
+</ul></details>` : `<details style="margin:8px 0;text-align:left"><summary style="cursor:pointer;color:#ffd700;font-size:15px;min-height:40px">📖 How to share & play (tap to open)</summary>
+<ol style="font-size:14px">
+<li>The host enters a nickname and taps "🃏 Create room".</li>
+<li>Show the QR, or tap "🔗 Copy link" and send it by chat or email.</li>
+<li>Friends scan the QR with their phone camera (or open the link) and tap "🪑 Join".</li>
+<li>Everyone bets on their own screen; when the host deals, everyone gets the same cards.</li>
+<li>Your buttons light up on your turn (30s). Use any call app for voice.</li>
+</ol>
+<p style="font-size:13px">Up to 7. AI fills empty seats. If full, you watch and get a seat from the next hand. Lost connection? Come back within 1 minute to keep your seat. Insurance, side bets and peek are off when playing together.</p></details><details style="margin:8px 0;text-align:left"><summary style="cursor:pointer;color:#ffd700;font-size:15px;min-height:40px">🔒 Play with peace of mind (tap to open)</summary>
+<ul style="font-size:14px">
+<li><b>Only 5 things are stored, just to play</b>: nickname, chip count, whose turn, the cards dealt, and stamps/short messages. No real name, email, phone or location is ever sent. No sign-up, no login.</li>
+<li><b>Gone quickly</b>: messages disappear in seconds and are not kept. The whole room is deleted when the host closes it or everyone leaves.</li>
+<li><b>Only people with the QR or link can join</b>: the room code is 6 random characters. Share it with friends only — please don't post it on social media.</li>
+<li><b>No need to use your real name</b> — a nickname is best.</li>
+<li><b>No real money</b>: chips are points for fun only.</li>
+<li>How it works: Google Firebase (server in Singapore) over an encrypted connection (https). No ads, no tracking cookies.</li>
+</ul></details>`}
+  <label>${JA() ? 'ニックネーム（20文字まで・あだ名がおすすめ）' : 'Nickname (max 20, a nickname is best)'}</label><input id="netNick" maxlength="20" placeholder="${JA() ? '例：たろう / Taro' : 'e.g. Taro'}">
+  <div class="tbtns"><button class="go" id="nMake">🃏 ${JA() ? '部屋を作る' : 'Create room'}</button><button class="ghost" id="nX">${JA() ? 'やめる' : 'Cancel'}</button></div>`);
+  $('netNick').value = lsGet('meridiplay_bj_nick') || '';
+  $('nMake').onclick = netCreate; $('nX').onclick = netClose;
+}
+async function netCreate(){
+  const n = netNick(); if (!n) return;
+  if (phase !== 'bet' || busy){ msg(JA() ? '勝負が終わってから部屋を作れます' : 'Please wait until the hand ends'); return; }
+  NET.room = rid6(); NET.ref = FDB.ref('casino21/rooms/' + NET.room); NET.nick = n;
+  const now = Date.now();
+  try { await NET.ref.set({ host: n, createdAt: now, updatedAt: now, startChips: 1000, seats: { s0: { name: n, chips: DATA.chips } }, game: { phase: 'wait', ver: '8.5', cfg: { max: 7 } } }); }
+  catch(e){ alert((JA() ? '部屋を作れませんでした：' : 'Could not create room: ') + e.message); return; }
+  lsSet('meridiplay_bj_host_' + NET.room, '1');
+  try { history.replaceState(null, '', location.pathname + '?room=' + NET.room); } catch(e){}
+  NET.on = true; NET.host = true; NET.me = 's0';
+  netHostListen();
+  netRoomDlg(); netBadge();
+}
+function netHostListen(){
+  NET.discMode = ''; netHostDisc();
+  NET.ref.child('watchers').on('value', x => { NET.watchers = x.val() || {}; netHostDisc(); netBadge(); netPromote(); });
+  FDB.ref('.info/connected').on('value', x => { if (x.val() && NET.on && NET.host){ NET.discMode = ''; netHostDisc(); if (NET.ref) NET.ref.child('game/hostOff').remove().catch(() => {}); } });
+  NET.ref.child('seats').on('value', x => {
+    const v = x.val() || {}, g = {};
+    const seen = {};
+    GSEATS.forEach(k => { if (!v[k]) return; const c = v[k].cid; if (c && seen[c]){ NET.ref.child('seats/' + k).remove().catch(() => {}); return; } if (c) seen[c] = 1; g[k] = v[k]; });
+    const before = Object.keys(NET.guests).join(), after = Object.keys(g).join();
+    GSEATS.forEach(k => {
+      NET.bets[k] = g[k] && g[k].bet ? Math.max(0, Math.floor(+g[k].bet || 0)) : 0;
+      const a = g[k] && g[k].act;
+      if (a && a.n !== NET.lastAct[k]){ NET.lastAct[k] = a.n; if (NET.wait && NET.wait.k === k) NET.wait.res(a.a); }
+    });
+    const offB = GSEATS.map(k => NET.guests[k] && NET.guests[k].off ? 1 : 0).join(), offA = GSEATS.map(k => g[k] && g[k].off ? 1 : 0).join();
+    NET.guests = g;
+    if (before !== after){ netApplyGuests(); if ($('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg(); }
+    else if (offB !== offA){ netApplyGuests(); netLobby(); }
+    netHostDisc(); netPromote();
+  });
+}
+/* 親の電波が切れたとき：だれかいれば「待つ」、ひとりなら部屋ごと消す */
+function netHostDisc(){
+  if (!NET.on || !NET.host || !NET.ref) return;
+  const others = Object.keys(NET.guests).length + Object.keys(NET.watchers || {}).length;
+  const mode = others ? 'wait' : 'alone';
+  if (mode === NET.discMode) return; NET.discMode = mode;
+  NET.ref.onDisconnect().cancel(); NET.ref.child('game/hostOff').onDisconnect().cancel();
+  if (mode === 'alone') NET.ref.onDisconnect().remove();
+  else NET.ref.child('game/hostOff').onDisconnect().set(TS());
+}
+/* 観戦の人を、来た順に空いた席へ（勝負と勝負のあいだだけ） */
+let promoting = false;
+async function netPromote(){
+  if (!NET.on || !NET.host || promoting || phase !== 'bet' || busy) return;
+  const free = GSEATS.find(k => !NET.guests[k]);
+  const q = Object.keys(NET.watchers || {}).map(c => Object.assign({ cid: c }, NET.watchers[c])).sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (!free || !q.length) return;
+  promoting = true;
+  try {
+    const w = q[0];
+    const r = await NET.ref.child('seats/' + free).transaction(c => c ? undefined : { name: String(w.name || '?').slice(0, 20), chips: 1000, cid: w.cid });
+    if (r.committed) await NET.ref.child('watchers/' + w.cid).remove();
+  } catch(e){}
+  promoting = false;
+}
+function netRoomDlg(){
+  const names = GSEATS.filter(k => NET.guests[k]).map(k => (NET.guests[k].off ? '📶 ' : '🙋 ') + esc(NET.guests[k].name) + (k === NET.me && !NET.host ? (JA() ? '（あなた）' : ' (you)') : ''));
+  const wl = Object.keys(NET.watchers || {}).map(c => '👀 ' + esc(NET.watchers[c].name) + (c === CID && !NET.host ? (JA() ? '（あなた）' : ' (you)') : ''));
+  if (NET.host){
+    netDlg(`<h3 id="nRoom">🤝 ${JA() ? '部屋ができました' : 'ROOM READY'}</h3>
+    <p style="text-align:center">${JA() ? '友だちに、この QR かリンクを送ってください（SNS など、みんなが見える場所には貼らないでね）' : 'Share this QR or link with friends (please don\'t post it publicly)'}</p>
+    <div class="rid">${NET.room}</div><div class="qrw" id="nQR"></div><div class="lnk">${esc(netUrl())}</div>
+    <p>${JA() ? '座っている友だち' : 'Friends seated'}：${names.length ? names.join('、') : (JA() ? 'まだいません' : 'none yet')}</p>
+    <p style="font-size:13px">${JA() ? '📖 7人まで（あいた席には AI）・満席なら観戦・番は30秒・電波が切れても1分以内ならもどれます。保険・サイドベット・ピークはお休み。左下の 💬 でスタンプとひとこと。' : '📖 Up to 7 (AI fills empty seats) · full = watch · 30s per turn · reconnect within 1 min. No insurance/side bets/peek. 💬 bottom-left for stamps & chat.'}</p>
+    ${wl.length ? `<p>${JA() ? '観戦中' : 'Watching'}：${wl.join('、')}</p>` : ''}
+    <div class="tbtns"><button id="nCopy">🔗 ${JA() ? 'リンクをコピー' : 'Copy link'}</button><button class="go" id="nOK">${JA() ? 'テーブルにもどる' : 'Back to table'}</button><button class="ghost" id="nEnd">🚪 ${JA() ? '部屋を閉じる' : 'Close room'}</button></div>`);
+    try { new QRCode($('nQR'), { text: netUrl(), width: 180, height: 180 }); } catch(e){ $('nQR').textContent = 'QR'; }
+    $('nCopy').onclick = () => { try { navigator.clipboard.writeText(netUrl()); } catch(e){} $('nCopy').textContent = JA() ? '✅ コピーしました' : '✅ Copied'; };
+    $('nOK').onclick = netClose; $('nEnd').onclick = netEnd;
+  } else {
+    netDlg(`<h3 id="nRoom">🤝 ${JA() ? '部屋' : 'ROOM'} ${NET.room}</h3>
+    <p style="text-align:center">${NET.me ? (JA() ? `<b>${esc(NET.nick)}</b> さんとして座りました。` : `Seated as <b>${esc(NET.nick)}</b>.`) : (JA() ? `満席なので、<b>${esc(NET.nick)}</b> さんは観戦しています。席が空いたら、次の勝負から座れます。` : `The table is full. <b>${esc(NET.nick)}</b> is watching and will be seated from the next hand when a seat opens.`)}</p>
+    <p>${JA() ? '親' : 'Host'}：${esc(NET.hostName || '')}</p>
+    <p>${JA() ? '座っている友だち' : 'Friends seated'}：${names.join('、')}</p>
+    ${wl.length ? `<p>${JA() ? '観戦中' : 'Watching'}：${wl.join('、')}</p>` : ''}
+    <p>${JA() ? 'チップをかけて待っていると、親が配ったカードがこのテーブルに出ます。自分の番になったら、ボタンが光ります。' : 'Place a bet and wait. The host deals and the cards show up here. Your buttons light up on your turn.'}</p>
+    <div class="tbtns"><button class="go" id="nOK">${JA() ? 'テーブルへ' : 'To the table'}</button></div>
+    <div class="tbtns"><button class="ghost" id="nLeave">🚪 ${JA() ? '部屋を出る' : 'Leave'}</button></div>`);
+    $('nLeave').onclick = netLeave; $('nOK').onclick = netClose;
+  }
+}
+function netEnd(){
+  if (!confirm(JA() ? '部屋を閉じますか？' : 'Close the room?')) return;
+  try { NET.ref.onDisconnect().cancel(); NET.ref.child('game/hostOff').onDisconnect().cancel(); NET.ref.child('seats').off(); NET.ref.child('watchers').off(); NET.ref.remove(); lsSet('meridiplay_bj_host_' + NET.room, ''); } catch(e){}
+  GSEATS.forEach(k => { delete PERSONAS['g_' + k]; delete AIBANK['g_' + k]; });
+  NET.on = false; NET.host = false; NET.guests = {}; NET.ref = null;
+  $('tNet').classList.remove('on'); netBadge(); netClose(); netApplyGuests();
+  try { history.replaceState(null, '', location.pathname); } catch(e){}
+}
+/* ---- 友だちの側 ---- */
+async function netJoinDlg(room){
+  if (!FDB) return netMenu();
+  if (lsGet('meridiplay_bj_host_' + room) === '1'){
+    const hs = await FDB.ref('casino21/rooms/' + room + '/game/hostOff').once('value').catch(() => null);
+    const ex = await FDB.ref('casino21/rooms/' + room + '/host').once('value').catch(() => null);
+    if (ex && ex.exists()){
+      NET.room = room; NET.ref = FDB.ref('casino21/rooms/' + room); NET.nick = ex.val();
+      NET.on = true; NET.host = true; NET.me = 's0';
+      await NET.ref.child('game/hostOff').remove().catch(() => {});
+      await NET.ref.child('game/abort').set(Date.now()).catch(() => {});
+      netHostListen(); netBadge();
+      netDlg(`<h3>👑</h3><p style="text-align:center"><b>${JA() ? '親にもどりました。' : 'You are the host again.'}</b><br>${JA() ? '途中だった勝負は、なかったことにしました。もう一度チップをかけて配ってください。' : 'The unfinished hand was cancelled. Please bet and deal again.'}</p><div class="tbtns"><button class="go" id="nX">OK</button></div>`);
+      $('nX').onclick = netClose; return;
+    }
+  }
+  const snap = await FDB.ref('casino21/rooms/' + room + '/host').once('value').catch(() => null);
+  if (!snap || !snap.exists()){
+    netDlg(`<h3>🚪</h3><p style="text-align:center"><b>${JA() ? 'この部屋は閉じられました。' : 'This room has been closed.'}</b><br>${JA() ? '親の人に、新しい QR かリンクをもらってください。' : 'Ask the host for a new QR or link.'}</p><div class="tbtns"><button class="ghost" id="nX">OK</button></div>`);
+    $('nX').onclick = () => { netClose(); try { history.replaceState(null, '', location.pathname); } catch(e){} }; return;
+  }
+  NET.hostName = snap.val();
+  netDlg(`<h3>🤝 ${JA() ? '部屋' : 'ROOM'} ${room}</h3>
+  <p style="text-align:center">${JA() ? `<b>${esc(NET.hostName)}</b> さんの部屋にさそわれています。` : `You're invited by <b>${esc(NET.hostName)}</b>.`}</p>
+  ${JA() ? `<details style="margin:8px 0;text-align:left"><summary style="cursor:pointer;color:#ffd700;font-size:15px;min-height:40px">🔒 安心して遊ぶために（押すと開きます）</summary>
+<ul style="font-size:14px">
+<li><b>置くのは遊ぶための5つだけ</b>：ニックネーム・チップの数・だれの番か・配られたカード・スタンプとひとこと。名前・メール・電話番号・場所などは、どこにも送りません。登録もログインもいりません。</li>
+<li><b>すぐに消えます</b>：ひとことは数秒で消えて、残りません。部屋は、親が閉じたとき・みんながいなくなったときに、まるごと消えます。</li>
+<li><b>入れるのは、QR かリンクを受け取った人だけ</b>：部屋の番号はでたらめな6文字です。知り合いだけに送ってください。SNS など、みんなが見える場所には貼らないでください。</li>
+<li><b>ニックネームは本名でなくて大丈夫</b>：あだ名がおすすめです。</li>
+<li><b>本物のお金は使いません</b>：チップは遊び用の点数だけです。</li>
+<li>しくみ：Google の Firebase（シンガポールのサーバー）を、通信をかくした形（https）で使っています。広告や、あとを追う Cookie はありません。</li>
+</ul></details>` : `<details style="margin:8px 0;text-align:left"><summary style="cursor:pointer;color:#ffd700;font-size:15px;min-height:40px">🔒 Play with peace of mind (tap to open)</summary>
+<ul style="font-size:14px">
+<li><b>Only 5 things are stored, just to play</b>: nickname, chip count, whose turn, the cards dealt, and stamps/short messages. No real name, email, phone or location is ever sent. No sign-up, no login.</li>
+<li><b>Gone quickly</b>: messages disappear in seconds and are not kept. The whole room is deleted when the host closes it or everyone leaves.</li>
+<li><b>Only people with the QR or link can join</b>: the room code is 6 random characters. Share it with friends only — please don't post it on social media.</li>
+<li><b>No need to use your real name</b> — a nickname is best.</li>
+<li><b>No real money</b>: chips are points for fun only.</li>
+<li>How it works: Google Firebase (server in Singapore) over an encrypted connection (https). No ads, no tracking cookies.</li>
+</ul></details>`}
+  <label>${JA() ? 'ニックネーム（20文字まで・あだ名がおすすめ）' : 'Nickname (max 20, a nickname is best)'}</label><input id="netNick" maxlength="20" placeholder="${JA() ? '例：たろう / Taro' : 'e.g. Taro'}">
+  <div class="tbtns"><button class="go" id="nSit">🪑 ${JA() ? 'この部屋に入る' : 'Join'}</button><button class="ghost" id="nX">${JA() ? 'ひとりで遊ぶ' : 'Play solo'}</button></div>`);
+  $('netNick').value = lsGet('meridiplay_bj_nick') || '';
+  $('nX').onclick = () => { netClose(); try { history.replaceState(null, '', location.pathname); } catch(e){} };
+  $('nSit').onclick = async () => {
+    const n = netNick(); if (!n) return;
+    const ref = FDB.ref('casino21/rooms/' + room);
+    Object.assign(NET, { on: true, host: false, room, ref, me: null, nick: n });
+    await netGuestSit(n);
+    netGuestListen();
+    netBadge(); netRoomDlg(); netMirrorStart();
+  };
+}
+/* 友だち：席をさがす（前の席があればそこへ・なければ空き席・満席なら観戦） */
+let sitting = null;
+function netGuestSit(n){ if (!sitting) sitting = netGuestSit0(n).finally(() => { sitting = null; }); return sitting; }
+async function netGuestSit0(n){
+  const ref = NET.ref, v = ((await ref.child('seats').once('value')).val()) || {};
+  let k = GSEATS.find(s => v[s] && v[s].cid === CID) || GSEATS.find(s => v[s] && v[s].off && v[s].name === n);
+  if (k && v[k].cid !== CID) await ref.child('seats/' + k + '/cid').set(CID);
+  if (k){ await ref.child('seats/' + k + '/off').remove(); }
+  else {
+    const free = GSEATS.find(s => !v[s]);
+    if (free){
+      const r = await ref.child('seats/' + free).transaction(c => c ? undefined : { name: n, chips: 1000, cid: CID });
+      if (r.committed) k = free;
+    }
+  }
+  if (k){ GSEATS.forEach(s => { if (s !== k && v[s] && v[s].cid === CID) ref.child('seats/' + s).remove().catch(() => {}); });
+    NET.me = k; ref.child('watchers/' + CID).remove().catch(() => {}); ref.child('seats/' + k + '/off').onDisconnect().set(TS()); return; }
+  NET.me = null;
+  const w = ref.child('watchers/' + CID);
+  const old = ((await w.once('value')).val()) || {};
+  await w.set({ name: n, at: old.at || Date.now() });
+  w.onDisconnect().remove();
+}
+function netGuestListen(){
+  const ref = NET.ref;
+  ref.child('seats').on('value', x => {
+    const s = x.val() || {}; NET.guests = {}; GSEATS.forEach(k => { if (s[k]) NET.guests[k] = s[k]; });
+    const mine = GSEATS.find(k => s[k] && s[k].cid === CID) || null;
+    if (mine !== NET.me){
+      const was = NET.me; NET.me = mine;
+      if (mine){ ref.child('seats/' + mine + '/off').onDisconnect().set(TS()); ref.child('watchers/' + CID).onDisconnect().cancel(); if (!was) netToast(JA() ? '🪑 席が空いたので、次の勝負から座ります' : '🪑 A seat opened. You will play from the next hand'); }
+      else if (was && NET.on){ netToast(JA() ? '👀 観戦にもどりました' : '👀 Back to watching'); netGuestSit(NET.nick); }
+      netBadge();
+    }
+    if (mine && s[mine].off) ref.child('seats/' + mine + '/off').remove().catch(() => {});
+    if (NET.on && $('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg();
+  });
+  ref.child('watchers').on('value', x => { NET.watchers = x.val() || {}; if (NET.on && $('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg(); });
+  ref.child('game/hostOff').on('value', x => { NET.hostOff = x.val() || 0; netBadge(); });
+  ref.child('host').on('value', x => { if (!x.exists() && NET.on){ netMirrorStop(); NET.on = false; NET.me = null; netBadge(); netDlg(`<h3>🚪</h3><p style="text-align:center"><b>${JA() ? '部屋が閉じられました' : 'The room was closed'}</b></p><div class="tbtns"><button class="ghost" id="nX">OK</button></div>`); $('nX').onclick = netClose; } });
+  FDB.ref('.info/connected').on('value', x => { if (x.val() && NET.on && !NET.host && NET.ref) netGuestSit(NET.nick).catch(() => {}); });
+}
+function netToast(t){ msg(t); }
+function netLeave(){
+  if (!confirm(JA() ? '部屋を出ますか？' : 'Leave the room?')) return;
+  try { if (NET.me){ NET.ref.child('seats/' + NET.me + '/off').onDisconnect().cancel(); NET.ref.child('seats/' + NET.me).remove(); } NET.ref.child('watchers/' + CID).onDisconnect().cancel(); NET.ref.child('watchers/' + CID).remove(); ['seats', 'watchers', 'host', 'game/hostOff'].forEach(p => NET.ref.child(p).off()); } catch(e){}
+  netMirrorStop(); NET.on = false; NET.ref = null; netBadge(); $('tNet').classList.remove('on'); netClose();
+  try { history.replaceState(null, '', location.pathname); } catch(e){}
+}
+
+function netDlg(html){ $('netBody').innerHTML = html; $('netDlg').classList.add('show'); }
+function netClose(){ $('netDlg').classList.remove('show'); }
+$('netDlg').onclick = e => { if (e.target.id === 'netDlg' && NET.on) netClose(); };
+
+/* ---- 親：配ったものを1つずつ友だちに送る ---- */
+const posOfHand = i => hands[i] ? hands[i].seat.pos : null;
+function netEv(e){
+  if (!NET.on || !NET.host || !NET.ref || !NET.started) return;
+  if (e.i != null && e.t !== 'act') e.pos = posOfHand(e.i);
+  if (e.t === 'act'){ e.pos = e.i >= 0 ? posOfHand(e.i) : null; e.k = e.i >= 0 && hands[e.i] && hands[e.i].seat.guest ? hands[e.i].seat.ai.slice(2) : null; }
+  NET.ref.child('game/ev/' + String(NET.evn++).padStart(4, '0')).set(e).catch(() => {});
+}
+function netSeatList(){ return seats.map(s => ({ pos: s.pos, k: s.guest ? s.ai.slice(2) : (s.ai ? null : 's0'), name: s.guest ? PERSONAS[s.ai].name : s.ai ? PERSONAS[s.ai].icon + ' ' + PERSONAS[s.ai].name : NET.nick, ai: !!(s.ai && !s.guest), chips: s.ai ? AIBANK[s.ai] : DATA.chips })); }
+function netLobby(){ if (NET.on && NET.host && NET.ref) NET.ref.child('game/lobby').set(netSeatList()).catch(() => {}); }
+function netStart(){
+  if (!NET.on || !NET.host) return;
+  NET.evn = 0; NET.started = true;
+  const seatsOut = netSeatList();
+  NET.ref.child('game').set({ phase: 'play', ver: '8.5', cfg: { max: 7 }, round: Date.now(), decks: CFG.decks, h17: !!SET.h17, seats: seatsOut, lobby: seatsOut }).catch(() => {});
+}
+function netAfterBets(){
+  if (!NET.on || !NET.host) return;
+  const up = {};
+  seats.forEach(s => { if (s.guest){ const k = s.ai.slice(2); up['seats/' + k + '/bet'] = 0; up['seats/' + k + '/chips'] = AIBANK[s.ai]; } });
+  NET.bets = {}; NET.ref.update(up).catch(() => {});
+}
+function netRoundEnd(){
+  if (!NET.on || !NET.host || !NET.started) return;
+  netEv({ t: 'end', dt: hv(dealer).t });
+  NET.started = false;
+  setTimeout(() => {
+    if (!NET.on || !NET.ref) return;
+    const up = { 'game/phase': 'done', updatedAt: Date.now(), 'seats/s0/chips': DATA.chips, 'game/lobby': netSeatList() };
+    seats.forEach(s => { if (s.guest) up['seats/' + s.ai.slice(2) + '/chips'] = AIBANK[s.ai]; });
+    NET.ref.update(up).catch(() => {});
+  }, 1500);
+}
+/* 友だちの番：友だちのスマホで押されたボタンを待つ（30秒でスタンド・席を立ったらスタンド） */
+async function netGuestTurn(h){
+  const k = h.seat.ai.slice(2);
+  while (!h.done){
+    const al = allowed(h); al.split = h.cards.length === 2 && hands.filter(x => x.seat === h.seat).length < 4 && h.cards[0].v === h.cards[1].v && AIBANK[h.seat.ai] >= h.bet && !h.aces;
+    busy = true; show([]); msg(T('msgAI', '🙋 ' + PERSONAS[h.seat.ai].name));
+    const until = SNOW() + 30000; NET.turnUntil = until; netEv({ t: 'ask', i: hands.indexOf(h), k, al, until });
+    let a = await new Promise(res => {
+      NET.wait = { k, res };
+      const t = setTimeout(() => res('stand'), Math.max(1000, until - SNOW()));
+      const chk = setInterval(() => { if (!NET.guests[k]){ clearInterval(chk); clearTimeout(t); res('stand'); } }, 1000);
+      NET.wait.res = x => { clearTimeout(t); clearInterval(chk); res(x); };
+    });
+    NET.wait = null; NET.turnUntil = 0;
+    if (!al[a]) a = 'stand';
+    if (a === 'split'){
+      const nh = newHand(h.seat, h.bet); nh.split = h.split = true;
+      AIBANK[h.seat.ai] -= h.bet;
+      const aces = h.cards[0].r === 'A'; nh.aces = h.aces = aces;
+      const card = h.cards.pop(), el = h.els.pop(); nh.cards.push(card); nh.els.push(el);
+      hands.splice(cur + 1, 0, nh); netEv({ t: 'split', i: cur });
+      flipMutate($('seats'), () => { h.node.after(nh.node); nh.hc.append(el); });
+      updScores(); setActive(cur); updPlates();
+      await sleep(450); await dealP(h);
+      if (aces || hv(h.cards).t === 21){ h.done = true; await sleep(300); }
+      continue;
+    }
+    await doAction(h, a);
+    if (!h.done) await sleep(250);
+  }
+}
+
+/* ---- 友だち：親のテーブルをそのまま見る ---- */
+function netMyBet(){
+  if (!NETMIRROR || !NET.ref) return;
+  NET.ref.child('seats/' + NET.me + '/bet').set(BETS.main).catch(() => {});
+}
+function netMirrorStart(){
+  NETMIRROR = true; NET.solo = { chips: DATA.chips, ai: SET.ai, lastBet: DATA.lastBet }; DATA.lastBet = null;
+  DATA.chips = (NET.guests[NET.me] && NET.guests[NET.me].chips) || 1000; BETS.main = BETS.s213 = BETS.pp = 0;
+  shownBank = DATA.chips; updBank();
+  NET.round = null; NET.done = {}; NET.abortSeen = 0;
+  NET.ref.child('game').on('value', x => {
+    const g = x.val() || {};
+    if (g.phase === 'play' && g.round && g.round !== NET.round){ NET.round = g.round; NET.done = {}; NET.q = NET.q.then(() => mirrorBegin(g)); }
+    if (g.abort && g.abort !== NET.abortSeen){ const first = !NET.abortSeen; NET.abortSeen = g.abort; if (!first || NET.round){ NET.round = null; NET.done = {}; NET.q = NET.q.then(() => mirrorAbort()); } }
+    const lk = JSON.stringify(g.lobby || []);
+    if (g.phase !== 'play' && g.lobby && lk !== NET.lobbyKey && phase === 'bet' && !busy){ NET.lobbyKey = lk; buildMirrorSeats(g.lobby); promptBet(); }
+    const ev = g.ev || {};
+    if (g.round === NET.round) Object.keys(ev).sort().forEach(id => { if (NET.done[id]) return; NET.done[id] = 1; const e = ev[id]; NET.q = NET.q.then(() => mirrorEv(e)).catch(() => {}); });
+  });
+  NET.lobbyKey = ''; buildMirrorSeats(null); promptBet();
+}
+function netMirrorStop(){
+  if (!NETMIRROR) return;
+  try { NET.ref.child('game').off(); } catch(e){}
+  NETMIRROR = false;
+  const sv = NET.solo || {}; DATA.chips = sv.chips != null ? sv.chips : DATA.chips; DATA.lastBet = sv.lastBet || null; SET.ai = sv.ai || 0; BETS.main = BETS.s213 = BETS.pp = 0;
+  busy = false; phase = 'bet';
+  clearTable().then(() => { buildSeats(); applySettings(); shownBank = DATA.chips; updBank(); promptBet(); });
+}
+/* 友だちの画面の席：自分は真ん中（pos 3）、ほかの人はそのまわり */
+let MSEAT = {};
+function buildMirrorSeats(list){
+  const box = $('seats'); box.replaceChildren(); seats = []; MSEAT = {};
+  const all = list || (NET.me ? [{ pos: 3, k: NET.me, name: NET.nick }] : []);
+  const mine = NET.me ? all.find(x => x.k === NET.me) : null;
+  const shift = 0;   /* v8.5 2-c: 親のテーブルと同じ場所に座る（ぐるっと回さない） */
+  all.forEach(x => {
+    const p = ((x.pos + shift) % 7 + 7) % 7, me = !!NET.me && x.k === NET.me;
+    const s = { pos: p, ai: me ? null : 'm_' + x.pos, mirror: true };
+    if (!me) PERSONAS[s.ai] = { icon: x.ai ? '' : (x.k === 's0' ? '👑' : '🙋'), name: x.name, ja: x.ai ? 'AI' : (x.k === 's0' ? '親' : '友だち'), en: x.ai ? 'AI' : (x.k === 's0' ? 'Host' : 'Friend'), bet: () => 0 };
+    if (!me) AIBANK[s.ai] = x.chips || 0;
+    s.node = H('div', 'seat p' + p + (me ? ' me' : ' ai'));
+    s.hands = H('div', 'shands'); s.plate = H('div', 'plate'); s.lamp = H('i', 'lamp seatlamp');
+    s.node.append(s.hands, s.lamp, s.plate); box.append(s.node);
+    seats.push(s); MSEAT[x.pos] = s;
+  });
+  seats.sort((a, b) => a.pos - b.pos);
+  updPlates(); fitSeats(); mountCup();
+}
+async function mirrorAbort(){
+  hands.forEach(h => { if (!h.seat.ai && !h.res) DATA.chips += h.bet; });
+  updBank(); hideBanner(); await clearTable(); busy = false; NET.myTurn = false; NET.lobbyKey = ''; promptBet();
+  msg(JA() ? '👑 親がもどりました。途中の勝負はなかったことに（かけたチップはもどりました）' : '👑 Host is back. The unfinished hand was cancelled (bets returned)');
+}
+async function mirrorBegin(g){
+  if (NET.me && !(g.seats || []).some(x => x.k === NET.me)) netToast(JA() ? '🪑 今回は親のテーブルにまだ席がありません。次の勝負から座ります' : '🪑 Not seated this hand. You will play from the next hand');
+  busy = true; show([]); hideBanner(); $('hintTxt').textContent = '';
+  if (BETS.main){ DATA.lastBet = { main: BETS.main, s213: 0, pp: 0 }; DATA.chips += BETS.main; }   // かけた分は親から「hand」で確定する
+  BETS.main = 0; updBetCircle();
+  await clearTable();
+  buildMirrorSeats(g.seats || []);
+  NET.res = []; NET.net = 0; NET.myTurn = false;
+  phase = 'deal'; chipState();
+  $('lightD').classList.add('on'); $('lightP').classList.add('on');
+}
+async function mirrorEv(e){
+  const sh = e.pos != null ? MSEAT[e.pos] : null;
+  const mc = c => mkC(c.r, SUITS.find(x => x[0] === c.s) || [c.s, /[♥♦]/.test(c.s) ? 1 : 0]);
+  if (e.t === 'hand'){
+    if (!sh) return;
+    const h = newHand(sh, e.b); hands.push(h); sh.hands.append(h.node);
+    if (!sh.ai){ DATA.chips = Math.max(0, DATA.chips - e.b); updBank(); } else { AIBANK[sh.ai] = Math.max(0, AIBANK[sh.ai] - e.b); updPlates(); }
+    updScores(); fitSeats(); return;
+  }
+  if (e.t === 'p'){
+    const h = hands[e.i]; if (!h) return;
+    const c = mc(e.c); h.cards.push(c);
+    const el = await dealCard(h.hc, $('seats'), c, false, e.x || undefined); h.els.push(el); updScores(); return;
+  }
+  if (e.t === 'd'){
+    const c = mc(e.c); dealer.push(c);
+    const el = await dealCard($('dCards'), $('dCards'), c, e.dn); dEls.push(el); if (e.dn) holeDown = true; updScores(); return;
+  }
+  if (e.t === 'rev'){ if (holeDown){ holeDown = false; if (dEls[1]) dEls[1].classList.remove('peek', 'down'); sfx('flip'); updScores(); await sleep(500); } return; }
+  if (e.t === 'split'){
+    const h = hands[e.i]; if (!h) return;
+    const nh = newHand(h.seat, h.bet); nh.split = h.split = true;
+    if (!h.seat.ai){ DATA.chips = Math.max(0, DATA.chips - h.bet); updBank(); }
+    const card = h.cards.pop(), el = h.els.pop(); nh.cards.push(card); nh.els.push(el);
+    hands.splice(e.i + 1, 0, nh);
+    flipMutate($('seats'), () => { h.node.after(nh.node); nh.hc.append(el); });
+    updScores(); await sleep(350); return;
+  }
+  if (e.t === 'bet'){ const h = hands[e.i]; if (!h) return; if (!h.seat.ai){ DATA.chips = Math.max(0, DATA.chips - (e.b - h.bet)); updBank(); } h.bet = e.b; h.dbl = true; updScores(); return; }
+  if (e.t === 'act'){
+    NET.cur = e.i; cur = e.i; setActive(e.i); phase = 'play';
+    if (e.i < 0){ msg(T('msgDealer')); NET.myTurn = false; show([]); }
+    else if (e.k !== NET.me){ const s = MSEAT[e.pos]; NET.myTurn = false; show([]); msg(T('msgAI', s && s.ai ? (PERSONAS[s.ai].icon + ' ' + PERSONAS[s.ai].name).trim() : '')); }
+    return;
+  }
+  if (e.t === 'ask'){
+    if (e.k !== NET.me) return;
+    NET.myTurn = true; NET.al = e.al || {}; busy = false; phase = 'play';
+    show(['hit', 'stand', 'double', 'split', 'surr'], NET.al);
+    NET.myUntil = e.until || (SNOW() + 30000); msg((JA() ? '🙋 あなたの番です（のこり 30 秒）' : '🙋 Your turn (30s)'));
+    sfx('chip'); return;
+  }
+  if (e.t === 'res'){
+    const h = hands[e.i]; if (!h) return;
+    h.res = e.res; showRes(h, e.n);
+    if (!h.seat.ai){ NET.res.push(e); }
+    return;
+  }
+  if (e.t === 'end'){
+    await sleep(300);
+    const mine = hands.filter(h => !h.seat.ai);
+    let net = 0;
+    mine.forEach(h => {
+      if (!h.res){ const pt = hv(h.cards).t, dt = e.dt; h.res = dt > 21 || pt > dt ? 'win' : pt < dt ? 'lose' : 'push'; }
+      const n = h.res === 'bj' ? h.bet * BJPAY() : h.res === 'win' ? h.bet : h.res === 'push' ? 0 : h.res === 'surr' ? -h.bet / 2 : -h.bet;
+      if (h.res !== 'bust' && h.res !== 'surr' && !NET.res.find(r => hands[r.i] === h)) showRes(h, n);
+      net += n; DATA.chips += h.res === 'bj' || h.res === 'win' ? h.bet + n : h.res === 'push' ? h.bet : h.res === 'surr' ? h.bet / 2 : 0;
+    });
+    const t = !mine.length ? (JA() ? '👀 観戦中' : '👀 SPECTATING') : net > 0 ? 'YOU WIN!' : net < 0 ? 'DEALER WINS' : 'PUSH';
+    const cls = !mine.length ? 'push' : net > 0 ? 'win' : net < 0 ? 'lose' : 'push';
+    if (mine.length) sfx(net > 0 ? 'win' : net < 0 ? 'lose' : 'push');
+    showBanner(t, (net > 0 ? '+' : '') + fmt(net), cls); updBank();
+    $('lightD').classList.remove('on'); $('lightP').classList.remove('on');
+    setActive(-1); NET.myTurn = false;
+    await sleep(900);
+    hands.forEach(h => h.bet = 0); updScores();
+    busy = false; NET.lobbyKey = ''; promptBet();
+  }
+}
+
+
+/* 1秒ごと：のこり秒数・席が空くまでの時間・親の電波 */
+setInterval(() => {
+  if (!NET.on) return;
+  const t = SNOW();
+  netBadge();
+  if (NET.host){
+    if (NET.turnUntil && phase === 'play'){
+      const r = Math.max(0, Math.ceil((NET.turnUntil - t) / 1000));
+      const h = hands[cur];
+      if (h && !h.seat.ai){ $('hintTxt').textContent = (JA() ? '⏱ のこり ' : '⏱ ') + r + (JA() ? ' 秒' : 's'); if (r <= 0 && !busy){ NET.turnUntil = 0; act('stand'); } }
+      else if (h && h.seat.guest) $('hintTxt').textContent = (JA() ? '⏱ のこり ' : '⏱ ') + r + (JA() ? ' 秒' : 's');
+    }
+    const up = {};
+    GSEATS.forEach(k => { const g = NET.guests[k]; if (g && g.off && t - g.off > 60000) up['seats/' + k] = null; });
+    if (Object.keys(up).length && phase === 'bet' && !busy) NET.ref.update(up).catch(() => {});
+    netPromote();
+  } else {
+    if (NET.myUntil && NET.myTurn){ const r = Math.max(0, Math.ceil((NET.myUntil - t) / 1000)); msg((JA() ? '🙋 あなたの番です（のこり ' : '🙋 Your turn (') + r + (JA() ? ' 秒）' : 's)')); }
+    if (NET.hostOff && t - NET.hostOff > 60000 && NET.ref){ NET.ref.remove().catch(() => {}); }
+  }
+}, 1000);
+
+/* ---- 💬 スタンプと会話（吹き出しは数秒で消える・会話は残さない） ---- */
+let chatOn = false, chatT0 = 0;
+function netChatUI(){
+  const c = $('netChat'); c.classList.toggle('show', !!NET.on);
+  $('ncIn').placeholder = JA() ? 'ひとこと（40文字まで）' : 'A few words (max 40)';
+  $('ncSend').textContent = JA() ? '送る' : 'Send';
+  $('ncNote').textContent = JA() ? '吹き出しは数秒で消えます。会話は残りません。定型文を使いたい人は、パソコンなら MeridiSync でも打てます。' : 'Bubbles fade in a few seconds. Nothing is kept. On a PC, you can also type set phrases with MeridiSync.';
+  if (NET.on && NET.ref && !chatOn){
+    chatOn = true; chatT0 = SNOW() - 5000;
+    NET.ref.child('chat').on('child_added', x => { const v = x.val() || {}; if ((v.at || 0) < chatT0) return; netBubble(v.from, v.text); });
+  }
+  if (!NET.on && chatOn){ chatOn = false; $('ncPanel').classList.remove('show'); }
+}
+function netBubble(from, text){
+  const box = $('netBubbles'), d = H('div', 'bub');
+  d.innerHTML = '<b>' + esc(from || '') + '</b>：' + esc(text || '');
+  box.append(d); while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 700); }, 4500);
+}
+function netSay(text){
+  text = String(text || '').trim().slice(0, 40); if (!text || !NET.on || !NET.ref) return;
+  const r = NET.ref.child('chat').push();
+  r.set({ from: String(NET.nick || '?').slice(0, 20), text, at: SNOW() }).catch(() => {});
+  r.onDisconnect().remove(); setTimeout(() => r.remove().catch(() => {}), 8000);
+}
+$('ncOpen').onclick = () => $('ncPanel').classList.toggle('show');
+document.querySelectorAll('#ncPanel .st button').forEach(x => x.onclick = () => { netSay(x.dataset.s); $('ncPanel').classList.remove('show'); });
+$('ncSend').onclick = () => { netSay($('ncIn').value); $('ncIn').value = ''; $('ncPanel').classList.remove('show'); };
+$('ncIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); $('ncSend').click(); } });
+$('tNet').onclick = netMenu;
+$('netBadge').onclick = netMenu;
 /* ================= INIT ================= */
 fit(); setTimeout(fit, 50); buildShoe(); buildSeats(); applySettings();
 shownBank = DATA.chips; $('bank').textContent = fmt(DATA.chips);
 promptBet();
+{ const q = new URLSearchParams(location.search).get('room'); if (q) setTimeout(() => netJoinDlg(q.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)), 400); }
 })();
 </script>
 <a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
