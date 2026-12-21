@@ -538,7 +538,7 @@ body.sidemode header.top h1{margin-right:0}
 <button id="netBadge"></button>
 <div id="app"><div class="stage" id="stage">
   <header class="top">
-    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 1-b2)</small></h1>
+    <h1>MERIDIPLAY<small>CASINO 21 · v8.5 (test 1-b3)</small></h1>
     <button class="tg" id="tLang">🌐 EN</button>
     <button class="tg" id="tSound">🔊</button>
     <button class="tg" id="tHint"></button>
@@ -2477,7 +2477,7 @@ async function netJoinDlg(room){
     if (!r.committed){ alert(JA() ? 'ほかの人が先に座りました。もう一度押してください' : 'Someone took it. Please try again'); return; }
     ref.child('seats/' + free).onDisconnect().remove();
     Object.assign(NET, { on: true, host: false, room, ref, me: free, nick: n });
-    ref.child('seats').on('value', x => { const s = x.val() || {}; NET.guests = {}; GSEATS.forEach(k => { if (s[k]) NET.guests[k] = s[k]; }); if (NET.on && $('nRoom')) netRoomDlg(); });
+    ref.child('seats').on('value', x => { const s = x.val() || {}; NET.guests = {}; GSEATS.forEach(k => { if (s[k]) NET.guests[k] = s[k]; }); if (NET.on && $('netDlg').classList.contains('show') && $('nRoom')) netRoomDlg(); });
     ref.child('host').on('value', x => { if (!x.exists() && NET.on){ netMirrorStop(); NET.on = false; netBadge(); netDlg(`<h3>🚪</h3><p style="text-align:center"><b>${JA() ? '部屋が閉じられました' : 'The room was closed'}</b></p><div class="tbtns"><button class="ghost" id="nX">OK</button></div>`); $('nX').onclick = netClose; } });
     netBadge(); netRoomDlg(); netMirrorStart();
   };
