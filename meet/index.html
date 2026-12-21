@@ -221,6 +221,24 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
 .tp-grid button:hover{transform:translateY(-2px)}
 .tp-grid button.on{border-color:var(--acc,#00ff00);background:var(--acc,#00ff00);color:var(--accink,#000);font-weight:bold}
 @media (max-width:600px){.theme-btn{top:6px !important;right:6px !important}.theme-panel{left:8px;right:8px;top:62px}.tp-grid{grid-template-columns:repeat(3,1fr)}h1{margin-top:40px}}
+
+/* v2.2.0: 🃏 カジノ21 へのひっそりリンク（48px の押しやすさ） */
+.play-links{margin-top:12px;display:grid;gap:4px}
+.play-link{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;border-radius:8px;transition:background-color .25s ease}
+.play-link:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.play-link:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.play-note{display:block;font-size:0.72rem;opacity:.85;margin:-6px 0 2px 1.6em}
+
+/* v2.2.0: ⏰ 時間の欄（最初は1つ・＋で足す） */
+.slot-line{display:flex;gap:8px;align-items:center;margin:6px 0;animation:slotIn .28s cubic-bezier(.2,.8,.2,1)}
+.slot-line.bye{opacity:0;transform:translateX(12px);transition:opacity .2s ease,transform .2s ease}
+@keyframes slotIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.slot-sel{flex:1;min-height:48px;font-size:1rem;margin:0 !important}
+.slot-rm{min-width:48px;min-height:48px;margin-top:0 !important;font-size:1rem}
+.slot-add{min-height:48px;padding:8px 16px;font-size:0.95rem;margin-top:8px}
+.slot-hint{font-size:0.72rem;color:#888;margin-top:6px}
+body.th .slot-hint{color:var(--sub)}
+@media (prefers-reduced-motion:reduce){.slot-line{animation:none}.slot-line.bye{transition:none}}
 </style>
 
     <!-- Firebase SDK (CDN) -->
@@ -337,7 +355,8 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
         <div class="section" id="timeSlotsSection" style="display:none;">
             <label>⏰ Time Slots / 時間帯:</label>
             <div id="timeSlotList"></div>
-            <button class="add-btn" onclick="addTimeSlot()">+ Add Time Slot / 時間帯を追加</button>
+            <button class="add-btn slot-add" onclick="addTimeSlot(true)">＋ Add Time Slot / 時間帯を追加</button>
+            <div class="slot-hint">💡 候補の時間が増えたら「＋」で足せます / Add more times with ＋</div>
         </div>
         <div class="section">
             <label>🌐 Category / カテゴリ:</label>
@@ -401,7 +420,12 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
                 <button class="add-btn" onclick="downloadICS()">📅 カレンダーに追加 / Add to calendar</button>
                 <select id="icsLen" title="長さ / Length"><option value="30">30 min</option><option value="60" selected>1 h</option><option value="90">1.5 h</option><option value="120">2 h</option><option value="180">3 h</option></select>
             </div>
-            <div style="margin-top:12px;font-size:0.8rem;color:#888;">🏆 <a href="https://meridibrand.com/play/" target="_blank" style="color:#a3e635;">大会の組み合わせを作る / Make a tournament bracket</a>（MeridiPlay）</div>
+            <div class="play-links">
+                <div style="font-size:0.8rem;color:#888;">🏆 <a class="play-link" href="https://meridibrand.com/play/" target="_blank" style="color:#a3e635;">大会の組み合わせを作る / Make a tournament bracket</a>（MeridiPlay）</div>
+                <div style="font-size:0.8rem;color:#888;">🃏 <a class="play-link" href="https://meridibrand.com/play/casino21/" target="_blank" rel="noopener" style="color:#a3e635;">カジノ21 でみんなで遊ぶ / Play Casino 21 together</a>（MeridiPlay）
+                    <span class="play-note">部屋を作ったら、QR かリンクをこの予定のみんなに送ってね / After you make a room, send the QR or link to everyone in this event.</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -414,9 +438,9 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
         </div>
     </div>
 
-    <!-- Footer (v2.1.1) -->
+    <!-- Footer (v2.2.0) -->
     <div class="premium-ad-bar">
-        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.1.1</span> |
+        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.2.0</span> |
         <span class="ad-tag">▲ Presented by</span> |
         🌐 <a href="https://meridibrand.com" target="_blank">Meridi Brand</a> ·
         📖 <a href="https://meridibrand.com/lingo" target="_blank">MeridiLingo</a> ·
@@ -518,18 +542,19 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
             var list = document.getElementById('timeSlotList');
             if (selectedDates.length === 0) { section.style.display = 'none'; return; }
             section.style.display = 'block';
-            if (list.children.length === 0) {
-                addTimeSlot();
-                addTimeSlot();
-                addTimeSlot();
-            }
+            if (list.children.length === 0) addTimeSlot(false);   // v2.2.0: 最初は1つだけ。「＋」で足す
         }
-        function addTimeSlot() {
+        // v2.2.0: 時間の欄。最初は 20:00。足すと「いちばん下の時間 ＋1時間」が入る。1つだけのときは ✕ を出さない
+        function addTimeSlot(focusNew) {
             var list = document.getElementById('timeSlotList');
+            var last = list.querySelector('.slot-line:last-child select');
+            var def = '20:00';
+            if (last) { var p = last.value.split(':'); def = String((parseInt(p[0], 10) + 1) % 24).padStart(2, '0') + ':' + p[1]; }
             var row = document.createElement('div');
-            row.style.cssText = 'display:flex;gap:8px;align-items:center;margin:5px 0;';
+            row.className = 'slot-line';
             var sel = document.createElement('select');
-            sel.style.cssText = 'flex:1;background:#000;border:1px solid #00ff00;color:#fff;padding:6px;border-radius:4px;';
+            sel.className = 'slot-sel';
+            sel.setAttribute('aria-label', isJapanese ? '時間' : 'Time');
             for (var h = 0; h < 24; h++) {
                 for (var m = 0; m < 60; m += 30) {
                     var opt = document.createElement('option');
@@ -538,13 +563,24 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
                     sel.appendChild(opt);
                 }
             }
+            sel.value = def;
             var removeBtn = document.createElement('button');
             removeBtn.textContent = '✕';
-            removeBtn.className = 'add-btn';
-            removeBtn.onclick = function () { row.remove(); };
+            removeBtn.className = 'add-btn slot-rm';
+            removeBtn.setAttribute('aria-label', isJapanese ? 'この時間を消す' : 'Remove this time');
+            removeBtn.onclick = function () {
+                row.classList.add('bye');
+                setTimeout(function () { row.remove(); refreshSlotRm(); var s = list.querySelector('.slot-line:last-child select'); if (s) s.focus(); }, 220);
+            };
             row.appendChild(sel);
             row.appendChild(removeBtn);
             list.appendChild(row);
+            refreshSlotRm();
+            if (focusNew) sel.focus();
+        }
+        function refreshSlotRm() {
+            var rows = document.querySelectorAll('#timeSlotList .slot-line');
+            rows.forEach(function (r) { r.querySelector('.slot-rm').style.visibility = rows.length > 1 ? 'visible' : 'hidden'; });
         }
 
         function getLocalTimezone() {
@@ -586,7 +622,7 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
             }
             var timeSlotSelects = document.querySelectorAll('#timeSlotList select');
             var times = [];
-            timeSlotSelects.forEach(function(s) { times.push(s.value); });
+            timeSlotSelects.forEach(function(s) { if (times.indexOf(s.value) < 0) times.push(s.value); });   // v2.2.0: 同じ時刻は1つにまとめる
             if (times.length === 0) times.push('20:00');
             var timestamps = [];
             selectedDates.forEach(function(date) {
@@ -954,6 +990,14 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
   <div class="changelog-box" style="position:relative;">
     <button class="changelog-close" onclick="document.getElementById('changelogOverlay').classList.remove('active');">&times;</button>
     <h2>📜 CHANGELOG</h2>
+    <h3>🃏 v2.2.0 — 2026-12-21</h3>
+    <ul>
+      <li>New: "Play Casino 21 together" link under the board (next to the tournament link). It just opens Casino 21 — the host makes a room there and sends the QR or link. No names are passed from MeridiMeet / 集計ボードの下に「🃏 カジノ21 でみんなで遊ぶ」。カジノ21 を開くだけ（部屋はカジノ21 で親が作って、QR かリンクを送る）。Meet から名前などは渡さない</li>
+      <li>Changed: the MeridiPlay links are easier to tap (48 px) / MeridiPlay へのリンクを押しやすく（48px）</li>
+      <li>Fixed: if the same time was left in more than one time box (e.g. two 00:00), it now appears only once / 時間の欄に同じ時刻が残っていても（例：00:00 が2つ）、1つにまとめる</li>
+      <li>Changed: time slots start with just one (20:00). Press ＋ to add more — each new one starts 1 hour after the last. ✕ appears when there are two or more / 時間の欄は最初は1つ（20:00）。「＋」で足すと、いちばん下の時間の1時間あとが入る。2つ以上のときだけ ✕</li>
+    </ul>
+    <hr>
     <h3>⌨️ v2.1.1 — 2026-12-11</h3>
     <ul>
       <li>New: press Enter in the name box to jump to the first time slot, then answer with 1 · 2 · 3 — no mouse needed / 名前の欄で Enter を押すと1段目の時間枠へ。そのまま 1・2・3 で答えられる（マウスいらず）</li>
