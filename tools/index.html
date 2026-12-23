@@ -78,7 +78,7 @@ footer{text-align:center;padding:16px;font:11px 'Courier New',monospace;color:va
 <header>
   <a class="home" href="https://meridibrand.com/">← Meridi Brand</a>
   <span class="sp"></span>
-  <button class="tg" id="tInfo">v1.5.0</button>
+  <button class="tg" id="tInfo">v1.5.1</button>
   <button class="tg" id="tLang"></button>
 </header>
 
@@ -112,12 +112,12 @@ footer{text-align:center;padding:16px;font:11px 'Courier New',monospace;color:va
   </div>
 </main>
 <div class="info" id="info"><div class="ibox">
-  <div class="ih"><b>🧰 Meridi Tools</b><span>v1.5.0</span><button class="tg" id="iClose">✕</button></div>
+  <div class="ih"><b>🧰 Meridi Tools</b><span>v1.5.1</span><button class="tg" id="iClose">✕</button></div>
   <div class="mani" id="mani"></div>
   <div class="itag">No Ads. No Subscriptions. Just Tools.</div>
   <div class="icl" id="iCl"></div>
 </div></div>
-<footer>© 2026 Meridi Brand · Meridi Tools v1.5.0 · 🐾 Built by one person and three cats</footer>
+<footer>© 2026 Meridi Brand · Meridi Tools v1.5.1 · 🐾 Built by one person and three cats</footer>
 
 <script>
 (() => {
@@ -149,9 +149,9 @@ const TOOLS = [
   { ic:'📅', url:'days/', g:2, name:['Days — あと何日・記念日','Days — Countdown & Anniversaries'],
     d:['大会や旅行まであと何日、お付き合いや結婚の記念日（○日目・○周年）、うちの子のお家記念日と人間でいうと何歳、月命日、2つの日付の間の日数、和暦・年齢・干支まで、日付のことを1ページで。カレンダーにも入れられます。','Countdowns to trips and big days, anniversaries (day 1,000, 5th year…), your pet’s gotcha day and age in human years, memorial days, days between two dates, and Japanese era, age & zodiac — all in one page. Add any of them to your calendar.'],
     chips:['6 tabs','📅 .ics','🐾 Pets','🎨 6 themes'], k:'days countdown anniversary days until how many days pet gotcha day birthday age human years memorial date calculator weekday era japanese zodiac ics calendar あと何日 カウントダウン 記念日 付き合って何日 結婚記念日 うちの子 ペット 年齢 月命日 命日 日数 曜日 和暦 干支 年齢計算' },
-  { ic:'🍅', url:'focus/', g:2, name:['MeridiFocus — 集中タイマーと1日の記録','MeridiFocus — Focus Timer & Day Log'],
+  { ic:'🍅', url:'focus/', g:2, name:['Focus — 集中タイマーと1日の記録','Focus — Focus Timer & Day Log'],
     d:['25分集中・5分休憩のタイマーに、📝 やること／🔨 やっている／✅ 終わった のカードと、1日の記録が付いています。カードを動かすだけで、何を・いつ・どれくらいやったかが残り、🍚 ごはんや ☕ 休けいもボタン1つで。データはこの端末の中だけ、JSON・CSV で持ち出せます。','A 25/5 focus timer with To do / Doing / Done cards and a day log. Move a card and what you did, when and for how long is saved; one tap logs meals and breaks too. Data stays on this device; export to JSON or CSV anytime. (Japanese only for now)'],
-    chips:['🍅 25 / 5','🗂 3 cols','🔐 Log','JSON / CSV'], k:'focus timer 25 5 concentration study work break kanban todo to-do task list log record day time tracking 集中 タイマー 25分 休憩 勉強 作業 やること カード かんばん 記録 時間 ごはん 休けい' },
+    chips:['🍅 25 / 5','🗂 3 cols','🔐 Log','JSON / CSV'], k:'meridifocus meridi focus timer 25 5 concentration study work break kanban todo to-do task list log record day time tracking 集中 タイマー 25分 休憩 勉強 作業 やること カード かんばん 記録 時間 ごはん 休けい' },
   { ic:'🎲', url:'dice/', g:2, name:['TRPG ダイス','TRPG Dice Roller'],
     d:['2d6+3、4d6kh3、d20 の有利・不利、クトゥルフ第 7 版の技能判定、爆発ダイス。確率のグラフ付き。6 面ダイスは桃鉄風の立体でころころ転がります。','2d6+3, 4d6kh3, d20 advantage / disadvantage, Call of Cthulhu 7e skill rolls, exploding dice — with live probability charts and 3D rolling d6.'],
     chips:['D&D','CoC 7e','d20','Probability'], k:'dice roller trpg d20 d6 dnd d&d call of cthulhu coc advantage probability ダイス サイコロ クトゥルフ' },
@@ -174,7 +174,7 @@ function render(){
   $('tLang').textContent = J() ? '🌐 EN' : '🌐 日本語';
   $('lead').innerHTML = t('広告なし・登録なし・通信なしの、小さな道具箱。<br>アプリが有料になったり、広告だらけになったりして困った人のための道具を、少しずつ詰めていきます。', 'A little toolbox with no ads, no sign-up and no uploads.<br>Simple tools for anyone tired of apps that went paid or got buried in ads — added one by one.');
   $('mani').innerHTML = t('<span class="dare">月額 980 円の電卓。<br>3 回押すと出てくる広告。<br>×ボタンが見つからない画面。</span><br><b class="no">— もう、いりません。</b><br>広告なし・登録なし・通信なし。買い切りでも、月額でもなく、<b>ずっと無料</b>の道具を、ひとつずつ詰めていきます。', '<span class="dare">A $9.99/month calculator.<br>An ad every third tap.<br>A close button you can never find.</span><br><b class="no">— Enough.</b><br>No ads. No sign-up. No uploads. Not a trial, not a subscription — <b>free tools that stay free</b>, added one by one.');
-  $('iCl').innerHTML = '📜 <b>v1.5.0 — 2026-12-23</b><br>' + t('・🍅 MeridiFocus（集中タイマー・やることカード・1日の記録）を足しました（10 本目）。⏰ 時間・遊びの段に入れました', '• Added 🍅 MeridiFocus — focus timer, task cards and day log (tool #10), in the ⏰ time & play row') + '<br><br>📜 <b>v1.4.1 — 2026-12-16</b><br>' + t('・道具を種類ごとに並べかえました：💰 お金（割り勘・Punch・Forecast）／⏰ 時間・遊び（タイマー・Days・ダイス）／🔒 文字・写真（テキスト・QR・写真）', '• Tools are now grouped by kind: 💰 money (Split, Punch, Forecast) / ⏰ time & play (Timer, Days, Dice) / 🔒 text & photos (Text, QR, Photo)') + '<br>' + t('・📅 Days が 6 つのテーマに（v1.1.0）。ここで選んだ色のまま開きます', '• 📅 Days now has the 6 themes too (v1.1.0) and opens in the color you chose here') + '<br><br>📜 <b>v1.4.0 — 2026-12-15</b><br>' + t('・🌤 Forecast（払う予定と手元のお金の見通し）を足しました（9 本目）', '• Added 🌤 Forecast — Payment & Cash Outlook (tool #9)') + '<br>' + t('・テーマが 6 つに：☀️ 快晴・🍵 やさしい・🌿 新緑／🌙 星あかり・🌇 夕暮れ・✨ 蛍火', '• 6 themes: ☀️ Clear Sky · 🍵 Gentle · 🌿 Fresh Green / 🌙 Starlight · 🌇 Dusk · ✨ Firefly') + '<br>' + t('・選んだテーマは Forecast と同じ色で開きます', '• Your theme carries over to Forecast (and back)') + '<br>' + t('・上のボタンを大きく（48px 以上）、キーボードでも選べるように', '• Bigger header buttons (48px+), keyboard friendly') + '<br><br>📜 <b>v1.3.0 — 2026-11-27</b><br>' + t('・📅 Days（あと何日・記念日・うちの子・月命日・日数・和暦）を足しました（8 本目）', '• Added 📅 Days — countdowns, anniversaries, pets, memorial days, days between and Japanese era (tool #8)') + '<br><br>📜 <b>v1.2.0 — 2026-11-24</b><br>' + t('・📇 Punch（勤怠と時給計算）を足しました（7 本目）', '• Added 📇 Punch — Timecard & Pay (tool #7)') + '<br>' + t('・お知らせ欄の見出しと一番下の版の表記が v1.0.0 のままだったのを直しました', '• Fixed: the version shown in this panel and the footer was still v1.0.0') + '<br><br>📜 <b>v1.1.0 — 2026-11-17</b><br>' + t('・💸 割り勘・精算＆チップを足しました（6 本目）', '• Added 💸 Split Bill & Tip (tool #6)') + '<br><br>📜 <b>v1.0.0 — 2026-11-16</b><br>' + t('・道具箱を開きました：⏱ タイマー＆スコアボード、✂️ テキスト整形、🎲 TRPG ダイス、🔳 QR コードを作る、📍 写真の位置情報を消す', '• Toolbox opened: ⏱ Timer & Scoreboard, ✂️ Text Cleaner, 🎲 TRPG Dice, 🔳 QR Code Maker, 📍 Photo Location Remover');
+  $('iCl').innerHTML = '📜 <b>v1.5.1 — 2026-12-23</b><br>' + t('・🍅 カードの名前を「Focus —」に。ほかのカード（Punch・Forecast・Days）と同じ形にそろえました', '• The 🍅 card is now titled "Focus —", matching the other cards (Punch, Forecast, Days)') + '<br><br>📜 <b>v1.5.0 — 2026-12-23</b><br>' + t('・🍅 MeridiFocus（集中タイマー・やることカード・1日の記録）を足しました（10 本目）。⏰ 時間・遊びの段に入れました', '• Added 🍅 MeridiFocus — focus timer, task cards and day log (tool #10), in the ⏰ time & play row') + '<br><br>📜 <b>v1.4.1 — 2026-12-16</b><br>' + t('・道具を種類ごとに並べかえました：💰 お金（割り勘・Punch・Forecast）／⏰ 時間・遊び（タイマー・Days・ダイス）／🔒 文字・写真（テキスト・QR・写真）', '• Tools are now grouped by kind: 💰 money (Split, Punch, Forecast) / ⏰ time & play (Timer, Days, Dice) / 🔒 text & photos (Text, QR, Photo)') + '<br>' + t('・📅 Days が 6 つのテーマに（v1.1.0）。ここで選んだ色のまま開きます', '• 📅 Days now has the 6 themes too (v1.1.0) and opens in the color you chose here') + '<br><br>📜 <b>v1.4.0 — 2026-12-15</b><br>' + t('・🌤 Forecast（払う予定と手元のお金の見通し）を足しました（9 本目）', '• Added 🌤 Forecast — Payment & Cash Outlook (tool #9)') + '<br>' + t('・テーマが 6 つに：☀️ 快晴・🍵 やさしい・🌿 新緑／🌙 星あかり・🌇 夕暮れ・✨ 蛍火', '• 6 themes: ☀️ Clear Sky · 🍵 Gentle · 🌿 Fresh Green / 🌙 Starlight · 🌇 Dusk · ✨ Firefly') + '<br>' + t('・選んだテーマは Forecast と同じ色で開きます', '• Your theme carries over to Forecast (and back)') + '<br>' + t('・上のボタンを大きく（48px 以上）、キーボードでも選べるように', '• Bigger header buttons (48px+), keyboard friendly') + '<br><br>📜 <b>v1.3.0 — 2026-11-27</b><br>' + t('・📅 Days（あと何日・記念日・うちの子・月命日・日数・和暦）を足しました（8 本目）', '• Added 📅 Days — countdowns, anniversaries, pets, memorial days, days between and Japanese era (tool #8)') + '<br><br>📜 <b>v1.2.0 — 2026-11-24</b><br>' + t('・📇 Punch（勤怠と時給計算）を足しました（7 本目）', '• Added 📇 Punch — Timecard & Pay (tool #7)') + '<br>' + t('・お知らせ欄の見出しと一番下の版の表記が v1.0.0 のままだったのを直しました', '• Fixed: the version shown in this panel and the footer was still v1.0.0') + '<br><br>📜 <b>v1.1.0 — 2026-11-17</b><br>' + t('・💸 割り勘・精算＆チップを足しました（6 本目）', '• Added 💸 Split Bill & Tip (tool #6)') + '<br><br>📜 <b>v1.0.0 — 2026-11-16</b><br>' + t('・道具箱を開きました：⏱ タイマー＆スコアボード、✂️ テキスト整形、🎲 TRPG ダイス、🔳 QR コードを作る、📍 写真の位置情報を消す', '• Toolbox opened: ⏱ Timer & Scoreboard, ✂️ Text Cleaner, 🎲 TRPG Dice, 🔳 QR Code Maker, 📍 Photo Location Remover');
   $('q').placeholder = t('🔍 道具を探す（例：住所、d20、タバタ）', '🔍 Find a tool (e.g. d20, tabata, zero-width)');
   const q = $('q').value.trim().toLowerCase();
   const g = $('grid'); g.innerHTML = '';
