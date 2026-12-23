@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeridiFocus — 集中タイマー・やることカード・1日の記録 | Focus Timer & Log</title>
+<meta name="description" content="25分集中・5分休憩のタイマーに、やることカードと1日の記録が付いた無料の道具。広告なし・登録なし・データはこの端末の中だけ、JSON・CSV で持ち出せます。">
+<meta property="og:title" content="MeridiFocus — 集中タイマーと、やることカードと、1日の記録">
+<meta property="og:description" content="No Ads. No Subscriptions. Just Tools. 🐾">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>">
+<style>
+:root{--E:cubic-bezier(.22,1,.36,1);--bg:#faf5ea;--card:#fffdf7;--ink:#3b2f24;--sub:#7a6a58;--acc:#8a5a3c;--accink:#fff;--rest:#6fa86a;--line:#e8dcc4;--track:#ece3d2}
+body.kaisei{--bg:#f2f8fc;--card:#fff;--ink:#1c2b36;--sub:#5d7180;--acc:#0090b8;--accink:#fff;--rest:#3fbf9a;--line:#d6e6f0;--track:#dceef5}
+body.yasashii{--bg:#faf5ea;--card:#fffdf7;--ink:#3b2f24;--sub:#7a6a58;--acc:#8a5a3c;--accink:#fff;--rest:#6fa86a;--line:#e8dcc4;--track:#ece3d2}
+body.shinryoku{--bg:#f3f8f0;--card:#fff;--ink:#24331f;--sub:#5f7357;--acc:#4f8a3a;--accink:#fff;--rest:#3d7a8a;--line:#d5e6cc;--track:#dfeada}
+body.hoshi{--bg:#0e1630;--card:#17213f;--ink:#e6e9f5;--sub:#9aa3c4;--acc:#e6c46a;--accink:#1a1a2e;--rest:#8fb4ff;--line:#2a3660;--track:#243055}
+body.yugure{--bg:#221722;--card:#2e1f2b;--ink:#f2e6e0;--sub:#b8a19c;--acc:#e0915a;--accink:#221722;--rest:#c9a0e0;--line:#4a3242;--track:#3d2a38}
+body.hotaru{--bg:#0a0a0a;--card:#141414;--ink:#e8e8e8;--sub:#9a9a9a;--acc:#39ff14;--accink:#0a0a0a;--rest:#00d4ff;--line:#2a2a2a;--track:#222}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:17px;transition:background .6s var(--E),color .6s var(--E)}
+.wrap{max-width:760px;margin:0 auto;padding:14px 18px 40px}
+.hdr{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+a{color:inherit}
+.home,.pill{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;cursor:pointer}
+.hero{text-align:center;margin:10px 0 6px}
+.hero .ic{font-size:46px}
+.hero h1{margin:4px 0;font-size:26px}
+.lead{color:var(--sub);font-size:15px;line-height:1.8}
+.tag{font:12px 'Courier New',monospace;letter-spacing:2px;color:var(--sub);margin-top:6px}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;max-width:560px;margin:16px auto 0}
+.tcap{grid-column:1/-1;font-size:13px;color:var(--sub);padding-left:4px}
+.btn{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer;padding:0 14px;transition:transform .35s var(--E),border-color .3s,box-shadow .35s var(--E),background .4s}
+.btn:hover{border-color:var(--acc);transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.btn.on{border:2px solid var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent);font-weight:bold}
+.btn:focus-visible,.home:focus-visible,.pill:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:18px 0}
+.mode{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.mode .btn{min-width:130px}
+.dial{position:relative;width:min(340px,82vw);aspect-ratio:1;margin:18px auto 6px}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .tr{fill:none;stroke:var(--track);stroke-width:14}
+.dial .pr{fill:none;stroke:var(--acc);stroke-width:14;stroke-linecap:round;transition:stroke .6s var(--E)}
+body.resting .dial .pr{stroke:var(--rest)}
+.dial .hand{position:absolute;inset:0;pointer-events:none}
+.dial .dot{position:absolute;left:50%;top:0;width:18px;height:18px;margin:-2px 0 0 -9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--card)}
+body.resting .dial .dot{background:var(--rest)}
+.dial .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.time{font:bold clamp(46px,13vw,74px) 'Courier New',monospace;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.ph{font-size:16px;color:var(--sub);margin-top:4px}
+.tomatoes{text-align:center;font-size:24px;letter-spacing:4px;min-height:34px}
+.tcount{text-align:center;color:var(--sub);font-size:14px}
+.ctl{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+.ctl .main{min-height:64px;min-width:190px;font-size:20px;font-weight:bold;background:var(--acc);color:var(--accink);border-color:var(--acc)}
+body.resting .ctl .main{background:var(--rest);border-color:var(--rest)}
+.ctl .btn{min-width:120px}
+.keys{text-align:center;color:var(--sub);font-size:13px;margin-top:12px}
+h2{font-size:19px;margin:0 0 12px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.set label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--sub)}
+.num{display:flex;align-items:center;gap:8px}
+.num .btn{min-width:52px;padding:0;font-size:22px}
+.num output{min-width:56px;text-align:center;font:bold 22px 'Courier New',monospace;color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.note{color:var(--sub);font-size:14px;line-height:1.8}
+footer{text-align:center;margin-top:24px;color:var(--sub);font-size:13px;line-height:1.9}
+.story{max-width:560px;margin:0 auto 12px}
+.links a{margin:0 6px;text-decoration:none}
+.coffee{display:inline-block;margin-top:10px;padding:9px 20px;border-radius:20px;border:1px solid var(--line);text-decoration:none}
+.back{position:fixed;left:14px;bottom:14px}
+.mask{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;pointer-events:none;transition:opacity .45s var(--E);z-index:20}
+.mask.show{opacity:1;pointer-events:auto}
+.dlg{width:min(520px,100%);max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;transform:translateY(12px);transition:transform .5s var(--E)}
+.mask.show .dlg{transform:none}
+.dlg h3{font-size:16px;margin:10px 0 6px}
+.dlg ul{margin:0;padding-left:20px;font-size:14px;line-height:1.8;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 20px;opacity:0;transition:opacity .6s var(--E),transform .6s var(--E);z-index:30;font-size:16px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.kb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.kb{grid-template-columns:1fr}}
+.col{background:color-mix(in srgb,var(--bg) 60%,var(--card));border:1px solid var(--line);border-radius:16px;padding:12px;min-height:120px;transition:border-color .3s,box-shadow .3s}
+.col.over{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.col h3{margin:2px 4px 10px;font-size:16px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--sub);font-weight:normal}
+.tk{position:relative;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--tc,var(--acc));border-radius:12px;padding:10px 10px 10px 12px;margin-bottom:10px;cursor:grab;opacity:0;transform:translateY(8px);animation:tin .5s var(--E) forwards}
+@keyframes tin{to{opacity:1;transform:none}}
+.tk.dragging{opacity:.45}
+.tk .tt{font-size:16px;line-height:1.5;word-break:break-word}
+.tk .tg2{font-size:12px;color:var(--sub);margin-top:2px}
+.tk .tb{display:flex;gap:8px;margin-top:8px}
+.tk .tb .btn{min-height:48px;min-width:48px;padding:0 10px;font-size:15px}
+.tk .tb .mv{flex:1;font-weight:bold}
+.tk.done .tt{color:var(--sub)}
+.add{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.add input{flex:1;min-width:200px;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;padding:0 14px}
+.add input:focus{outline:3px solid var(--acc);outline-offset:2px}
+.chipsel{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chipsel .btn{min-height:48px}
+.otsu{position:absolute;right:10px;top:8px;font-size:13px;color:var(--acc);animation:ot 2.4s var(--E) forwards}
+@keyframes ot{0%{opacity:0;transform:translateY(6px)}20%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+
+.tk .live{font:bold 14px 'Courier New',monospace;color:var(--acc);margin-top:4px}
+.tk .live.pz{color:var(--sub)}
+.tk .tom{font-size:13px;letter-spacing:2px}
+.marks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.marks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.marks .btn{min-height:56px}
+.dnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 10px}
+.dnav .btn{min-width:56px}
+.dnav b{min-width:170px;text-align:center;font-size:17px}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:'';position:absolute;left:62px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{display:flex;align-items:center;gap:12px;padding:8px 0;opacity:0;transform:translateY(6px);animation:tin .5s var(--E) forwards}
+.tl .tm{width:50px;text-align:right;font:bold 14px 'Courier New',monospace;color:var(--sub);flex:none}
+.tl .dt{width:12px;height:12px;border-radius:50%;background:var(--tc,var(--acc));flex:none;margin:0 3px;box-shadow:0 0 0 3px var(--card)}
+.tl .bd{flex:1;min-width:0;line-height:1.5}
+.tl .bd small{display:block;color:var(--sub);font-size:13px}
+.tl .btn{min-width:48px;min-height:48px;padding:0}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.sum span{border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:10px;padding:6px 10px;font-size:14px}
+.io{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.empty{color:var(--sub);text-align:center;padding:16px;font-size:14px}
+
+.lay{display:none;justify-content:center;align-items:center;gap:12px;margin:16px 0 0;color:var(--sub);font-size:14px}
+.lay .btn{min-height:48px}
+@media (min-width:1100px){
+ .lay{display:flex}
+ .wrap{transition:max-width .6s var(--E)}
+ body.two .wrap{max-width:1440px}
+ body.two .cols{display:grid;grid-template-columns:minmax(380px,0.9fr) minmax(0,1.3fr);column-gap:22px;align-items:start}
+ body.two .c-tim{grid-column:1;grid-row:1 / span 3;position:sticky;top:12px;margin-top:18px}
+ body.two .c-kb{grid-column:2;grid-row:1}
+ body.two .c-rec{grid-column:2;grid-row:2}
+ body.two .c-set{grid-column:2;grid-row:3}
+ body.two .c-tim .ctl .main{min-width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:520px){.tgrid{gap:8px}.btn{font-size:14px;padding:0 6px}.ctl .main{min-width:100%}}
+</style>
+</head>
+<body class="yasashii">
+<div class="wrap">
+<header class="hdr">
+<a class="home" href="../">← Meridi Tools</a>
+<span class="sp"></span>
+<button class="pill" id="ver">v1.0.0</button>
+</header>
+
+<section class="hero">
+<div class="ic">🍅</div>
+<h1>MeridiFocus</h1>
+<div class="lead">25分集中して、5分休む。<br>4回くり返したら、少し長めに休む。静かなタイマーです。</div>
+<div class="tag">No Ads. No Subscriptions. Just Tools.</div>
+<div class="tgrid" id="themes" role="group" aria-label="テーマ"></div>
+</section>
+
+<div class="lay" id="lay" role="group" aria-label="並べ方"><span>🖥 並べ方</span><button class="btn" id="lay1">▭ 1列</button><button class="btn" id="lay2">◫ 2列（タイマーを横に）</button></div>
+<div class="cols" id="cols">
+<div class="card c-tim">
+<div class="mode" role="group" aria-label="いまの時間">
+ <button class="btn" id="mF" data-m="focus">🍅 集中</button>
+ <button class="btn" id="mS" data-m="short">☕ 休憩</button>
+ <button class="btn" id="mL" data-m="long">🌙 長めの休憩</button>
+</div>
+<div class="dial">
+ <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="tr" cx="100" cy="100" r="88"/><circle class="pr" id="ring" cx="100" cy="100" r="88"/></svg>
+ <div class="hand" id="hand"><div class="dot"></div></div>
+ <div class="mid"><div class="time" id="time" role="timer" aria-live="off">25:00</div><div class="ph" id="ph">集中</div></div>
+</div>
+<div class="tomatoes" id="tom" aria-label="今日の集中の回数"></div>
+<div class="tcount" id="tcount"></div>
+<div class="ctl">
+ <button class="btn main" id="go">▶ はじめる</button>
+ <button class="btn" id="skip">⏭ 次へ</button>
+ <button class="btn" id="reset">↺ 最初から</button>
+</div>
+<div class="keys">⌨️ スペース：はじめる／とめる　N：次へ　R：最初から</div>
+</div>
+
+<div class="card c-kb">
+<h2>🗂 やることカード</h2>
+<div class="add"><input id="tIn" maxlength="60" placeholder="例：README を直す（Enter で足す）" aria-label="やること"><button class="btn main" id="tAdd" style="min-width:120px;background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:bold">＋ 足す</button></div>
+<div class="chipsel" id="tagSel" role="group" aria-label="色分け"></div>
+<div class="kb" id="kb"></div>
+<p class="note">➡️ カードの大きな「→」で次の列へ。ドラッグでも動かせます。<br>🔒 カードはこの端末の中だけに保存されます。</p>
+</div>
+
+<div class="card c-rec">
+<h2>🔐 記録</h2>
+<p class="note" style="margin-top:0">📌 ボタンを押すと、その時刻が今日の流れに残ります。<br>🍚 ごはん・☕ 休けい・🛁 おふろ・😴 ねる は、もう一度押すと「おわり」の時刻も残ります。作業の記録中なら、そのあいだは自動でひと休みにします。</p>
+<div class="marks" id="marks"></div>
+<div class="dnav"><button class="btn" id="dPrev" aria-label="前の日">◀</button><b id="dLab"></b><button class="btn" id="dNext" aria-label="次の日">▶</button></div>
+<div class="sum" id="sum"></div>
+<ul class="tl" id="tl"></ul>
+<div class="io">
+ <button class="btn" id="xJson">💾 まるごと保存（JSON）</button>
+ <button class="btn" id="xCsv">📊 表で書き出す（CSV）</button>
+ <button class="btn" id="xLoad">📂 保存したファイルを読み込む</button>
+ <input type="file" id="xFile" accept=".json,application/json" hidden>
+</div>
+<p class="note">💾 JSON は、このツールにもう一度読み込めます。📊 CSV は Excel で開けます（文字化けしない形）。<br>🔒 記録はこの端末の中だけに保存され、どこにも送りません。</p>
+</div>
+
+<div class="card c-set">
+<h2>⚙️ 時間と音</h2>
+<div class="set">
+ <label>🍅 集中（分）<div class="num"><button class="btn" data-k="focus" data-d="-5" aria-label="集中を5分へらす">−</button><output id="vfocus"></output><button class="btn" data-k="focus" data-d="5" aria-label="集中を5分ふやす">＋</button></div></label>
+ <label>☕ 休憩（分）<div class="num"><button class="btn" data-k="short" data-d="-1" aria-label="休憩を1分へらす">−</button><output id="vshort"></output><button class="btn" data-k="short" data-d="1" aria-label="休憩を1分ふやす">＋</button></div></label>
+ <label>🌙 長めの休憩（分）<div class="num"><button class="btn" data-k="long" data-d="-5" aria-label="長めの休憩を5分へらす">−</button><output id="vlong"></output><button class="btn" data-k="long" data-d="5" aria-label="長めの休憩を5分ふやす">＋</button></div></label>
+ <label>🔁 長めの休憩まで（回）<div class="num"><button class="btn" data-k="every" data-d="-1" aria-label="回数をへらす">−</button><output id="vevery"></output><button class="btn" data-k="every" data-d="1" aria-label="回数をふやす">＋</button></div></label>
+</div>
+<div class="row">
+ <button class="btn" id="snd">🔔 終わりの音：小さめ</button>
+ <button class="btn" id="auto">⏩ 次も自動ではじめる：しない</button>
+ <button class="btn" id="dflt">↩ 25・5・15・4 に戻す</button>
+</div>
+<p class="note">🔕 音は「小さめ／とても小さい／なし」から選べます。画面がピカッと光ることはありません。<br>⏱ 別のタブを見ていても、時間はずれません（時計の時刻で数えています）。<br>🔒 設定と今日の 🍅 の数は、この端末の中だけに保存され、どこにも送りません。</p>
+</div>
+
+</div>
+<footer>
+<div class="story">🍅 自分の作業の区切りをつけたくて、実際の暮らしをもとに、AI と一緒に試行錯誤して作りました。<br>タイマー・やることカード・1日の記録が、そろいました。<div>Built from real life, together with AI — trial and error, one fix at a time.</div></div>
+<div class="links"><a href="https://meridibrand.com/tools/">🧰 Meridi Tools</a><a href="https://meridibrand.com/">🏠 Meridi Brand</a><a href="https://github.com/meridi-support/meridi-square/discussions" target="_blank" rel="noopener">💬 Feedback</a><a href="mailto:meridisupport@gmail.com">✉️ Contact</a></div>
+<a class="coffee" href="https://buymeacoffee.com/meridius" target="_blank" rel="noopener">☕ Buy Me a Coffee</a>
+<div>No Ads. No Subscriptions. Just Tools.</div>
+<div>© 2026 Meridi Brand · MeridiFocus v1.0.0 · 🐾 Built by one person and three cats</div>
+</footer>
+</div>
+<a class="home back" href="../">← Meridi Tools</a>
+
+<div class="mask" id="clm"><div class="dlg" role="dialog" aria-label="更新の記録">
+<div style="display:flex;align-items:center;gap:10px"><b>🍅 MeridiFocus</b><span style="flex:1;color:var(--sub);font-size:14px">更新の記録</span><button class="btn" id="clx" aria-label="閉じる">✕</button></div>
+<h3>v1.0.0 — 2026年12月23日（はじめての公開 🎉）</h3>
+<ul>
+<li>🍅 25分集中・☕ 5分休憩、4回くり返したら 🌙 15分の長めの休憩。時間と回数は − ＋ で変えられる</li>
+<li>⭕ 残り時間が、まるい線と点でヌルヌル減っていく。ほかのタブにいても時間が進み、終わりの音が鳴る</li>
+<li>🔔 終わりの音は小さめ（とても小さい・なしも）。画面がピカッと光ることはない</li>
+<li>🗂 やることカード：📝 やること／🔨 やっている／✅ 終わった。大きな「→」で次の列へ（ドラッグでも）。色分けは 🐾 Meridi・🏠 家のこと・💼 仕事・🌱 そのほか</li>
+<li>🔐 記録：🔨 に動かすと記録が始まり、✅ で止まる。⏸ ひと休みした分は引く。集中が1回終わるたびに 🍅 がたまる</li>
+<li>📌 記録だけのボタン：🍚 ごはん・☕ 休けい・🛁 おふろ・😴 ねる は「はじめ・おわり」、🐈 猫のごはん・🚃 出発・🏠 帰宅・✏️ 自由に書く は時刻だけ</li>
+<li>📜 1日の流れを時刻の順に。◀ ▶ でほかの日も。色分けごとの合計時間</li>
+<li>💾 JSON でまるごと保存・読み込み、📊 CSV で書き出し（Excel で文字化けしない形）</li>
+<li>🖥 パソコンの広い画面では2列（左にタイマー、右にカードと記録）</li>
+<li>🎨 6つのテーマ。Meridi Tools と同じ色で開く。⌨️ キーボードでも操作できる</li>
+<li>🔒 データはこの端末の中だけ。どこにも送りません</li>
+</ul>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const ls = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const KEY = 'meriditools_focus_v1';
+const TH = [['kaisei','☀️ 快晴'],['yasashii','🍵 やさしい'],['shinryoku','🌿 新緑'],['hoshi','🌙 星あかり'],['yugure','🌇 夕暮れ'],['hotaru','✨ 蛍火']];
+const DEF = {focus:25,short:5,long:15,every:4};
+const LIM = {focus:[5,90],short:[1,30],long:[5,60],every:[2,8]};
+const SND = ['小さめ','とても小さい','なし'];
+const today = () => new Date().toLocaleDateString('sv');
+let S = Object.assign({set:{...DEF},snd:0,auto:false,day:today(),done:0,cyc:0}, JSON.parse(ls.get(KEY)||'{}'));
+S.set = Object.assign({...DEF}, S.set);
+if (S.day !== today()) { S.day = today(); S.done = 0; S.cyc = 0; }
+let theme = ls.get('meridi_theme');
+if (!TH.some(x=>x[0]===theme)) theme = 'yasashii';
+let mode = 'focus', running = false, endAt = 0, left = S.set.focus*60000, total = left, raf = 0;
+const save = () => ls.set(KEY, JSON.stringify(S));
+const PH = {focus:'🍅 集中',short:'☕ 休憩',long:'🌙 長めの休憩'};
+const R = 88, C = 2*Math.PI*R; $('ring').style.strokeDasharray = C;
+
+function themes(){
+  const g = $('themes');
+  g.innerHTML = '<span class="tcap">☀ 明るい</span>' + TH.slice(0,3).map(b).join('') + '<span class="tcap">🌙 暗い</span>' + TH.slice(3).map(b).join('');
+  function b(x){ return `<button class="btn${x[0]===theme?' on':''}" data-th="${x[0]}" aria-pressed="${x[0]===theme}">${x[1]}</button>`; }
+  TH.forEach(x=>document.body.classList.toggle(x[0], x[0]===theme));
+}
+$('themes').addEventListener('click', e => { const t = e.target.closest('[data-th]'); if(!t) return; theme = t.dataset.th; ls.set('meridi_theme', theme); themes(); document.querySelector(`[data-th="${theme}"]`).focus(); });
+
+const fmt = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+function paint(){
+  const ms = running ? endAt - Date.now() : left;
+  const f = Math.max(0, Math.min(1, ms/total));
+  $('ring').style.strokeDashoffset = C*(1-f);
+  $('hand').style.transform = `rotate(${(1-f)*360}deg)`;
+  const tx = fmt(ms);
+  if ($('time').textContent !== tx) { $('time').textContent = tx; document.title = (running ? tx + ' ' : '') + 'MeridiFocus'; }
+  if (running && ms <= 0) return finish();
+  if (running) raf = requestAnimationFrame(paint);
+}
+function ui(){
+  document.body.classList.toggle('resting', mode !== 'focus');
+  [['mF','focus'],['mS','short'],['mL','long']].forEach(([id,m])=>{ $(id).classList.toggle('on', m===mode); $(id).setAttribute('aria-pressed', m===mode); });
+  $('ph').textContent = PH[mode];
+  $('go').textContent = running ? '⏸ とめる' : (left < total ? '▶ つづける' : '▶ はじめる');
+  $('tom').textContent = '🍅'.repeat(Math.min(S.done, 24)) + (S.done > 24 ? ' …' : '');
+  $('tcount').textContent = S.done ? `今日の集中：${S.done} 回（長めの休憩まで あと ${S.set.every - (S.cyc % S.set.every)} 回）` : `長めの休憩まで：${S.set.every} 回`;
+  ['focus','short','long','every'].forEach(k=>$('v'+k).textContent = S.set[k]);
+  $('snd').textContent = '🔔 終わりの音：' + SND[S.snd];
+  $('auto').textContent = '⏩ 次も自動ではじめる：' + (S.auto ? 'する' : 'しない');
+}
+function setMode(m, keep){
+  cancelAnimationFrame(raf); running = false; mode = m;
+  total = left = S.set[m]*60000; ui(); paint();
+  if (keep) start();
+}
+function start(){ if (running) return; running = true; endAt = Date.now() + left; ui(); raf = requestAnimationFrame(paint); }
+function pause(){ if (!running) return; left = Math.max(0, endAt - Date.now()); running = false; cancelAnimationFrame(raf); ui(); paint(); }
+function next(counted){
+  let m;
+  if (mode === 'focus') {
+    if (counted) { S.done++; S.cyc++; save(); try{ recTomato(); }catch(e){} }
+    m = (S.cyc > 0 && S.cyc % S.set.every === 0 && counted) ? 'long' : 'short';
+  } else m = 'focus';
+  setMode(m, counted && S.auto);
+}
+function finish(){
+  running = false; left = 0; paint(); chime();
+  const msg = mode === 'focus' ? '🍅 おつかれさまでした。ひと休みしましょう' : '🌱 休憩おわり。また、ゆっくりはじめましょう';
+  toast(msg); next(true);
+}
+let ac;
+function chime(){
+  if (S.snd === 2) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const vol = S.snd === 0 ? 0.08 : 0.03, t0 = ac.currentTime;
+    [523.25, 659.25].forEach((fq,i)=>{
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = fq;
+      g.gain.setValueAtTime(0, t0+i*0.35); g.gain.linearRampToValueAtTime(vol, t0+i*0.35+0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0+i*0.35+1.2);
+      o.connect(g).connect(ac.destination); o.start(t0+i*0.35); o.stop(t0+i*0.35+1.3);
+    });
+  } catch(e){}
+}
+let tt;
+function toast(m){ const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>el.classList.remove('show'), 4200); }
+
+$('go').onclick = () => { if (ac && ac.state === 'suspended') ac.resume(); running ? pause() : start(); };
+$('skip').onclick = () => next(false);
+$('reset').onclick = () => setMode(mode);
+[['mF','focus'],['mS','short'],['mL','long']].forEach(([id,m])=>$(id).onclick = () => setMode(m));
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick = () => {
+  const k = b.dataset.k, [lo,hi] = LIM[k];
+  S.set[k] = Math.max(lo, Math.min(hi, S.set[k] + +b.dataset.d)); save();
+  if (k !== 'every' && k === mode && !running && left === total) setMode(mode); else ui();
+});
+$('snd').onclick = () => { S.snd = (S.snd+1)%3; save(); ui(); if (S.snd !== 2) chime(); };
+$('auto').onclick = () => { S.auto = !S.auto; save(); ui(); };
+$('dflt').onclick = () => { S.set = {...DEF}; save(); if (!running) setMode(mode); else ui(); };
+$('ver').onclick = () => { $('clm').classList.add('show'); setTimeout(()=>$('clx').focus(), 30); };
+$('clx').onclick = () => $('clm').classList.remove('show');
+$('clm').addEventListener('pointerdown', e => { if (e.target === $('clm')) $('clm').classList.remove('show'); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $('clm').classList.remove('show'); return; }
+  if (e.target.closest('input')) return;
+  if (e.target.closest('button,a') && e.key === ' ') return;
+  if (e.key === ' ') { e.preventDefault(); $('go').click(); }
+  else if (e.key === 'n' || e.key === 'N') $('skip').click();
+  else if (e.key === 'r' || e.key === 'R') $('reset').click();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && running) { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); } });
+/* 別のタブにいるときも、1秒ごとにタブの時間を進めて、時間になったら音を鳴らす */
+setInterval(() => {
+  if (!document.hidden || !running) return;
+  const ms = endAt - Date.now();
+  if (ms <= 0) { finish(); document.title = (mode === 'focus' ? '🍅 ' : '☕ ') + 'MeridiFocus'; return; }
+  document.title = fmt(ms) + ' ' + (mode === 'focus' ? '🍅' : '☕') + ' MeridiFocus';
+}, 1000);
+
+/* ---------- 🗂 やることカード ---------- */
+const TAGS=[['meridi','🐾 Meridi','#8a7bd6'],['home','🏠 家のこと','#e0915a'],['work','💼 仕事','#3d9ad6'],['other','🌱 そのほか','#6fa86a']];
+const COLS=[['todo','📝 やること'],['doing','🔨 やっている'],['done','✅ 終わった']];
+const TKEY='meriditools_focus_cards_v1';
+let T=[]; try{ const x=JSON.parse(ls.get(TKEY)||'[]'); if(Array.isArray(x)) T=x; }catch(e){}
+let tagNow='meridi', fresh=null;
+const tsave=()=>ls.set(TKEY,JSON.stringify(T));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function tagUI(){ $('tagSel').innerHTML=TAGS.map(g=>`<button class="btn${g[0]===tagNow?' on':''}" data-tag="${g[0]}" aria-pressed="${g[0]===tagNow}" style="border-left:6px solid ${g[2]}">${g[1]}</button>`).join(''); }
+function kb(){
+  $('kb').innerHTML=COLS.map(([c,n])=>{ const list=T.filter(x=>x.col===c);
+    return `<div class="col" data-col="${c}"><h3>${n}<span>${list.length}</span></h3>${list.map(x=>{ const g=TAGS.find(t=>t[0]===x.tag)||TAGS[3];
+      const mv = c==='todo'?'→ はじめる':c==='doing'?'→ 終わった':'↩ もどす';
+      const on = REC.cur && REC.cur.card===x.id, pz = on && REC.cur.pz;
+      const rec = c==='doing' ? `<button class="btn" data-rec="${x.id}" aria-label="${on?'記録を止める':'記録を始める'}">${on?'■ 止める':'▶ 記録'}</button>${on?`<button class="btn" data-pz="${x.id}" aria-label="${pz?'もどる':'ひと休み'}">${pz?'▶':'⏸'}</button>`:''}` : '';
+      return `<div class="tk${c==='done'?' done':''}" draggable="true" data-id="${x.id}" style="--tc:${g[2]}">${fresh===x.id&&c==='done'?'<span class="otsu">おつかれさま 🍵</span>':''}<div class="tt">${esc(x.t)}</div><div class="tg2">${g[1]}${x.tom?` <span class="tom">${'🍅'.repeat(Math.min(x.tom,12))}</span>`:''}${x.mins?` · ${hm(x.mins*60000)}`:''}</div>${on?`<div class="live${pz?' pz':''}" data-live="${x.id}"></div>`:''}<div class="tb"><button class="btn mv" data-mv="${x.id}">${mv}</button>${rec}<button class="btn" data-del="${x.id}" aria-label="消す">🗑</button></div></div>`; }).join('')}</div>`; }).join('');
+  fresh=null;
+}
+function addT(){ const v=$('tIn').value.trim(); if(!v) return; T.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:v,tag:tagNow,col:'todo',at:Date.now()}); $('tIn').value=''; tsave(); kb(); $('tIn').focus(); }
+function moveT(id,to){ const x=T.find(y=>y.id===id); if(!x) return; const nxt={todo:'doing',doing:'done',done:'todo'}; const was=x.col; x.col=to||nxt[x.col]; if(x.col==='done'){ fresh=id; } if(x.col==='doing'&&was!=='doing') recStart(id); if(x.col!=='doing'&&REC.cur&&REC.cur.card===id) recStop(); tsave(); kb(); const b=document.querySelector(`[data-mv="${id}"]`); if(b) b.focus(); }
+$('tAdd').onclick=addT;
+$('tIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addT(); } });
+$('tagSel').addEventListener('click',e=>{ const b=e.target.closest('[data-tag]'); if(!b) return; tagNow=b.dataset.tag; tagUI(); });
+$('kb').addEventListener('click',e=>{
+  const m=e.target.closest('[data-mv]'); if(m) return moveT(m.dataset.mv);
+  const rc=e.target.closest('[data-rec]'); if(rc){ (REC.cur&&REC.cur.card===rc.dataset.rec)?recStop():recStart(rc.dataset.rec); kb(); return; }
+  const pz=e.target.closest('[data-pz]'); if(pz){ recPause(); kb(); return; }
+  const d=e.target.closest('[data-del]'); if(d){ const x=T.find(y=>y.id===d.dataset.del); if(x && confirm(`「${x.t}」を消しますか？`)){ if(REC.cur&&REC.cur.card===x.id) recStop(); T=T.filter(y=>y!==x); tsave(); kb(); } }
+});
+let dragId=null;
+$('kb').addEventListener('dragstart',e=>{ const c=e.target.closest('.tk'); if(!c) return; dragId=c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+$('kb').addEventListener('dragend',()=>{ dragId=null; document.querySelectorAll('.col.over').forEach(c=>c.classList.remove('over')); });
+$('kb').addEventListener('dragover',e=>{ const c=e.target.closest('.col'); if(!c||!dragId) return; e.preventDefault(); document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over')); c.classList.add('over'); });
+$('kb').addEventListener('drop',e=>{ const c=e.target.closest('.col'); if(!c||!dragId) return; e.preventDefault(); moveT(dragId,c.dataset.col); });
+
+/* ---------- 🔐 記録 ---------- */
+const LKEY='meriditools_focus_log_v1';
+const MARKS=[['🍚','ごはん',1],['☕','休けい',1],['🐈','猫のごはん',0],['🚃','出発',0],['🏠','帰宅',0],['🛁','おふろ',1],['😴','ねる',1],['✏️','自由に書く',0]];
+let REC={log:[],cur:null,act:null}; try{ const x=JSON.parse(ls.get(LKEY)||'null'); if(x&&Array.isArray(x.log)) REC=Object.assign({log:[],cur:null,act:null},x); }catch(e){}
+const rsave=()=>ls.set(LKEY,JSON.stringify(REC));
+const p2=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const hhmm=ts=>{ const d=new Date(ts); return p2(d.getHours())+':'+p2(d.getMinutes()); };
+function hm(ms){ const m=Math.round(ms/60000); return m<60? m+'分' : Math.floor(m/60)+'時間'+(m%60?(m%60)+'分':''); }
+const curMs=()=>{ const c=REC.cur; if(!c) return 0; const now=Date.now(); return now-c.start-c.paused-(c.pz?now-c.pz:0); };
+function recStart(id){ if(REC.cur) recStop(); const x=T.find(y=>y.id===id); if(!x) return; REC.cur={card:id,t:x.t,tag:x.tag,start:Date.now(),paused:0,pz:0,tom:0}; rsave(); }
+function recPause(){ const c=REC.cur; if(!c) return; if(c.pz){ c.paused+=Date.now()-c.pz; c.pz=0; } else c.pz=Date.now(); rsave(); }
+function recStop(){ const c=REC.cur; if(!c) return; if(c.pz){ c.paused+=Date.now()-c.pz; c.pz=0; } const ms=Math.max(0,Date.now()-c.start-c.paused);
+  if(ms>=30000) REC.log.push({id:'r'+Date.now().toString(36),kind:'task',t:c.t,tag:c.tag,start:c.start,end:Date.now(),ms,tom:c.tom||0});
+  const x=T.find(y=>y.id===c.card); if(x){ x.mins=(x.mins||0)+Math.round(ms/60000); tsave(); }
+  REC.cur=null; rsave(); toast('🔐 記録しました：'+c.t+'（'+hm(ms)+'）'); tl(); }
+function recTomato(){ const c=REC.cur; if(!c) return; c.tom=(c.tom||0)+1; const x=T.find(y=>y.id===c.card); if(x){ x.tom=(x.tom||0)+1; tsave(); } rsave(); kb(); }
+function markUI(){ $('marks').innerHTML=MARKS.map((m,i)=>{ const on=REC.act&&REC.act.i===i; return `<button class="btn${on?' on':''}" data-mk="${i}" aria-pressed="${on}">${m[0]} ${on?m[1]+'中… おわる':m[1]}</button>`; }).join(''); }
+function endAct(){ const a=REC.act; if(!a) return; const x=REC.log.find(y=>y.id===a.id); if(x){ x.end=Date.now(); x.ms=x.end-x.start; }
+  if(a.autoPz && REC.cur && REC.cur.pz) recPause(); REC.act=null; rsave(); if(x) toast('📌 '+hhmm(x.end)+' '+x.t+' おわり（'+hm(x.ms)+'）'); }
+function mark(i){
+  if(REC.act && REC.act.i===i){ endAct(); markUI(); tl(); kb(); return; }
+  let [ic,nm,dur]=MARKS[i]; if(nm==='自由に書く'){ const v=prompt('何を記録しますか？（30文字まで）',''); if(!v||!v.trim()) return; nm=v.trim().slice(0,30); }
+  const now=Date.now();
+  if(dur){ if(REC.act) endAct(); const id='m'+now.toString(36); REC.log.push({id,kind:'mark',dur:1,t:ic+' '+nm,start:now});
+    let autoPz=false; if(REC.cur && !REC.cur.pz){ recPause(); autoPz=true; }
+    REC.act={i,id,autoPz}; rsave(); toast('📌 '+hhmm(now)+' '+ic+' '+nm+' はじめ'+(autoPz?'（作業の記録はひと休み）':'')); }
+  else { REC.log.push({id:'m'+now.toString(36),kind:'mark',t:ic+' '+nm,start:now}); rsave(); toast('📌 '+hhmm(now)+' '+ic+' '+nm); }
+  view=dkey(new Date()); markUI(); tl(); kb(); }
+markUI();
+$('marks').addEventListener('click',e=>{ const b=e.target.closest('[data-mk]'); if(b) mark(+b.dataset.mk); });
+let view=dkey(new Date());
+function shift(n){ const d=new Date(view+'T12:00:00'); d.setDate(d.getDate()+n); view=dkey(d); tl(); }
+$('dPrev').onclick=()=>shift(-1); $('dNext').onclick=()=>shift(1);
+function tl(){
+  const W='日月火水木金土', d=new Date(view+'T12:00:00'), today=dkey(new Date())===view;
+  $('dLab').textContent=(today?'今日 ':'')+(d.getMonth()+1)+'月'+d.getDate()+'日（'+W[d.getDay()]+'）';
+  $('dNext').disabled = today;
+  const items=REC.log.filter(x=>dkey(new Date(x.start))===view).sort((a,b)=>a.start-b.start);
+  const tot={}; items.filter(x=>x.kind==='task').forEach(x=>tot[x.tag]=(tot[x.tag]||0)+x.ms);
+  const tomTot=items.reduce((s,x)=>s+(x.tom||0),0);
+  const dt={}; items.filter(x=>x.dur&&x.end).forEach(x=>dt[x.t]=(dt[x.t]||0)+x.ms);
+  $('sum').innerHTML=Object.keys(tot).map(k=>{ const g=TAGS.find(t=>t[0]===k)||TAGS[3]; return `<span style="--tc:${g[2]}">${g[1]} ${hm(tot[k])}</span>`; }).join('')+Object.keys(dt).map(k=>`<span style="--tc:var(--sub)">${esc(k)} ${hm(dt[k])}</span>`).join('')+(tomTot?`<span style="--tc:#e0605a">🍅 ${tomTot}</span>`:'');
+  $('tl').innerHTML = items.length ? items.map(x=>{ const g=x.kind==='task'?(TAGS.find(t=>t[0]===x.tag)||TAGS[3]):null;
+    const body = x.kind==='task' ? `${esc(x.t)}<small>${hhmm(x.start)}–${hhmm(x.end)} · ${hm(x.ms)}${x.tom?' · '+'🍅'.repeat(Math.min(x.tom,12)):''} · ${g[1]}</small>` : x.dur ? `${esc(x.t)}<small>${hhmm(x.start)}–${x.end?hhmm(x.end):'いま'} · ${x.end?hm(x.ms):'つづいています'}</small>` : esc(x.t);
+    return `<li style="--tc:${g?g[2]:'var(--sub)'}"><span class="tm">${hhmm(x.start)}</span><span class="dt"></span><span class="bd">${body}</span><button class="btn" data-rd="${x.id}" aria-label="この記録を消す">🗑</button></li>`; }).join('')
+    : `<li class="empty" style="opacity:1;animation:none">${today?'まだ記録はありません。カードを 🔨 やっている に動かすか、上のボタンを押してみてください':'この日の記録はありません'}</li>`;
+}
+$('tl').addEventListener('click',e=>{ const b=e.target.closest('[data-rd]'); if(!b) return; const x=REC.log.find(y=>y.id===b.dataset.rd); if(x&&confirm(`「${x.t}」の記録を消しますか？\n消したあとは元に戻せません`)){ REC.log=REC.log.filter(y=>y!==x); rsave(); tl(); } });
+setInterval(()=>{ if(REC.act && Date.now()%30000<1000) tl(); if(!REC.cur) return; const el=document.querySelector(`[data-live="${REC.cur.card}"]`); if(el) el.textContent=(REC.cur.pz?'⏸ ひと休み中 · ':'🔴 記録中 · ')+hm(curMs())+(REC.cur.tom?' · '+'🍅'.repeat(REC.cur.tom):''); },1000);
+/* 書き出し・読み込み */
+function dl(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
+const stamp=()=>{ const d=new Date(); return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes()); };
+$('xJson').onclick=()=>{ dl('meridi_focus_'+stamp()+'.json',JSON.stringify({app:'MeridiFocus',v:1,saved:new Date().toISOString(),settings:S,cards:T,log:REC.log},null,2),'application/json'); toast('💾 まるごと保存しました'); };
+$('xCsv').onclick=()=>{ const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  const rows=[['日付','始め','終わり','分','種類','内容','色分け','集中の回数']].concat(REC.log.slice().sort((a,b)=>a.start-b.start).map(x=>{ const g=TAGS.find(t=>t[0]===x.tag); return [dkey(new Date(x.start)),hhmm(x.start),x.end?hhmm(x.end):'',x.ms?Math.round(x.ms/60000):'',x.kind==='task'?'作業':(x.dur?'ひと区切り':'できごと'),x.t,g?g[1]:'',x.tom||'']; }));
+  dl('meridi_focus_'+stamp()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv'); toast('📊 CSV を書き出しました'); };
+$('xLoad').onclick=()=>$('xFile').click();
+$('xFile').onchange=e=>{ const file=e.target.files[0]; if(!file) return; const rd=new FileReader(); rd.onload=()=>{ try{ const x=JSON.parse(rd.result); if(x.app!=='MeridiFocus') throw 0;
+    if(!confirm('保存したファイルを読み込みますか？\n今のカードと記録は、ファイルの中身に入れかわります。\n先に「💾 まるごと保存」をしておくと安心です')) return;
+    if(x.settings) { S=Object.assign(S,x.settings); save(); } T=Array.isArray(x.cards)?x.cards:[]; REC={log:Array.isArray(x.log)?x.log:[],cur:null,act:null}; tsave(); rsave(); kb(); tl(); setMode('focus'); toast('📂 読み込みました');
+  }catch(err){ alert('このファイルは読み込めませんでした（MeridiFocus で保存した JSON を選んでください）'); } e.target.value=''; }; rd.readAsText(file); };
+
+/* ---------- 🖥 並べ方（広い画面だけ） ---------- */
+let lay = ls.get('meriditools_focus_lay') === '1' ? 1 : 2;
+function setLay(n){ lay = n; document.body.classList.toggle('two', n === 2); ['lay1','lay2'].forEach((id,i)=>{ const b=$(id); b.classList.toggle('on', n===i+1); b.setAttribute('aria-pressed', n===i+1); }); ls.set('meriditools_focus_lay', String(n)); }
+$('lay1').onclick = () => setLay(1); $('lay2').onclick = () => setLay(2);
+setLay(lay);
+tagUI(); kb(); tl();
+themes(); setMode('focus');
+})();
+</script>
+<script data-goatcounter="https://meridibrand.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
