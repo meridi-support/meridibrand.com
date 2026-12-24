@@ -24,7 +24,7 @@ Every tool is a vessel. What you fill it with is up to you.
 |------|-------------|-------|-----------|
 | 📅 **MeridiMeet** | Multi-Timezone Scheduler with Firebase sync — show-my-time view & add to calendar | **Free** | [meridibrand.com/meet](https://meridibrand.com/meet) |
 | 🐾🪄 **MeridiLingo** | 1,000+ expressions & AI prompts, with 💡 trivia on every card — Language Evolution Explorer | **Free** | [meridibrand.com/lingo](https://meridibrand.com/lingo) |
-| 💻 **MeridiSync** | Offline text expander for Windows — v1.0.3 | ¥1,000 / &#36;8 | [meridibrand.com/sync](https://meridibrand.com/sync) |
+| 🐾 **MeridiSync** | Offline text expander for Windows — v1.1.0 · 3 themes & big buttons | ¥1,000 / &#36;8 | [meridibrand.com/sync](https://meridibrand.com/sync) |
 | 🌌 **MeridiStars** | Planetarium — 88 constellations, 150 deep-sky objects, camera mode, 🎬 a sky show, 💥 the Big Bang, ⭐ the life of a star & a journey to the black hole | **Free** | [meridibrand.com/stars](https://meridibrand.com/stars) |
 | ☁️ **MeridiSkies** | Sky & weather explorer — 🎬 a sky journey to 16 km, realistic aurora, kinds of lightning, clouds, sky colors & an 11-tab lab | **Free** | [meridibrand.com/skies](https://meridibrand.com/skies) |
 | 🪨 **MeridiGround** | From the sky to Earth's core — rock layers, volcanoes, plate tectonics, 11 world stages & 🎬 a journey to the centre | **Free** | [meridibrand.com/ground](https://meridibrand.com/ground) |
@@ -55,7 +55,7 @@ Every tool is a vessel. What you fill it with is up to you.
 | [meridibrand.com](https://github.com/meridi-support/meridibrand.com) | 🌐 Official website — you are here |
 | [meridimeet](https://github.com/meridi-support/meridimeet) | 📅 MeridiMeet — Multi-Timezone Scheduler |
 | [meridilingo](https://github.com/meridi-support/meridilingo) | 🐾🪄 MeridiLingo — Language Evolution Explorer |
-| [meridisync-demo](https://github.com/meridi-support/meridisync-demo) | 💻 MeridiSync — Free demo |
+| [meridisync-demo](https://github.com/meridi-support/meridisync-demo) | 🐾 MeridiSync — Free demo |
 | [meridistars](https://github.com/meridi-support/meridistars) | 🌌 MeridiStars — Browser Planetarium |
 | [meridiskies](https://github.com/meridi-support/meridiskies) | ☁️ MeridiSkies — Sky & Weather Explorer |
 | [meridiground](https://github.com/meridi-support/meridiground) | 🪨 MeridiGround — From the Sky to Earth's Core |
