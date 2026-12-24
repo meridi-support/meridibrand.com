@@ -239,6 +239,28 @@ body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--i
 .slot-hint{font-size:0.72rem;color:#888;margin-top:6px}
 body.th .slot-hint{color:var(--sub)}
 @media (prefers-reduced-motion:reduce){.slot-line{animation:none}.slot-line.bye{transition:none}}
+
+/* v2.3.0: 📍 場所の候補 */
+.place-box summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:6px;font-weight:bold;list-style:none;border-radius:8px}
+.place-box summary::-webkit-details-marker{display:none}
+.place-box summary::before{content:"▸";display:inline-block;transition:transform .25s ease}
+.place-box[open] summary::before{transform:rotate(90deg)}
+.place-box summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.place-opt{font-weight:normal;font-size:0.8rem;opacity:.75}
+.place-hint{font-size:0.75rem;color:#888;margin:2px 0 6px;line-height:1.5}
+body.th .place-hint{color:var(--sub)}
+.place-inp{flex:1;min-height:48px;font-size:1rem;margin:0 !important;box-sizing:border-box}
+.place-box[open] #placeList{animation:slotIn .28s cubic-bezier(.2,.8,.2,1)}
+.place-head{margin:14px 0 4px;font-size:0.85rem;font-weight:bold;opacity:.9}
+.place-sep td{font-size:0.85rem;font-weight:bold;text-align:left !important;padding:8px 10px !important;background:#111;color:#00ff00 !important;letter-spacing:1px}
+body.th .place-sep td{background:var(--chip);color:var(--acc) !important}
+.summary-table tbody.grp{border:2px solid #00ff00}
+body.th .summary-table tbody.grp{border-color:var(--acc)}
+.summary-table tbody.grp-gap td{height:10px;padding:0 !important;border:none !important;background:transparent !important}
+.ans-grp{border:2px solid #00ff00;border-radius:10px;padding:6px 8px 4px;margin:10px 0;animation:slotIn .3s cubic-bezier(.2,.8,.2,1)}
+body.th .ans-grp{border-color:var(--acc)}
+.ans-grp .place-head{margin:2px 2px 6px;color:#00ff00}
+body.th .ans-grp .place-head{color:var(--acc)}
 </style>
 
     <!-- Firebase SDK (CDN) -->
@@ -358,6 +380,15 @@ body.th .slot-hint{color:var(--sub)}
             <button class="add-btn slot-add" onclick="addTimeSlot(true)">＋ Add Time Slot / 時間帯を追加</button>
             <div class="slot-hint">💡 候補の時間が増えたら「＋」で足せます / Add more times with ＋</div>
         </div>
+        <!-- v2.3.0: 📍 場所の候補（なくてもOK） -->
+        <div class="section">
+            <details class="place-box" id="placeBox">
+                <summary>📍 Places / 場所の候補 <span class="place-opt">（なくてもOK / optional）</span></summary>
+                <div class="place-hint">候補の場所を入れると、みんなが ⭕🔺✖️ で答えられます（5つまで・40文字まで）<br>Add up to 5 places — everyone can answer ⭕🔺✖️ for each.</div>
+                <div id="placeList"></div>
+                <button class="add-btn slot-add" id="placeAddBtn" onclick="addPlace(true)">＋ Add Place / 場所を追加</button>
+            </details>
+        </div>
         <div class="section">
             <label>🌐 Category / カテゴリ:</label>
             <select id="eventCategory" onchange="toggleCustomCategory()">
@@ -438,9 +469,9 @@ body.th .slot-hint{color:var(--sub)}
         </div>
     </div>
 
-    <!-- Footer (v2.2.0) -->
+    <!-- Footer (v2.3.0) -->
     <div class="premium-ad-bar">
-        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.2.0</span> |
+        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.3.0</span> |
         <span class="ad-tag">▲ Presented by</span> |
         🌐 <a href="https://meridibrand.com" target="_blank">Meridi Brand</a> ·
         📖 <a href="https://meridibrand.com/lingo" target="_blank">MeridiLingo</a> ·
@@ -578,6 +609,46 @@ body.th .slot-hint{color:var(--sub)}
             refreshSlotRm();
             if (focusNew) sel.focus();
         }
+        // v2.3.0: 📍 場所の欄（最初は1つ・＋で5つまで）
+        var MAX_PLACES = 5;
+        function addPlace(focusNew) {
+            var list = document.getElementById('placeList');
+            if (list.children.length >= MAX_PLACES) return;
+            var row = document.createElement('div');
+            row.className = 'slot-line';
+            var inp = document.createElement('input');
+            inp.type = 'text'; inp.maxLength = 40; inp.className = 'place-inp';
+            inp.placeholder = isJapanese ? '例：川崎のフットサル場' : 'e.g. Kawasaki futsal court';
+            inp.setAttribute('aria-label', isJapanese ? '場所' : 'Place');
+            inp.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (inp.value.trim() && list.lastElementChild === row) addPlace(true); }
+            });
+            var rm = document.createElement('button');
+            rm.textContent = '✕'; rm.className = 'add-btn slot-rm';
+            rm.setAttribute('aria-label', isJapanese ? 'この場所を消す' : 'Remove this place');
+            rm.onclick = function () { row.classList.add('bye'); setTimeout(function () { row.remove(); refreshPlaceUI(); }, 220); };
+            row.appendChild(inp); row.appendChild(rm); list.appendChild(row);
+            refreshPlaceUI();
+            if (focusNew) inp.focus();
+        }
+        function refreshPlaceUI() {
+            var rows = document.querySelectorAll('#placeList .slot-line');
+            rows.forEach(function (r) { r.querySelector('.slot-rm').style.visibility = rows.length > 1 ? 'visible' : 'hidden'; });
+            var b = document.getElementById('placeAddBtn'); if (b) b.style.display = rows.length >= MAX_PLACES ? 'none' : '';
+        }
+        function getPlaces() {
+            var out = [];
+            document.querySelectorAll('#placeList .place-inp').forEach(function (i) {
+                var v = i.value.trim().slice(0, 40);
+                if (v && out.indexOf(v) < 0 && out.length < MAX_PLACES) out.push(v);
+            });
+            return out;
+        }
+        (function () {
+            var pb = document.getElementById('placeBox');
+            if (pb) pb.addEventListener('toggle', function () { if (pb.open && !document.querySelector('#placeList .slot-line')) addPlace(true); });
+        })();
+
         function refreshSlotRm() {
             var rows = document.querySelectorAll('#timeSlotList .slot-line');
             rows.forEach(function (r) { r.querySelector('.slot-rm').style.visibility = rows.length > 1 ? 'visible' : 'hidden'; });
@@ -635,6 +706,7 @@ body.th .slot-hint{color:var(--sub)}
             });
             timestamps.sort(function(a, b) { return a.utc < b.utc ? -1 : a.utc > b.utc ? 1 : 0; });   // v2.0.2: 時刻順に
             var data = { name: name, description: description, category: category, creatorZone: localZone, timestamps: timestamps };
+            var places = getPlaces(); if (places.length) data.places = places;   // v2.3.0: 場所は入れたときだけ送る
             if (!db) {
                 showCustomAlert("Error", isJapanese ? "サーバーに接続できませんでした。通信環境を確認して、もう一度お試しください。" : "Could not connect to the server. Please check your connection and try again.", false);
                 return;
@@ -664,7 +736,7 @@ body.th .slot-hint{color:var(--sub)}
                 window._afterAlertClose = goBoard;
                 setTimeout(goBoard, 2000);
             }).catch(function(err) {
-                showCustomAlert("Error", "Firebase save failed: " + err.message, false);
+                showCustomAlert(isJapanese ? "保存できませんでした" : "Could not save", (isJapanese ? "少し待ってから、もう一度お試しください。" : "Please wait a moment and try again.") + '<br><span style="font-size:0.72rem;opacity:.7;">(' + escHTML(err && err.code ? err.code : "error") + ')</span>', false);   // v2.3.0: やさしい日英の文に
             });
         }
 
@@ -736,6 +808,14 @@ body.th .slot-hint{color:var(--sub)}
             var container = document.getElementById('attendeeSlots');
             container.innerHTML = '';
             var localZone = getLocalTimezone();
+            // v2.3.0: 場所があるときは「🕒 時間」「📍 場所」をそれぞれ枠で囲む
+            var plA = eventPlaces(), outer = container;
+            if (plA.length) {
+                var tg = document.createElement('div'); tg.className = 'ans-grp';
+                var th = document.createElement('div'); th.className = 'place-head';
+                th.textContent = isJapanese ? '🕒 時間' : '🕒 Times';
+                tg.appendChild(th); outer.appendChild(tg); container = tg;
+            }
             decodedEventData.timestamps.forEach(function(ts, idx) {
                 var utcDate = new Date(ts.utc);
                 var localStr = utcDate.toLocaleString('en-US', {
@@ -745,6 +825,7 @@ body.th .slot-hint{color:var(--sub)}
                 });
                 var row = document.createElement('div');
                 row.className = 'slot-row';
+                row.setAttribute('data-ts', idx);
                 row.innerHTML = '<span style="flex:1;font-size:0.85rem;">' + localStr + '</span>' +
                     '<div class="radio-group">' +
                     '<button onclick="selectStatus(this,\'ok\')" data-slot="' + idx + '">⭕</button>' +
@@ -753,6 +834,40 @@ body.th .slot-hint{color:var(--sub)}
                     '</div>';
                 container.appendChild(row);
             });
+            // v2.3.0: 📍 場所にも ⭕🔺✖️（主催者が場所を入れたときだけ）
+            container = outer;
+            var pl = plA;
+            if (pl.length) {
+                var pg = document.createElement('div'); pg.className = 'ans-grp';
+                outer.appendChild(pg); container = pg;
+                var h = document.createElement('div');
+                h.className = 'place-head';
+                h.textContent = isJapanese ? '📍 場所（答えなくてもOK）' : '📍 Places (optional)';
+                container.appendChild(h);
+                pl.forEach(function (p, pi) {
+                    var row = document.createElement('div');
+                    row.className = 'slot-row place-row';
+                    row.setAttribute('data-place', pi);
+                    row.innerHTML = '<span style="flex:1;font-size:0.85rem;">📍 ' + escHTML(p) + '</span>' +
+                        '<div class="radio-group">' +
+                        '<button onclick="selectStatus(this,\'ok\')">⭕</button>' +
+                        '<button onclick="selectStatus(this,\'maybe\')">🔺</button>' +
+                        '<button onclick="selectStatus(this,\'no\')">✖️</button>' +
+                        '</div>';
+                    container.appendChild(row);
+                });
+            }
+        }
+        function eventPlaces() {
+            var p = decodedEventData && decodedEventData.places;
+            if (!p) return [];
+            if (!Array.isArray(p)) p = Object.keys(p).sort().map(function (k) { return p[k]; });
+            return p.filter(function (x) { return typeof x === 'string' && x; });
+        }
+        function rowKey(row) {
+            if (row.hasAttribute('data-place')) return 'place_' + row.getAttribute('data-place');
+            var ts = decodedEventData.timestamps[+row.getAttribute('data-ts')];
+            return ts ? ts.utc.replace(/\./g, '-') : null;
         }
 
         function selectStatus(btn, status) {
@@ -779,10 +894,10 @@ body.th .slot-hint{color:var(--sub)}
             }
             var answers = {};
             var slots = document.querySelectorAll('#attendeeSlots .slot-row');
-            slots.forEach(function(row, idx) {
+            slots.forEach(function(row) {
                 var active = row.querySelector('.radio-group button[class*="active"]');
-                if (active) {
-                    var safeKey = decodedEventData.timestamps[idx].utc.replace(/\./g, '-');
+                var safeKey = rowKey(row);
+                if (active && safeKey) {
                     var btnClass = active.className;
                     if (btnClass.indexOf('active-ok') !== -1) answers[safeKey] = 'ok';
                     else if (btnClass.indexOf('active-maybe') !== -1) answers[safeKey] = 'maybe';
@@ -827,9 +942,9 @@ body.th .slot-hint{color:var(--sub)}
             document.getElementById('attendeeName').value = r.name;
             document.getElementById('attendeeComment').value = r.comment || '';
             var slots = document.querySelectorAll('#attendeeSlots .slot-row');
-            slots.forEach(function(row, idx) {
-                var safeKey = decodedEventData.timestamps[idx].utc.replace(/\./g, '-');
-                var val = r.answers[safeKey];
+            slots.forEach(function(row) {
+                var safeKey = rowKey(row);
+                var val = safeKey && r.answers ? r.answers[safeKey] : null;
                 var buttons = row.querySelectorAll('.radio-group button');
                 for (var i = 0; i < buttons.length; i++) {
                     buttons[i].className = '';
@@ -869,6 +984,7 @@ body.th .slot-hint{color:var(--sub)}
         var bestSlotUTC = null;
         function icsEsc(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
         function icsTime(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+        var bestPlace = null;   // v2.3.0: 👑 の場所（同点ならいちばん上）
         function downloadICS() {
             if (!bestSlotUTC || !decodedEventData) return;
             var mins = parseInt(document.getElementById('icsLen').value, 10) || 60;
@@ -876,9 +992,9 @@ body.th .slot-hint{color:var(--sub)}
             var name = decodedEventData.name || 'MeridiMeet';
             var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Meridi Brand//MeridiMeet 2.0.2//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
                 'BEGIN:VEVENT', 'UID:' + icsTime(st) + '-' + Math.random().toString(36).slice(2, 10) + '@meridibrand.com', 'DTSTAMP:' + icsTime(new Date()),
-                'DTSTART:' + icsTime(st), 'DTEND:' + icsTime(en), 'SUMMARY:' + icsEsc(name),
+                'DTSTART:' + icsTime(st), 'DTEND:' + icsTime(en), 'SUMMARY:' + icsEsc(name)].concat(bestPlace ? ['LOCATION:' + icsEsc(bestPlace)] : []).concat([
                 'DESCRIPTION:' + icsEsc((decodedEventData.description ? decodedEventData.description + '\n\n' : '') + 'MeridiMeet: ' + url), 'URL:' + url,
-                'END:VEVENT', 'END:VCALENDAR'];
+                'END:VEVENT', 'END:VCALENDAR']);
             var blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
             var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'meridimeet.ics';
             document.body.appendChild(a); a.click(); setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -962,7 +1078,37 @@ body.th .slot-hint{color:var(--sub)}
                 rows += '<tr data-idx="' + idx + '" data-score="' + score + '"><td class="slot-axis">' + label + (keys.length ? '<span class="slot-count">⭕ ' + nOk + (isJapanese ? '人' : '') + ' · 🔺 ' + nMaybe + (isJapanese ? '人' : '') + '</span>' : '') + '</td>' + cells + '</tr>';
             });
 
-            table.innerHTML = headerRow + rows;
+            // v2.3.0: 📍 場所の行（⭕=2・🔺=1 で数えて、いちばん多い場所に 👑）
+            var pl = eventPlaces(), pBest = -1, pRows = '';
+            if (pl.length) {
+                pRows += '<tr class="place-sep"><td colspan="' + (keys.length + 1) + '">📍 ' + (isJapanese ? '場所' : 'Places') + '</td></tr>';
+                pl.forEach(function (p, pi) {
+                    var score = 0, nOk = 0, nMaybe = 0, cells = '';
+                    keys.forEach(function (k) {
+                        var val = (respondents[k].answers || {})['place_' + pi] || '-', cls = '', d = val;
+                        if (val === 'ok') { cls = 'cell-ok'; d = '⭕'; score += 2; nOk++; }
+                        else if (val === 'maybe') { cls = 'cell-maybe'; d = '🔺'; score += 1; nMaybe++; }
+                        else if (val === 'no') { cls = 'cell-no'; d = '✖️'; }
+                        cells += '<td class="' + cls + '">' + d + '</td>';
+                    });
+                    if (score > pBest) pBest = score;
+                    pRows += '<tr data-pidx="' + pi + '" data-score="' + score + '"><td class="slot-axis">📍 ' + escHTML(p) + (keys.length ? '<span class="slot-count">⭕ ' + nOk + (isJapanese ? '人' : '') + ' · 🔺 ' + nMaybe + (isJapanese ? '人' : '') + '</span>' : '') + '</td>' + cells + '</tr>';
+                });
+            }
+            if (pl.length) {
+                // v2.3.0: 時間と場所をそれぞれ枠で囲む（あいだに少しすき間）
+                var cs = keys.length + 1;
+                table.innerHTML = '<thead>' + headerRow + '</thead>' +
+                    '<tbody class="grp"><tr class="place-sep"><td colspan="' + cs + '">🕒 ' + (isJapanese ? '時間' : 'Times') + '</td></tr>' + rows + '</tbody>' +
+                    '<tbody class="grp-gap"><tr><td colspan="' + cs + '"></td></tr></tbody>' +
+                    '<tbody class="grp">' + pRows + '</tbody>';
+            } else table.innerHTML = headerRow + rows;
+            bestPlace = null;
+            if (pl.length && pBest > 0 && keys.length > 0) {
+                table.querySelectorAll('tr[data-pidx]').forEach(function (tr) {
+                    if (parseInt(tr.getAttribute('data-score')) === pBest) { tr.classList.add('row-best'); if (bestPlace === null) bestPlace = pl[+tr.getAttribute('data-pidx')]; }
+                });
+            }
             if (bestScore > 0 && keys.length > 0) {
     var allRows = table.querySelectorAll('tr[data-idx]');
     for (var r = 0; r < allRows.length; r++) {
@@ -990,6 +1136,15 @@ body.th .slot-hint{color:var(--sub)}
   <div class="changelog-box" style="position:relative;">
     <button class="changelog-close" onclick="document.getElementById('changelogOverlay').classList.remove('active');">&times;</button>
     <h2>📜 CHANGELOG</h2>
+    <h3>📍 v2.3.0 — 2026-12-24</h3>
+    <ul>
+      <li>New: 📍 place candidates (optional, up to 5). Everyone answers ⭕🔺✖️ for each place, just like times — e.g. "Yokohama is hard, but Kawasaki is fine" / 📍 場所の候補（なくてもOK・5つまで）。場所ごとにも ⭕🔺✖️ で答えられる（例：横浜は難しいけど、川崎なら大丈夫）</li>
+      <li>New: the board shows a 📍 Places part, and the best place gets 👑. "Add to calendar" puts the 👑 place in the location / 集計ボードに 📍 場所。いちばん多い場所に 👑。カレンダーに追加すると場所にも入る</li>
+      <li>Changed: when places are added, 🕒 Times and 📍 Places each get their own frame on the answer screen and the board / 場所があるときは、答える画面と集計ボードで「🕒 時間」「📍 場所」をそれぞれ枠で囲む</li>
+      <li>If the organizer adds no places, nothing changes. Places are optional for everyone / 主催者が場所を入れなければ、今までとまったく同じ。答える人も場所は答えなくてOK</li>
+      <li>Changed: a friendlier message if saving fails ("Could not save — please try again") / 保存できなかったときのお知らせを、やさしい日英の文に</li>
+    </ul>
+    <hr>
     <h3>🃏 v2.2.0 — 2026-12-21</h3>
     <ul>
       <li>New: "Play Casino 21 together" link under the board (next to the tournament link). It just opens Casino 21 — the host makes a room there and sends the QR or link. No names are passed from MeridiMeet / 集計ボードの下に「🃏 カジノ21 でみんなで遊ぶ」。カジノ21 を開くだけ（部屋はカジノ21 で親が作って、QR かリンクを送る）。Meet から名前などは渡さない</li>
