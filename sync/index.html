@@ -1,154 +1,229 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-t="hotaru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MeridiSync — Offline Text Snippet Expander for Windows | テキスト展開ツール</title>
 <meta name="description" content="MeridiSync: type a short trigger like .today and it becomes your saved text, in any Windows app. Offline, no ads, no subscription — a one-time purchase. Dates, business days, input prompts and conditions. 短い文字を打つと登録した文章に置きかわる、Windows 用のオフライン・テキスト展開ツール。">
 <link rel="canonical" href="https://meridibrand.com/sync/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💻</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231e1e1e'/><g fill='%2339ff14'><ellipse cx='32' cy='43' rx='15' ry='13'/><ellipse cx='14.5' cy='24.5' rx='5.5' ry='6.5'/><ellipse cx='25.5' cy='15' rx='5.5' ry='7'/><ellipse cx='38.5' cy='15' rx='5.5' ry='7'/><ellipse cx='49.5' cy='24.5' rx='5.5' ry='6.5'/></g></svg>">
 <meta property="og:title" content="MeridiSync — Type less. Say more.">
 <meta property="og:description" content="Offline text snippet expander for Windows. No ads, no subscription.">
 <meta property="og:url" content="https://meridibrand.com/sync/">
 <meta property="og:type" content="website">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MeridiSync","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.3","description":"Offline text snippet expander for Windows. Type a short trigger and it becomes your saved text in any app.","url":"https://meridibrand.com/sync/","offers":[{"@type":"Offer","price":"8","priceCurrency":"USD","url":"https://meridius4.gumroad.com/l/meridisync"},{"@type":"Offer","price":"1000","priceCurrency":"JPY","url":"https://meridistore.booth.pm/items/8790105"}],"publisher":{"@type":"Organization","name":"Meridi Brand","url":"https://meridibrand.com/"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MeridiSync","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.1.0","description":"Offline text snippet expander for Windows. Type a short trigger and it becomes your saved text in any app.","url":"https://meridibrand.com/sync/","offers":[{"@type":"Offer","price":"8","priceCurrency":"USD","url":"https://meridius4.gumroad.com/l/meridisync"},{"@type":"Offer","price":"1000","priceCurrency":"JPY","url":"https://meridistore.booth.pm/items/8790105"}],"publisher":{"@type":"Organization","name":"Meridi Brand","url":"https://meridibrand.com/"}}
+</script>
+<script>
+(function(){try{var t=localStorage.getItem('meridi_theme');var m={hotaru:'hotaru',kaisei:'kaisei',shinryoku:'shinryoku',yasashii:'shinryoku',hoshi:'hotaru',yugure:'hotaru'};document.documentElement.setAttribute('data-t',m[t]||'hotaru');}catch(e){}})();
 </script>
 <style>
+:root,[data-t="hotaru"]{--bg:#0a0a0a;--text:#e8e8e8;--strong:#ffffff;--sub:#9a9a9a;--sub2:#b8b8b8;--acc:#39ff14;--accRGB:57,255,20;--onAcc:#0a0a0a;--acc2:#00d4ff;--acc2RGB:0,212,255;--gold:#ffd700;--goldRGB:255,215,0;--panel:#050505;--scr:#000000;--scrText:#e8ffe8;--card:#141414;--card2:#1e1e1e;--line:#2a2a2a;--btn:#141414;--btnHov:#192d16;--noteBg:#1a1a10;--noteText:#d8d0b0;--deskA:#1a2a1a;--deskB:#050805;--taskbar:rgba(10,10,10,.92);--dim:brightness(.42) saturate(.5);--sel:#0f2f0b;--selText:#ffffff;--glow:0 0 18px rgba(57,255,20,.45)}
+[data-t="kaisei"]{--bg:#f2f8fc;--text:#1c2b36;--strong:#0f1c26;--sub:#5d7180;--sub2:#4a5e6c;--acc:#0090b8;--accRGB:0,144,184;--onAcc:#ffffff;--acc2:#0a6f9a;--acc2RGB:10,111,154;--gold:#a87400;--goldRGB:168,116,0;--panel:#ffffff;--scr:#fbfdfe;--scrText:#1c2b36;--card:#ffffff;--card2:#e6f1f8;--line:#d6e6f0;--btn:#ffffff;--btnHov:#ebfaff;--noteBg:#fff7dc;--noteText:#5a4a1a;--deskA:#d9ecf7;--deskB:#f2f8fc;--taskbar:rgba(255,255,255,.92);--dim:opacity(.5) saturate(.4);--sel:#d9f7ff;--selText:#1c2b36;--glow:none}
+[data-t="shinryoku"]{--bg:#f3f8f0;--text:#24331f;--strong:#17240f;--sub:#5f7357;--sub2:#4b5e44;--acc:#4f8a3a;--accRGB:79,138,58;--onAcc:#ffffff;--acc2:#2c7a86;--acc2RGB:44,122,134;--gold:#9a6e00;--goldRGB:154,110,0;--panel:#ffffff;--scr:#fbfdfa;--scrText:#24331f;--card:#ffffff;--card2:#e8f2e3;--line:#d5e6cc;--btn:#ffffff;--btnHov:#f2f8ef;--noteBg:#fbf5dc;--noteText:#5a4a1a;--deskA:#dfeed7;--deskB:#f3f8f0;--taskbar:rgba(255,255,255,.92);--dim:opacity(.5) saturate(.4);--sel:#e6f1e1;--selText:#24331f;--glow:none}
+
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0a0a1e;color:#d8e0e8;font-family:"Segoe UI","Hiragino Sans","Meiryo",sans-serif;line-height:1.7}
-a{color:#00d4ff}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI","Hiragino Sans","Meiryo",sans-serif;line-height:1.7}
+a{color:var(--acc2)}
 .wrap{max-width:900px;margin:0 auto;padding:24px 18px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{color:#39ff14;font-weight:bold;text-decoration:none;font-size:1.05em}
-.lang button{background:#111;border:1px solid #39ff14;color:#39ff14;padding:4px 12px;border-radius:14px;cursor:pointer;font-size:.85em}
-.lang button.on{background:#39ff14;color:#0a0a1e}
+.brand{color:var(--acc);font-weight:bold;text-decoration:none;font-size:1.05em}
+.lang button{background:var(--btn);border:1px solid var(--acc);color:var(--acc);padding:4px 12px;border-radius:14px;cursor:pointer;font-size:.85em}
+.lang button.on{background:var(--acc);color:var(--onAcc)}
 .hero{text-align:center;padding:46px 0 26px}
-.hero h1{font-family:Consolas,"Courier New",monospace;color:#39ff14;font-size:2.4em;text-shadow:0 0 18px rgba(57,255,20,.45)}
-.hero .tag{font-size:1.25em;color:#fff;margin-top:6px}
-.hero .sub{color:#9aa8b8;margin-top:8px}
+.hero h1{font-family:Consolas,"Courier New",monospace;color:var(--acc);font-size:2.4em;text-shadow:var(--glow)}
+.hero .tag{font-size:1.25em;color:var(--strong);margin-top:6px}
+.hero .sub{color:var(--sub);margin-top:8px}
 .pills{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.pills span{border:1px solid #2a3a4a;border-radius:14px;padding:2px 12px;font-size:.85em;color:#b8c8d8}
-h2{color:#39ff14;font-size:1.3em;margin:40px 0 12px;font-family:Consolas,"Courier New",monospace}
-.demo{background:#05050f;border:1px solid #39ff14;border-radius:10px;padding:16px;box-shadow:0 0 22px rgba(57,255,20,.12)}
-.demo textarea{width:100%;height:150px;background:#000;color:#e8ffe8;border:1px solid #234;border-radius:6px;padding:10px;font-family:Consolas,"Courier New",monospace;font-size:1em;resize:vertical}
-.demo .hint{font-size:.88em;color:#9aa8b8;margin-bottom:8px}
-.demo code,.tbl code{color:#39ff14;font-family:Consolas,monospace}
+.pills span{border:1px solid var(--line);border-radius:14px;padding:2px 12px;font-size:.85em;color:var(--sub2)}
+h2{color:var(--acc);font-size:1.3em;margin:40px 0 12px;font-family:Consolas,"Courier New",monospace}
+.demo{background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:16px;box-shadow:0 0 22px rgba(var(--accRGB),.12)}
+.demo textarea{width:100%;height:150px;background:var(--scr);color:var(--scrText);border:1px solid var(--line);border-radius:6px;padding:10px;font-family:Consolas,"Courier New",monospace;font-size:1em;resize:vertical}
+.demo .hint{font-size:.88em;color:var(--sub);margin-bottom:8px}
+.demo code,.tbl code{color:var(--acc);font-family:Consolas,monospace}
 .trig{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.trig button{background:#111;border:1px solid #2a4a2a;color:#39ff14;font-family:Consolas,monospace;padding:3px 10px;border-radius:6px;cursor:pointer}
-.trig button:hover{background:#163016}
-.flash{font-size:.85em;color:#00d4ff;min-height:1.4em;margin-top:6px}
+.trig button{background:var(--btn);border:1px solid var(--line);color:var(--acc);font-family:Consolas,monospace;padding:3px 10px;border-radius:6px;cursor:pointer}
+.trig button:hover{background:var(--btnHov)}
+.flash{font-size:.85em;color:var(--acc2);min-height:1.4em;margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.card{background:#10102a;border:1px solid #23234a;border-radius:10px;padding:14px}
-.card b{color:#fff}
-.card p{font-size:.92em;color:#b0bccb;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card b{color:var(--strong)}
+.card p{font-size:.92em;color:var(--sub2);margin-top:4px}
 .tbl{width:100%;border-collapse:collapse;font-size:.92em}
-.tbl td,.tbl th{border-bottom:1px solid #23234a;padding:7px 8px;text-align:left;vertical-align:top}
-.tbl th{color:#9aa8b8;font-weight:normal}
+.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{color:var(--sub);font-weight:normal}
 .buy{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
-.buy a{display:block;text-decoration:none;text-align:center;border:2px solid #39ff14;color:#39ff14;border-radius:10px;padding:12px 22px;min-width:230px;font-weight:bold}
-.buy a:hover{background:#39ff14;color:#0a0a1e}
+.buy a{display:block;text-decoration:none;text-align:center;border:2px solid var(--acc);color:var(--acc);border-radius:10px;padding:12px 22px;min-width:230px;font-weight:bold}
+.buy a:hover{background:var(--acc);color:var(--onAcc)}
 .buy small{display:block;font-weight:normal;opacity:.8}
-.note{background:#1a1a10;border-left:3px solid #ffd700;padding:10px 14px;font-size:.9em;color:#d8d0b0;border-radius:4px;margin-top:12px}
+.note{background:var(--noteBg);border-left:3px solid var(--gold);padding:10px 14px;font-size:.9em;color:var(--noteText);border-radius:4px;margin-top:12px}
 ol.steps{padding-left:22px}
 ol.steps li{margin:4px 0}
-footer{text-align:center;color:#6a7888;font-size:.85em;margin-top:50px}
-footer a{color:#8aa}
+footer{text-align:center;color:var(--sub);font-size:.85em;margin-top:50px}
+footer a{color:var(--sub)}
 [data-l="ja"]{display:none}
 body.ja [data-l="en"]{display:none}
 body.ja [data-l="ja"]{display:revert}
 
 .race{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
 @media (max-width:640px){.race{grid-template-columns:1fr}}
-.lane{background:#05050f;border:1px solid #2a3a4a;border-radius:10px;padding:12px;position:relative;overflow:hidden}
-.lane.sync{border-color:#39ff14;box-shadow:0 0 22px rgba(57,255,20,.15)}
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;position:relative;overflow:hidden}
+.lane.sync{border-color:var(--acc);box-shadow:0 0 22px rgba(var(--accRGB),.15)}
 .lane h3{font-size:.95em;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.lane.hand h3{color:#b8c8d8}.lane.sync h3{color:#39ff14}
-.lane .scr{background:#000;border:1px solid #1a2a3a;border-radius:6px;min-height:150px;padding:10px;font-family:Consolas,"Courier New",monospace;font-size:.9em;color:#e8ffe8;white-space:pre-wrap;word-break:break-word;line-height:1.55}
-.lane .cur{display:inline-block;width:7px;height:1em;background:#39ff14;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+.lane.hand h3{color:var(--sub2)}.lane.sync h3{color:var(--acc)}
+.lane .scr{background:var(--scr);border:1px solid var(--line);border-radius:6px;min-height:150px;padding:10px;font-family:Consolas,"Courier New",monospace;font-size:.9em;color:var(--scrText);white-space:pre-wrap;word-break:break-word;line-height:1.55}
+.lane .cur{display:inline-block;width:7px;height:1em;background:var(--acc);vertical-align:-2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.lane .meter{display:flex;justify-content:space-between;margin-top:8px;font-size:.85em;color:#9aa8b8}
-.lane .meter b{color:#fff;font-variant-numeric:tabular-nums}
-.lane.sync .meter b{color:#39ff14}
-.lane .done{position:absolute;top:10px;right:12px;background:#39ff14;color:#0a0a1e;font-weight:bold;font-size:.8em;padding:2px 10px;border-radius:12px;opacity:0;transform:scale(.6);transition:opacity .35s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+.lane .meter{display:flex;justify-content:space-between;margin-top:8px;font-size:.85em;color:var(--sub)}
+.lane .meter b{color:var(--strong);font-variant-numeric:tabular-nums}
+.lane.sync .meter b{color:var(--acc)}
+.lane .done{position:absolute;top:10px;right:12px;background:var(--acc);color:var(--onAcc);font-weight:bold;font-size:.8em;padding:2px 10px;border-radius:12px;opacity:0;transform:scale(.6);transition:opacity .35s,transform .35s cubic-bezier(.2,1.6,.4,1)}
 .lane .done.on{opacity:1;transform:scale(1)}
-.lane .flashbg{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(57,255,20,.25),transparent 60%);opacity:0;pointer-events:none;transition:opacity .6s}
+.lane .flashbg{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(var(--accRGB),.25),transparent 60%);opacity:0;pointer-events:none;transition:opacity .6s}
 .lane .flashbg.on{opacity:1;transition:opacity .05s}
 
-.stepDemo{position:relative;background:#05050f;border:1px solid #00d4ff;border-radius:10px;padding:12px;box-shadow:0 0 22px rgba(0,212,255,.12);min-height:300px}
-.stepDemo .app{background:#000;border:1px solid #1a2a3a;border-radius:6px;padding:10px;font-family:Consolas,"Courier New",monospace;font-size:.9em;color:#e8ffe8;white-space:pre-wrap;min-height:230px;line-height:1.55}
-.stepDemo .app .hl{background:rgba(57,255,20,.18);border-radius:3px}
-.stepDemo .apptitle{font-size:.8em;color:#9aa8b8;margin-bottom:6px}
-.stepWin{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) scale(.9);width:min(340px,88%);background:#1a1a2e;border:1px solid #00d4ff;border-radius:8px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.stepDemo{position:relative;background:var(--panel);border:1px solid var(--acc2);border-radius:10px;padding:12px;box-shadow:0 0 22px rgba(var(--acc2RGB),.12);min-height:300px}
+.stepDemo .app{background:var(--scr);border:1px solid var(--line);border-radius:6px;padding:10px;font-family:Consolas,"Courier New",monospace;font-size:.9em;color:var(--scrText);white-space:pre-wrap;min-height:230px;line-height:1.55}
+.stepDemo .app .hl{background:rgba(var(--accRGB),.18);border-radius:3px}
+.stepDemo .apptitle{font-size:.8em;color:var(--sub);margin-bottom:6px}
+.stepWin{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) scale(.9);width:min(340px,88%);background:var(--card);border:1px solid var(--acc2);border-radius:8px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .stepWin.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.stepWin .sh{display:flex;justify-content:space-between;font-size:.82em;color:#9aa8b8;margin-bottom:6px}
+.stepWin .sh{display:flex;justify-content:space-between;font-size:.82em;color:var(--sub);margin-bottom:6px}
 .stepWin .dots{display:flex;gap:5px;margin-bottom:8px}
-.stepWin .dots i{flex:1;height:4px;border-radius:2px;background:#2a3a4a;transition:background .25s}
-.stepWin .dots i.on{background:#00d4ff}
-.stepWin .lbl{color:#fff;font-weight:bold;margin-bottom:4px}
-.stepWin .inp{background:#000;border:1px solid #00d4ff;border-radius:4px;padding:6px 8px;font-family:inherit;color:#e8ffe8;min-height:1.9em}
+.stepWin .dots i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .25s}
+.stepWin .dots i.on{background:var(--acc2)}
+.stepWin .lbl{color:var(--strong);font-weight:bold;margin-bottom:4px}
+.stepWin .inp{background:var(--scr);border:1px solid var(--acc2);border-radius:4px;padding:6px 8px;font-family:inherit;color:var(--scrText);min-height:1.9em}
 .stepWin .btns{display:flex;justify-content:space-between;margin-top:10px}
-.stepWin .btns span{border:1px solid #2a4a5a;border-radius:5px;padding:3px 12px;font-size:.85em;color:#b8c8d8;transition:background .15s,color .15s}
-.stepWin .btns span.press{background:#00d4ff;color:#0a0a1e;border-color:#00d4ff}
-.stepCap{text-align:center;margin-top:10px;font-size:.95em;color:#d8e0e8;min-height:1.5em}
-.stepCap b{color:#00d4ff}
+.stepWin .btns span{border:1px solid var(--line);border-radius:5px;padding:3px 12px;font-size:.85em;color:var(--sub2);transition:background .15s,color .15s}
+.stepWin .btns span.press{background:var(--acc2);color:var(--onAcc);border-color:var(--acc2)}
+.stepCap{text-align:center;margin-top:10px;font-size:.95em;color:var(--text);min-height:1.5em}
+.stepCap b{color:var(--acc2)}
 
-.desk{position:relative;height:340px;border-radius:10px;overflow:hidden;border:1px solid #2a3a4a;background:radial-gradient(ellipse at 30% 20%,#1b2a4a,#0a0f1e 70%)}
+.desk{position:relative;height:340px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 30% 20%,var(--deskA),var(--deskB) 70%)}
 @media (max-width:640px){.desk{height:300px}}
-.desk .win{position:absolute;width:min(440px,86%);background:#11141f;border:1px solid #2a3a4a;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.55);filter:brightness(.42) saturate(.5);transform:scale(.94);transition:filter .4s,transform .4s,box-shadow .4s}
-.desk .win.front{filter:none;transform:scale(1);border-color:#39ff14;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 0 1px rgba(57,255,20,.35);z-index:5}
-.desk .win .tb{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;background:#1a1f2e;border-radius:8px 8px 0 0;font-size:.8em;color:#b8c8d8}
-.desk .win .tb i{font-style:normal;color:#667}
-.desk .win .bd{padding:9px 11px;min-height:120px;font-family:Consolas,"Courier New",monospace;font-size:.86em;color:#e8ffe8;white-space:pre-wrap;line-height:1.5}
-.desk .win .bd .hl{background:rgba(57,255,20,.2);border-radius:3px}
+.desk .win{position:absolute;width:min(440px,86%);background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.55);filter:var(--dim);transform:scale(.94);transition:filter .4s,transform .4s,box-shadow .4s}
+.desk .win.front{filter:none;transform:scale(1);border-color:var(--acc);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 0 1px rgba(var(--accRGB),.35);z-index:5}
+.desk .win .tb{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;background:var(--card2);border-radius:8px 8px 0 0;font-size:.8em;color:var(--sub2)}
+.desk .win .tb i{font-style:normal;color:var(--sub)}
+.desk .win .bd{padding:9px 11px;min-height:120px;font-family:Consolas,"Courier New",monospace;font-size:.86em;color:var(--scrText);white-space:pre-wrap;line-height:1.5}
+.desk .win .bd .hl{background:rgba(var(--accRGB),.2);border-radius:3px}
 .desk .w0{left:4%;top:6%}.desk .w1{left:22%;top:14%}.desk .w2{left:9%;top:26%}.desk .w3{left:28%;top:34%}
 @media (max-width:640px){.desk .w0,.desk .w1,.desk .w2,.desk .w3{left:5%}.desk .w1{top:12%}.desk .w2{top:20%}.desk .w3{top:28%}}
 .desk .grid{display:grid;grid-template-columns:28px 1fr 1fr;font-size:.92em}
-.desk .grid div{border:1px solid #1f2a36;padding:2px 6px;min-height:1.5em}
-.desk .grid .h{background:#1a1f2e;color:#778;text-align:center}
-.desk .grid .sel{outline:2px solid #39ff14;outline-offset:-2px}
-.desk .task{position:absolute;left:0;right:0;bottom:0;height:34px;background:rgba(10,12,20,.92);border-top:1px solid #2a3a4a;display:flex;justify-content:center;align-items:center;gap:6px;z-index:9}
-.desk .task span{padding:3px 10px;border-radius:6px;font-size:.8em;color:#b8c8d8;border-bottom:2px solid transparent;transition:background .3s,border-color .3s}
-.desk .task span.on{background:#1f2a36;border-color:#39ff14;color:#fff}
-.desk .tray{position:absolute;right:10px;bottom:7px;font-size:.78em;color:#39ff14;z-index:10}
-.deskCap{text-align:center;margin-top:10px;font-size:.95em;color:#d8e0e8;min-height:1.5em}
-.deskCap b{color:#39ff14}
+.desk .grid div{border:1px solid var(--card2);padding:2px 6px;min-height:1.5em}
+.desk .grid .h{background:var(--card2);color:var(--sub);text-align:center}
+.desk .grid .sel{outline:2px solid var(--acc);outline-offset:-2px}
+.desk .task{position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--taskbar);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:6px;z-index:9}
+.desk .task span{padding:3px 10px;border-radius:6px;font-size:.8em;color:var(--sub2);border-bottom:2px solid transparent;transition:background .3s,border-color .3s}
+.desk .task span.on{background:var(--card2);border-color:var(--acc);color:var(--strong)}
+.desk .tray{position:absolute;right:10px;bottom:7px;font-size:.78em;color:var(--acc);z-index:10}
+.deskCap{text-align:center;margin-top:10px;font-size:.95em;color:var(--text);min-height:1.5em}
+.deskCap b{color:var(--acc)}
 
-.calc{background:#05050f;border:1px solid #ffd700;border-radius:10px;padding:16px;box-shadow:0 0 22px rgba(255,215,0,.10)}
+.calc{background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:16px;box-shadow:0 0 22px rgba(var(--goldRGB),.10)}
 .calc .row{margin:6px 0 14px}
-.calc .lab{font-size:.92em;color:#d8e0e8;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
-.calc .lab b{color:#ffd700;font-variant-numeric:tabular-nums}
-.calc input[type=range]{width:100%;accent-color:#ffd700}
+.calc .lab{font-size:.92em;color:var(--text);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.calc .lab b{color:var(--gold);font-variant-numeric:tabular-nums}
+.calc input[type=range]{width:100%;accent-color:var(--gold)}
 .calc .seg{display:flex;gap:6px;flex-wrap:wrap}
-.calc .seg button{flex:1;min-width:90px;background:#111;border:1px solid #4a4a2a;color:#e8e0b8;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:.88em;line-height:1.3}
-.calc .seg button small{display:block;color:#9aa8b8;font-size:.82em}
-.calc .seg button.on{background:#ffd700;color:#0a0a1e;border-color:#ffd700}
-.calc .seg button.on small{color:#3a3a1a}
+.calc .seg button{flex:1;min-width:90px;background:var(--btn);border:1px solid var(--line);color:var(--text);padding:6px 8px;border-radius:8px;cursor:pointer;font-size:.88em;line-height:1.3}
+.calc .seg button small{display:block;color:var(--sub);font-size:.82em}
+.calc .seg button.on{background:var(--gold);color:var(--onAcc);border-color:var(--gold)}
+.calc .seg button.on small{color:var(--onAcc)}
 .calc .res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 @media (max-width:640px){.calc .res{grid-template-columns:1fr}}
-.calc .res div{background:#10102a;border:1px solid #2a2a4a;border-radius:8px;padding:12px;text-align:center}
-.calc .res span{display:block;font-size:.85em;color:#9aa8b8}
-.calc .res b{display:block;font-size:1.55em;color:#ffd700;margin-top:4px;font-variant-numeric:tabular-nums;transition:opacity .2s}
-.calc .note{font-size:.8em;color:#7a8898;margin-top:10px;line-height:1.6}
+.calc .res div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+.calc .res span{display:block;font-size:.85em;color:var(--sub)}
+.calc .res b{display:block;font-size:1.55em;color:var(--gold);margin-top:4px;font-variant-numeric:tabular-nums;transition:opacity .2s}
+.calc .note{font-size:.8em;color:var(--sub);margin-top:10px;line-height:1.6}
 .raceLangs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 10px}
-.raceLangs button{background:#111;border:1px solid #2a4a2a;color:#b8e8b8;padding:3px 12px;border-radius:14px;cursor:pointer;font-size:.88em;transition:background .2s,color .2s}
-.raceLangs button.on{background:#39ff14;color:#0a0a1e;border-color:#39ff14;font-weight:bold}
-.raceSum{text-align:center;margin-top:12px;font-size:1.05em;color:#fff;min-height:1.6em;opacity:0;transition:opacity .5s}
+.raceLangs button{background:var(--btn);border:1px solid var(--line);color:var(--text);padding:3px 12px;border-radius:14px;cursor:pointer;font-size:.88em;transition:background .2s,color .2s}
+.raceLangs button.on{background:var(--acc);color:var(--onAcc);border-color:var(--acc);font-weight:bold}
+.raceSum{text-align:center;margin-top:12px;font-size:1.05em;color:var(--strong);min-height:1.6em;opacity:0;transition:opacity .5s}
 .raceSum.on{opacity:1}
-.raceSum b{color:#39ff14}
+.raceSum b{color:var(--acc)}
 .raceCtl{text-align:center;margin-top:8px}
-.raceCtl button{background:#111;border:1px solid #39ff14;color:#39ff14;padding:4px 14px;border-radius:14px;cursor:pointer;font-size:.85em}
+.raceCtl button{background:var(--btn);border:1px solid var(--acc);color:var(--acc);padding:4px 14px;border-radius:14px;cursor:pointer;font-size:.85em}
+
+/* v1.1.0：大きめのボタン（48px 以上）・ゆったりした余白 */
+.wrap{max-width:960px;padding:24px 20px 72px}
+h2{margin:56px 0 14px}
+h3.sub{color:var(--acc);font-size:1.08em;margin:30px 0 10px;font-family:Consolas,"Courier New",monospace}
+.lang,.thm{display:flex;gap:8px;flex-wrap:wrap}
+.lang button,.thm button{min-height:48px;padding:0 16px;font-size:.9em;border-radius:24px;background:var(--btn);border:1px solid var(--acc);color:var(--acc);cursor:pointer}
+.lang button.on,.thm button.on{background:var(--acc);color:var(--onAcc)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.trig button,.raceCtl button,.raceLangs button{min-height:48px;padding:0 16px}
+.calc .seg button{min-height:56px}
+.buy a{min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.card{padding:18px}
+.grid{gap:14px}
+/* アプリの画面の見本 */
+.appShot{margin:10px 0 6px;overflow:hidden}
+.appShot .appWin{transform-origin:0 0}
+.appWin{min-width:760px;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;font-size:13px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.appLeft{width:200px;background:var(--card);border-right:1px solid var(--line);padding:14px 10px;border-radius:10px 0 0 10px;flex:none}
+.appLogo{display:flex;align-items:center;gap:6px;color:var(--acc);font:700 16px "Segoe UI",sans-serif}
+.appVer{color:var(--sub);font-size:11px;padding-left:4px}
+.appSep{height:1px;background:var(--line);margin:10px 0}
+.appCat{padding:6px 8px;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--text)}
+.appCat i{color:#FF8C00;font-size:8px;font-style:normal}
+.appCat.on{background:var(--sel);color:var(--selText)}
+.appRight{flex:1;padding:12px 14px;min-width:0}
+.appStatus{font-weight:700;color:var(--acc);font-size:14px;margin-bottom:8px}
+.appRow{display:flex;gap:12px;margin-bottom:12px;align-items:center}
+.appRow .sp{flex:1}
+.appB{height:48px;padding:0 12px;border:1px solid var(--line);background:var(--btn);color:var(--text);font:13px "Segoe UI",sans-serif;white-space:nowrap;display:flex;align-items:center;position:relative;cursor:default}
+.appRow.top .appB{height:56px;font-size:14.5px;padding:0 16px}
+.appB.p{background:var(--acc);color:var(--onAcc);border-color:var(--acc);font-weight:700}
+.appTbl{width:100%;border-collapse:collapse}
+.appTbl th{text-align:left;color:var(--sub);font-weight:400;padding:7px 8px}
+.appTbl td{padding:0 8px;height:30px;color:var(--text)}
+.appTbl td.k{font-family:Consolas,monospace}
+.appTbl td.n{text-align:center}
+.appTbl tr.s td{background:var(--sel);color:var(--selText)}
+.shotCap{font-size:.88em;color:var(--sub);text-align:center}
+/* 🧩 入れ替えの見本 */
+.swapBox{background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:16px;margin-top:14px;overflow-x:auto}
+.swapMsg{min-height:1.6em;color:var(--acc);font-weight:600;margin-bottom:10px;font-size:.95em}
+.swapBox .appRow{min-width:640px}
+.swapBox .appB{cursor:pointer}
+.swapBox .appB:hover{background:var(--btnHov)}
+.swapBox .appB.p:hover{filter:brightness(.9);background:var(--acc)}
+.swapBox.edit .appB:not(.lock){outline:2px dashed var(--acc);outline-offset:-3px}
+.swapBox.edit .appB.lock{opacity:.55;cursor:not-allowed}
+.swapBox.edit .appB.lock::after{content:"🔒";position:absolute;top:-9px;right:-7px;font-size:12px}
+.swapBox .appB.chosen{background:var(--sel);color:var(--selText);outline:2px solid var(--acc)}
+.swapTools{display:none;gap:12px}
+.swapBox.edit .swapTools{display:flex}
+.more{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1px solid var(--acc);border-radius:24px;color:var(--acc)!important;text-decoration:none;margin:8px 0}
+.more:hover{background:var(--acc);color:var(--onAcc)!important}
+.ex{background:var(--scr);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.88em;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;margin-top:10px}
+.ex>span{color:var(--sub);font-size:.85em;white-space:nowrap}
+.ex code{font-family:Consolas,monospace;color:var(--acc)}
+.ex em{font-style:normal;font-weight:600;color:var(--text)}
+.who{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.who i{font-style:normal;font-size:.78em;border:1px solid var(--line);border-radius:10px;padding:0 8px;color:var(--sub)}
+.newTag{font-size:.7em;background:var(--acc);color:var(--onAcc);border-radius:8px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.card{display:flex;flex-direction:column}.card p{flex:1}
+.madeWith{margin-top:14px;font-size:.95em;color:var(--text);border-left:3px solid var(--acc);padding:6px 12px}
+@media (max-width:640px){header{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <a class="brand" href="https://meridibrand.com/">🐾 Meridi Brand</a>
-  <div class="lang"><button id="bEn" class="on" onclick="setL('en')">English</button> <button id="bJa" onclick="setL('ja')">日本語</button></div>
+  <div class="tools">
+    <div class="thm" id="thm" aria-label="Theme"><button data-k="hotaru" onclick="setT('hotaru')">✨ <span data-l="en">Firefly</span><span data-l="ja">蛍火</span></button><button data-k="kaisei" onclick="setT('kaisei')">☀️ <span data-l="en">Clear Sky</span><span data-l="ja">快晴</span></button><button data-k="shinryoku" onclick="setT('shinryoku')">🌿 <span data-l="en">Fresh Green</span><span data-l="ja">新緑</span></button></div>
+    <div class="lang"><button id="bEn" class="on" onclick="setL('en')">English</button> <button id="bJa" onclick="setL('ja')">日本語</button></div>
+  </div>
 </header>
 
 <section class="hero">
-  <h1>💻 MeridiSync</h1>
+  <h1><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" style="width:.9em;height:.9em;vertical-align:-.08em;margin-right:.15em"><ellipse cx="32" cy="43" rx="15" ry="13"/><ellipse cx="14.5" cy="24.5" rx="5.5" ry="6.5"/><ellipse cx="25.5" cy="15" rx="5.5" ry="7"/><ellipse cx="38.5" cy="15" rx="5.5" ry="7"/><ellipse cx="49.5" cy="24.5" rx="5.5" ry="6.5"/></svg>MeridiSync</h1>
   <div class="tag" data-l="en">Type less. Say more.</div>
   <div class="tag" data-l="ja">少なく打って、たくさん伝える。</div>
   <p class="sub" data-l="en">Type a short trigger like <code>.today</code> — it instantly becomes your saved text, in any Windows app.</p>
@@ -159,8 +234,33 @@ body.ja [data-l="ja"]{display:revert}
     <span data-l="en">💳 One-time purchase</span><span data-l="ja">💳 買い切り</span>
     <span data-l="en">🔒 Your text never leaves your PC</span><span data-l="ja">🔒 文字を外に送らない</span>
     <span>🪟 Windows 10 / 11</span>
+    <span data-l="en">🎨 3 themes</span><span data-l="ja">🎨 テーマ3つ</span>
   </div>
 </section>
+
+<section class="appShot" aria-label="MeridiSync window">
+<div class="appWin">
+ <div class="appLeft">
+  <div class="appLogo"><svg width="22" height="22" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><ellipse cx="32" cy="43" rx="15" ry="13"/><ellipse cx="14.5" cy="24.5" rx="5.5" ry="6.5"/><ellipse cx="25.5" cy="15" rx="5.5" ry="7"/><ellipse cx="38.5" cy="15" rx="5.5" ry="7"/><ellipse cx="49.5" cy="24.5" rx="5.5" ry="6.5"/></svg>MeridiSync</div><div class="appVer">v1.1.0</div><div class="appSep"></div>
+  <div class="appCat on"><i>●</i><span data-l="en">All</span><span data-l="ja">すべて</span></div><div class="appCat"><i>●</i><span data-l="en">Date/Time</span><span data-l="ja">日付・時刻</span></div><div class="appCat"><i>●</i><span data-l="en">Greetings/Templates</span><span data-l="ja">挨拶・定型文</span></div><div class="appCat"><i>●</i><span data-l="en">Business Terms</span><span data-l="ja">業務用語</span></div><div class="appCat"><i>●</i><span data-l="en">Free Form</span><span data-l="ja">自由形式</span></div><div class="appCat"><i>●</i><span data-l="en">Uncategorized</span><span data-l="ja">未分類</span></div>
+  <div class="appSep"></div><div class="appCat"><i>⭐</i><span data-l="en">Favorites</span><span data-l="ja">お気に入り</span></div>
+ </div>
+ <div class="appRight">
+  <div class="appStatus">● <span data-l="en">Listening</span><span data-l="ja">監視中</span></div>
+  <div class="appRow top"><span class="appB p">■ <span data-l="en">Stop</span><span data-l="ja">停止</span></span><span class="appB">＋ <span data-l="en">Add</span><span data-l="ja">追加</span></span><span class="appB">✎ <span data-l="en">Edit</span><span data-l="ja">編集</span></span><span class="appB">🔍 <span data-l="en">Search</span><span data-l="ja">検索</span></span><span class="sp"></span><span class="appB">🌐 <span data-l="en">JP</span><span data-l="ja">EN</span></span><span class="appB">🎨 <span class="thName"></span></span><span class="appB">🧩 <span data-l="en">Arrange</span><span data-l="ja">並べ替え</span></span></div>
+  <div class="appRow"><span class="appB"><span data-l="en">Delete</span><span data-l="ja">削除</span></span><span class="appB"><span data-l="en">Stats</span><span data-l="ja">統計</span></span><span class="appB"><span data-l="en">Categories</span><span data-l="ja">カテゴリ管理</span></span><span class="appB"><span data-l="en">Hide Count</span><span data-l="ja">回数非表示</span></span><span class="sp"></span><span class="appB">📥 Import</span><span class="appB">📤 Export</span><span class="appB">🔄 <span data-l="en">Reset</span><span data-l="ja">初期化</span></span></div>
+  <table class="appTbl"><tr><th><span data-l="en">Trigger</span><span data-l="ja">トリガー</span></th><th><span data-l="en">Text</span><span data-l="ja">展開テキスト</span></th><th><span data-l="en">Category</span><span data-l="ja">カテゴリ</span></th><th style="text-align:center"><span data-l="en">Uses</span><span data-l="ja">使用回数</span></th></tr>
+  <tr class="s"><td class="k">.today</td><td>{date}</td><td><span data-l="en">Date/Time</span><span data-l="ja">日付・時刻</span></td><td class="n">42</td></tr>
+  <tr><td class="k">.thx</td><td><span data-l="en">Thank you for your message.</span><span data-l="ja">いつもありがとうございます。</span></td><td><span data-l="en">Greetings/Templates</span><span data-l="ja">挨拶・定型文</span></td><td class="n">31</td></tr>
+  <tr><td class="k">.sig</td><td><span data-l="en">Best regards,</span><span data-l="ja">よろしくお願いいたします。</span></td><td><span data-l="en">Greetings/Templates</span><span data-l="ja">挨拶・定型文</span></td><td class="n">18</td></tr>
+  <tr><td class="k">.now</td><td>{time}</td><td><span data-l="en">Date/Time</span><span data-l="ja">日付・時刻</span></td><td class="n">9</td></tr>
+  <tr><td class="k">.mtg</td><td><span data-l="en">Meeting on {input:Date} …</span><span data-l="ja">{input:日付} の打ち合わせ…</span></td><td><span data-l="en">Business Terms</span><span data-l="ja">業務用語</span></td><td class="n">4</td></tr>
+  </table>
+ </div>
+</div>
+</section>
+<p class="shotCap"><span data-l="en">The MeridiSync window. Switch the theme at the top of this page and the window follows.</span><span data-l="ja">MeridiSync の画面です。ページの上でテーマを切り替えると、画面の色も変わります。</span></p>
+
 
 
 <h2 data-l="en">🏁 Typing by hand vs MeridiSync</h2><h2 data-l="ja">🏁 手で打つ vs MeridiSync</h2>
@@ -171,7 +271,7 @@ body.ja [data-l="ja"]{display:revert}
     <div class="meter"><span><span data-l="en">Keys</span><span data-l="ja">打った数</span> <b id="rHandK">0</b></span><span>⏱ <b id="rHandT">0.0</b>s</span></div>
   </div>
   <div class="lane sync"><div class="flashbg" id="rFlash"></div><span class="done" id="rDone">✔ DONE</span>
-    <h3><span>💻 MeridiSync</span><code style="font-size:.85em">.ty</code></h3>
+    <h3><span>🐾 MeridiSync</span><code style="font-size:.85em">.ty</code></h3>
     <div class="scr" id="rSync"></div>
     <div class="meter"><span><span data-l="en">Keys</span><span data-l="ja">打った数</span> <b id="rSyncK">0</b></span><span>⏱ <b id="rSyncT">0.0</b>s</span></div>
   </div>
@@ -181,8 +281,8 @@ body.ja [data-l="ja"]{display:revert}
 
 
 <h2 data-l="en">✍️ Fill it in, step by step — <code>{step:}</code></h2><h2 data-l="ja">✍️ 順番に書き込む — <code>{step:}</code></h2>
-<p data-l="en" style="color:#9aa8b8;font-size:.92em">One trigger opens a small wizard. Type each part, go <b>Back</b> to fix anything, and the finished text appears — the part most expanders can't do.</p>
-<p data-l="ja" style="color:#9aa8b8;font-size:.92em">トリガー1つで小さな入力窓が開きます。1つずつ書き込み、<b>戻る</b>で直すこともでき、最後に完成した文が出ます。ほかのツールにはあまりない機能です。</p>
+<p data-l="en" style="color:var(--sub);font-size:.92em">One trigger opens a small wizard. Type each part, go <b>Back</b> to fix anything, and the finished text appears — the part most expanders can't do.</p>
+<p data-l="ja" style="color:var(--sub);font-size:.92em">トリガー1つで小さな入力窓が開きます。1つずつ書き込み、<b>戻る</b>で直すこともでき、最後に完成した文が出ます。ほかのツールにはあまりない機能です。</p>
 <div class="stepDemo" id="stepDemo">
   <div class="apptitle" id="sApp">✉️ Mail — New message</div>
   <div class="app" id="sText"></div>
@@ -198,20 +298,25 @@ body.ja [data-l="ja"]{display:revert}
 <div class="raceCtl"><button onclick="stepStart(true)">↻ <span data-l="en">Watch again</span><span data-l="ja">もう一度</span></button></div>
 
 
-<h2 data-l="en">🪟 Works in every app</h2><h2 data-l="ja">🪟 どのアプリでも動く</h2>
-<p data-l="en" style="color:#9aa8b8;font-size:.92em">MeridiSync lives in your system tray, not in one app. The same triggers work in mail, chat, spreadsheets and plain text — tested in Excel, Slack and Notepad.</p>
-<p data-l="ja" style="color:#9aa8b8;font-size:.92em">MeridiSync は1つのアプリの中ではなく、画面右下のトレイで待っています。メール・チャット・表計算・メモ帳で、同じトリガーがそのまま使えます（Excel・Slack・メモ帳で確認済み）。</p>
-<div class="desk" id="desk">
-  <div class="win w0" id="dw0"><div class="tb"><span>✉️ Mail</span><i>— ☐ ✕</i></div><div class="bd" id="db0"></div></div>
-  <div class="win w1" id="dw1"><div class="tb"><span>💬 Chat</span><i>— ☐ ✕</i></div><div class="bd" id="db1"></div></div>
-  <div class="win w2" id="dw2"><div class="tb"><span>📊 Sheet</span><i>— ☐ ✕</i></div><div class="bd" style="padding:6px"><div class="grid" id="db2"></div></div></div>
-  <div class="win w3" id="dw3"><div class="tb"><span>📝 Notepad</span><i>— ☐ ✕</i></div><div class="bd" id="db3"></div></div>
-  <div class="task" id="dtask"><span>✉️ Mail</span><span>💬 Chat</span><span>📊 Sheet</span><span>📝 Notepad</span></div>
-  <div class="tray">🐾</div>
+<h2 data-l="en">▶ Try it here</h2><h2 data-l="ja">▶ ここで試す</h2>
+<div class="demo">
+  <p class="hint" data-l="en">Type one of the triggers below into the box (or click one). This is a small in-browser preview — the real app works in every Windows app.</p>
+  <p class="hint" data-l="ja">下のトリガーを枠の中に打ってみてください（押しても入ります）。これはブラウザの中の小さな見本です。本物は Windows のどのアプリでも動きます。</p>
+  <textarea id="pad" spellcheck="false"></textarea>
+  <div class="trig" id="trig"></div>
+  <div class="flash" id="flash"></div>
 </div>
-<div class="deskCap" id="dCap"></div>
-<div class="raceCtl"><button onclick="deskStart(true)">↻ <span data-l="en">Watch again</span><span data-l="ja">もう一度</span></button></div>
-
+<h3 class="sub">🧩 <span data-l="en">Put the buttons where you like</span><span data-l="ja">ボタンを好きな場所に</span></h3>
+<p style="color:var(--sub);font-size:.92em" data-l="en">Press 🧩 Arrange, click the button you want to move, then click the spot to swap it with. ↺ Reset layout brings everything back. ■ Stop and 🧩 stay put, so you can always find your way back.</p>
+<p style="color:var(--sub);font-size:.92em" data-l="ja">🧩 並べ替え を押して、動かしたいボタン → 入れ替えたい場所のボタン、の順に押すと入れ替わります。↺ 元に戻す で最初の並びに。■ 停止と 🧩 は動かないので、迷子になりません。</p>
+<div class="swapBox" id="swapBox">
+ <div class="swapMsg" id="swapMsg"></div>
+ <div class="appRow top" id="sw1"></div>
+ <div class="appRow" id="sw2"></div>
+ <div class="swapTools"><button class="appB" id="swReset" onclick="swReset()"></button><button class="appB p" id="swDone" onclick="swDone()"></button></div>
+</div>
+<p style="font-size:.88em;color:var(--sub);margin-top:8px" data-l="en">Want more? Try the <a href="https://meridi-support.github.io/meridisync-demo/">full interactive demo</a> with 20 sample snippets.</p>
+<p style="font-size:.88em;color:var(--sub);margin-top:8px" data-l="ja">もっと試したい方は、サンプル20個入りの<a href="https://meridi-support.github.io/meridisync-demo/">デモ版</a>もどうぞ。</p>
 
 <h2 data-l="en">⏱ How much time could it give back?</h2><h2 data-l="ja">⏱ どれくらい時間が浮く？</h2>
 <div class="calc" id="calc">
@@ -235,40 +340,77 @@ body.ja [data-l="ja"]{display:revert}
   <p class="note" data-l="ja">打つ速さや使い方で変わる、おおよその目安です。毎回同じになる部分だけを数え、自分で書き足す部分は数えていません。速く打つ人（1分に約300文字）とゆっくりの人（約150文字）の両方で計算し、働く日は年240日にしています。</p>
 </div>
 
-<h2 data-l="en">▶ Try it here</h2><h2 data-l="ja">▶ ここで試す</h2>
-<div class="demo">
-  <p class="hint" data-l="en">Type one of the triggers below into the box (or click one). This is a small in-browser preview — the real app works in every Windows app.</p>
-  <p class="hint" data-l="ja">下のトリガーを枠の中に打ってみてください（押しても入ります）。これはブラウザの中の小さな見本です。本物は Windows のどのアプリでも動きます。</p>
-  <textarea id="pad" spellcheck="false"></textarea>
-  <div class="trig" id="trig"></div>
-  <div class="flash" id="flash"></div>
-</div>
-<p style="font-size:.88em;color:#9aa8b8;margin-top:8px" data-l="en">Want more? Try the <a href="https://meridi-support.github.io/meridisync-demo/">full interactive demo</a> with 20 sample snippets.</p>
-<p style="font-size:.88em;color:#9aa8b8;margin-top:8px" data-l="ja">もっと試したい方は、サンプル20個入りの<a href="https://meridi-support.github.io/meridisync-demo/">デモ版</a>もどうぞ。</p>
-
 <h2 data-l="en">✨ What it can do</h2><h2 data-l="ja">✨ できること</h2>
 <div class="grid">
   <div class="card"><b data-l="en">📅 Dates that write themselves</b><b data-l="ja">📅 日付が自分で入る</b>
     <p data-l="en"><code>{date}</code>, <code>{date+1}</code>, <code>{time+2h}</code> — and <code>{weekday+3}</code> counts business days, skipping weekends.</p>
-    <p data-l="ja"><code>{date}</code>・<code>{date+1}</code>・<code>{time+2h}</code>。<code>{weekday+3}</code> は土日を飛ばした営業日で数えます。</p></div>
+    <p data-l="ja"><code>{date}</code>・<code>{date+1}</code>・<code>{time+2h}</code>。<code>{weekday+3}</code> は土日を飛ばした営業日で数えます。</p>
+    <div class="ex"><span><span data-l="en">Type</span><span data-l="ja">打つ</span></span><code>.today</code><span><span data-l="en">Get</span><span data-l="ja">出る</span></span><em>2026-12-22</em><span><span data-l="en">Type</span><span data-l="ja">打つ</span></span><code>.due</code><span><span data-l="en">Get</span><span data-l="ja">出る</span></span><em><span data-l="en">Due: Fri, Dec 25, 2026</span><span data-l="ja">締め切り：2026-12-25（金）</span></em></div>
+    <div class="who"><i><span data-l="en">Daily reports</span><span data-l="ja">日報</span></i><i><span data-l="en">File names</span><span data-l="ja">ファイル名</span></i><i><span data-l="en">Deadlines</span><span data-l="ja">締め切り</span></i></div></div>
   <div class="card"><b data-l="en">✍️ Fill in as you go</b><b data-l="ja">✍️ その場で書き足す</b>
     <p data-l="en"><code>{input:Name}</code> asks for a name when it expands. <code>{step:…}</code> walks you through several fields with Back / Next.</p>
-    <p data-l="ja"><code>{input:名前}</code> で、展開するときに名前を聞きます。<code>{step:…}</code> なら「戻る／次へ」で順に入力。</p></div>
+    <p data-l="ja"><code>{input:名前}</code> で、展開するときに名前を聞きます。<code>{step:…}</code> なら「戻る／次へ」で順に入力。</p>
+    <div class="ex"><span><span data-l="en">Type</span><span data-l="ja">打つ</span></span><code>.mtg</code><span><span data-l="en">Asks</span><span data-l="ja">聞く</span></span><em><span data-l="en">Date? → Dec 24</span><span data-l="ja">日付は？ → 12/24</span></em><span><span data-l="en">Get</span><span data-l="ja">出る</span></span><em><span data-l="en">About our meeting on Dec 24…</span><span data-l="ja">12/24 の打ち合わせの件で…</span></em></div>
+    <div class="who"><i><span data-l="en">Email</span><span data-l="ja">メール</span></i><i><span data-l="en">Quotes</span><span data-l="ja">見積もり</span></i><i><span data-l="en">Support replies</span><span data-l="ja">問い合わせの返事</span></i></div></div>
   <div class="card"><b data-l="en">🔀 Conditions</b><b data-l="ja">🔀 条件で切り替え</b>
-    <p data-l="en"><code>{if:weekday=Monday}</code>Have a good week!<code>{else}</code>…<code>{endif}</code></p>
-    <p data-l="ja"><code>{if:weekday=月}</code>今週もよろしくお願いします<code>{else}</code>…<code>{endif}</code></p></div>
+    <p data-l="en"><code>{if:weekday=Monday}</code>…<code>{else}</code>…<code>{endif}</code> changes the text by weekday and more.</p>
+    <p data-l="ja"><code>{if:weekday=月}</code>…<code>{else}</code>…<code>{endif}</code> で、曜日などで文を変えられます。</p>
+    <div class="ex"><span><span data-l="en">Monday</span><span data-l="ja">月曜</span></span><em><span data-l="en">Have a good week!</span><span data-l="ja">今週もよろしくお願いします。</span></em><span><span data-l="en">Other days</span><span data-l="ja">ほかの日</span></span><em><span data-l="en">Thanks!</span><span data-l="ja">よろしくお願いします。</span></em></div>
+    <div class="who"><i><span data-l="en">Greetings</span><span data-l="ja">あいさつ</span></i><i><span data-l="en">Morning updates</span><span data-l="ja">朝の連絡</span></i></div></div>
   <div class="card"><b data-l="en">📋 Clipboard</b><b data-l="ja">📋 クリップボード</b>
     <p data-l="en"><code>{clipboard}</code> drops in whatever you copied — great for wrapping links or ticket numbers in a template.</p>
-    <p data-l="ja"><code>{clipboard}</code> でコピー中の文字を差し込み。リンクや番号を決まった文に入れるときに。</p></div>
+    <p data-l="ja"><code>{clipboard}</code> でコピー中の文字を差し込み。リンクや番号を決まった文に入れるときに。</p>
+    <div class="ex"><span><span data-l="en">Copy</span><span data-l="ja">コピー</span></span><em>#1234</em><span><span data-l="en">Type</span><span data-l="ja">打つ</span></span><code>.tk</code><span><span data-l="en">Get</span><span data-l="ja">出る</span></span><em><span data-l="en">About ticket #1234</span><span data-l="ja">お問い合わせ #1234 について</span></em></div>
+    <div class="who"><i><span data-l="en">Support</span><span data-l="ja">サポート</span></i><i><span data-l="en">Developers</span><span data-l="ja">開発</span></i></div></div>
   <div class="card"><b data-l="en">⚡ Quick search</b><b data-l="ja">⚡ すぐ探せる</b>
     <p data-l="en">Ctrl+Space opens a search box for all your snippets. Pin favourites, sort by category, export to Excel.</p>
-    <p data-l="ja">Ctrl+Space で全部のスニペットを検索。よく使うものはピン留め、カテゴリ分け、Excel に書き出し。</p></div>
+    <p data-l="ja">Ctrl+Space で全部のスニペットを検索。よく使うものはピン留め、カテゴリ分け、Excel に書き出し。</p>
+    <div class="ex"><span><span data-l="en">Press</span><span data-l="ja">押す</span></span><code>Ctrl+Space</code><span><span data-l="en">Type</span><span data-l="ja">打つ</span></span><em><span data-l="en">thank</span><span data-l="ja">あり</span></em><span><span data-l="en">Get</span><span data-l="ja">出る</span></span><em><span data-l="en">Thank you for your message.</span><span data-l="ja">いつもありがとうございます。</span></em></div>
+    <div class="who"><i><span data-l="en">Forgot the trigger?</span><span data-l="ja">トリガーを忘れても</span></i></div></div>
   <div class="card"><b data-l="en">🐾 Quiet in the tray</b><b data-l="ja">🐾 トレイで静かに待機</b>
-    <p data-l="en">Portable — no installer. Close the window and it keeps running in the system tray. Dark UI, English / 日本語.</p>
-    <p data-l="ja">インストール不要。ウィンドウを閉じても画面右下のトレイで動き続けます。ダーク表示、日本語／English。</p></div>
+    <p data-l="en">Portable — no installer. Close the window and it keeps running in the system tray. English / 日本語.</p>
+    <p data-l="ja">インストール不要。ウィンドウを閉じても画面右下のトレイで動き続けます。日本語／English。</p>
+    <div class="ex"><span><span data-l="en">Close</span><span data-l="ja">閉じる</span></span><em><span data-l="en">🐾 stays in the tray</span><span data-l="ja">右下に 🐾 が残る</span></em><span><span data-l="en">Your text</span><span data-l="ja">文字</span></span><em><span data-l="en">never leaves your PC · no internet</span><span data-l="ja">外に送らない・ネット不要</span></em></div>
+    <div class="who"><i><span data-l="en">Work PCs</span><span data-l="ja">会社のパソコン</span></i><i><span data-l="en">Offline</span><span data-l="ja">オフライン</span></i></div></div>
+  <div class="card"><b data-l="en">🎨 Three themes<span class="newTag">NEW</span></b><b data-l="ja">🎨 テーマが3つ<span class="newTag">NEW</span></b>
+    <p data-l="en">✨ Firefly (dark), ☀️ Clear Sky and 🌿 Fresh Green. One click to switch — it remembers your choice.</p>
+    <p data-l="ja">✨ 蛍火（暗い）・☀️ 快晴・🌿 新緑。ボタン1つで切り替わり、次に開いたときも同じテーマです。</p>
+    <div class="ex"><span><span data-l="en">Press</span><span data-l="ja">押す</span></span><em><span data-l="en">🎨 → Firefly → Clear Sky → Fresh Green</span><span data-l="ja">🎨 → 蛍火 → 快晴 → 新緑</span></em></div>
+    <div class="who"><i><span data-l="en">Late nights</span><span data-l="ja">夜の作業</span></i><i><span data-l="en">Bright rooms</span><span data-l="ja">明るい部屋</span></i></div></div>
+  <div class="card"><b data-l="en">🔘 Big buttons, your layout<span class="newTag">NEW</span></b><b data-l="ja">🔘 大きなボタンを好きな並びに<span class="newTag">NEW</span></b>
+    <p data-l="en">Buttons are 48–56 px tall and easy to hit. 🧩 Arrange swaps them around; ↺ Reset layout puts them back.</p>
+    <p data-l="ja">ボタンは高さ 48〜56px で押しやすく。🧩 並べ替えで入れ替えて、↺ 元に戻す でいつでも最初の並びに。</p>
+    <div class="ex"><span><span data-l="en">Press</span><span data-l="ja">押す</span></span><em><span data-l="en">🧩 → button → new spot</span><span data-l="ja">🧩 → 動かす → 入れ替え先</span></em><span><span data-l="en">Undo</span><span data-l="ja">戻す</span></span><em><span data-l="en">↺ Reset layout, any time</span><span data-l="ja">↺ 元に戻す（何回でも）</span></em></div>
+    <div class="who"><i><span data-l="en">Fewer misclicks</span><span data-l="ja">押しまちがいを減らしたい</span></i></div></div>
 </div>
 
-<h2 data-l="en">👥 Who it's for</h2><h2 data-l="ja">👥 こんな人に</h2>
+<h3 class="sub" data-l="en">🪟 Works in every app</h3><h3 class="sub" data-l="ja">🪟 どのアプリでも動く</h3>
+<p data-l="en" style="color:var(--sub);font-size:.92em">MeridiSync lives in your system tray, not in one app. The same triggers work in mail, chat, spreadsheets and plain text — tested in Excel, Slack and Notepad.</p>
+<p data-l="ja" style="color:var(--sub);font-size:.92em">MeridiSync は1つのアプリの中ではなく、画面右下のトレイで待っています。メール・チャット・表計算・メモ帳で、同じトリガーがそのまま使えます（Excel・Slack・メモ帳で確認済み）。</p>
+<div class="desk" id="desk">
+  <div class="win w0" id="dw0"><div class="tb"><span>✉️ Mail</span><i>— ☐ ✕</i></div><div class="bd" id="db0"></div></div>
+  <div class="win w1" id="dw1"><div class="tb"><span>💬 Chat</span><i>— ☐ ✕</i></div><div class="bd" id="db1"></div></div>
+  <div class="win w2" id="dw2"><div class="tb"><span>📊 Sheet</span><i>— ☐ ✕</i></div><div class="bd" style="padding:6px"><div class="grid" id="db2"></div></div></div>
+  <div class="win w3" id="dw3"><div class="tb"><span>📝 Notepad</span><i>— ☐ ✕</i></div><div class="bd" id="db3"></div></div>
+  <div class="task" id="dtask"><span>✉️ Mail</span><span>💬 Chat</span><span>📊 Sheet</span><span>📝 Notepad</span></div>
+  <div class="tray">🐾</div>
+</div>
+<div class="deskCap" id="dCap"></div>
+<div class="raceCtl"><button onclick="deskStart(true)">↻ <span data-l="en">Watch again</span><span data-l="ja">もう一度</span></button></div>
+
+
+<h2 data-l="en">⚖️ Why MeridiSync</h2><h2 data-l="ja">⚖️ MeridiSync を選ぶ理由</h2>
+<table class="tbl">
+  <tr><th></th><th>MeridiSync</th><th data-l="en">Typical subscription expanders</th><th data-l="ja">よくある月額制のツール</th></tr>
+  <tr><td data-l="en">Price</td><td data-l="ja">値段</td><td data-l="en"><b>One-time</b> USD 8 / ¥1,000</td><td data-l="ja"><b>買い切り</b> USD 8／¥1,000</td><td data-l="en">Monthly or yearly fee</td><td data-l="ja">毎月・毎年の支払い</td></tr>
+  <tr><td data-l="en">Account</td><td data-l="ja">アカウント</td><td data-l="en">None</td><td data-l="ja">不要</td><td data-l="en">Usually required</td><td data-l="ja">たいてい必要</td></tr>
+  <tr><td data-l="en">Your text</td><td data-l="ja">あなたの文章</td><td data-l="en">Stays on your PC (3 small files next to the app)</td><td data-l="ja">自分の PC の中だけ（アプリの横に小さなファイル3つ）</td><td data-l="en">Often synced to a cloud</td><td data-l="ja">クラウドに同期されることが多い</td></tr>
+  <tr><td data-l="en">Internet</td><td data-l="ja">ネット</td><td data-l="en">Not needed</td><td data-l="ja">いらない</td><td data-l="en">Often needed to sign in</td><td data-l="ja">ログインに必要なことが多い</td></tr>
+</table>
+<p class="madeWith" data-l="en">Built from real-life experience, through trial and error together with AI.</p>
+<p class="madeWith" data-l="ja">実体験をもとに、AI と一緒に試行錯誤して作りました。</p>
+
+<h3 class="sub" data-l="en">👥 Who it's for</h3><h3 class="sub" data-l="ja">👥 こんな人に</h3>
 <ul style="padding-left:22px" data-l="en">
   <li>Anyone who types the same email replies, greetings or sign-offs every day</li>
   <li>Support and office work — ticket replies, report headers, dated file names</li>
@@ -282,22 +424,13 @@ body.ja [data-l="ja"]{display:revert}
   <li>開発：コードの決まり文句、コミットメッセージのひな形、時刻</li>
 </ul>
 
-<h2 data-l="en">⚖️ Why MeridiSync</h2><h2 data-l="ja">⚖️ MeridiSync を選ぶ理由</h2>
-<table class="tbl">
-  <tr><th></th><th>MeridiSync</th><th data-l="en">Typical subscription expanders</th><th data-l="ja">よくある月額制のツール</th></tr>
-  <tr><td data-l="en">Price</td><td data-l="ja">値段</td><td data-l="en"><b>One-time</b> $8 / ¥1,000</td><td data-l="ja"><b>買い切り</b> $8／¥1,000</td><td data-l="en">Monthly or yearly fee</td><td data-l="ja">毎月・毎年の支払い</td></tr>
-  <tr><td data-l="en">Account</td><td data-l="ja">アカウント</td><td data-l="en">None</td><td data-l="ja">不要</td><td data-l="en">Usually required</td><td data-l="ja">たいてい必要</td></tr>
-  <tr><td data-l="en">Your text</td><td data-l="ja">あなたの文章</td><td data-l="en">Stays on your PC (3 small files next to the app)</td><td data-l="ja">自分の PC の中だけ（アプリの横に小さなファイル3つ）</td><td data-l="en">Often synced to a cloud</td><td data-l="ja">クラウドに同期されることが多い</td></tr>
-  <tr><td data-l="en">Internet</td><td data-l="ja">ネット</td><td data-l="en">Not needed</td><td data-l="ja">いらない</td><td data-l="en">Often needed to sign in</td><td data-l="ja">ログインに必要なことが多い</td></tr>
-</table>
-
 <h2 data-l="en">🛒 Get MeridiSync</h2><h2 data-l="ja">🛒 入手する</h2>
 <div class="buy">
-  <a href="https://meridius4.gumroad.com/l/meridisync" rel="noopener">🌍 Gumroad<small>$8 · Global</small></a>
+  <a href="https://meridius4.gumroad.com/l/meridisync" rel="noopener">🌍 Gumroad<small>USD 8 · Global</small></a>
   <a href="https://meridistore.booth.pm/items/8790105" rel="noopener">🇯🇵 BOOTH<small>¥1,000 · 日本</small></a>
 </div>
-<p style="text-align:center;margin-top:10px;font-size:.9em;color:#9aa8b8" data-l="en">MeridiSync v1.0.3 · Windows 10 / 11 · ZIP download · MIT License</p>
-<p style="text-align:center;margin-top:10px;font-size:.9em;color:#9aa8b8" data-l="ja">MeridiSync v1.0.3・Windows 10／11・ZIP でダウンロード・MIT ライセンス</p>
+<p style="text-align:center;margin-top:10px;font-size:.9em;color:var(--sub)" data-l="en">MeridiSync v1.1.0 · Windows 10 / 11 · ZIP download · MIT License</p>
+<p style="text-align:center;margin-top:10px;font-size:.9em;color:var(--sub)" data-l="ja">MeridiSync v1.1.0・Windows 10／11・ZIP でダウンロード・MIT ライセンス</p>
 
 <h2 data-l="en">🚀 Getting started</h2><h2 data-l="ja">🚀 はじめ方</h2>
 <ol class="steps" data-l="en">
@@ -332,9 +465,10 @@ body.ja [data-l="ja"]{display:revert}
 </div>
 
 <footer>
-  <p style="font-size:12px;opacity:.7;margin-bottom:6px"><span data-l="en">Built as a quiet rebellion against subscriptions and forced ads.</span><span data-l="ja">サブスクと押しつけ広告への、静かな反逆として作りました。</span></p>
-  <p><b style="color:#39ff14">No Ads. No Subscriptions. Just Tools.</b> 🐾</p>
-  <p><a href="https://meridibrand.com/">meridibrand.com</a> · <a href="https://meridibrand.com/meet/">Meet</a> · <a href="https://meridibrand.com/lingo/">Lingo</a> · <a href="https://meridibrand.com/stars/">Stars</a> · <a href="https://meridibrand.com/tools/">Tools</a> · <a href="https://buymeacoffee.com/meridius">☕</a></p>
+  <p style="font-size:12px;opacity:.7;margin-bottom:6px"><span data-l="en">Built as a quiet act of resistance to subscriptions and forced ads.</span><span data-l="ja">サブスクと押しつけ広告への、静かなる抵抗として作りました。</span></p>
+  <p><b style="color:var(--acc)">No Ads. No Subscriptions. Just Tools.</b> 🐾</p>
+  <p><a class="more" href="https://meridibrand.com/">🐾 <span data-l="en">See more tools (meridibrand.com)</span><span data-l="ja">ほかの道具も見る（meridibrand.com）</span></a></p>
+  <p><a href="https://buymeacoffee.com/meridius">☕ Buy me a coffee</a></p>
   <p>Meridi Brand © 2026</p>
 </footer>
 </div>
@@ -411,7 +545,7 @@ function raceStart(manual){
   var tick=function(){if(run!==RACE.run)return;var t=performance.now()-t0;$('rHandT').textContent=(Math.min(t,handEnd)/1000).toFixed(1);if(t<handEnd)requestAnimationFrame(tick);};requestAnimationFrame(tick);
   raceAt(handEnd+300,function(){if(run!==RACE.run)return;
     var hk=Math.round(keys),saved=(handEnd-560)/1000;
-    $('rSum').innerHTML=L==='ja'?('⌨️ <b>'+hk+'</b> 回 → 💻 <b>3</b> 回。<b>'+saved.toFixed(1)+'</b> 秒の短縮。どの言語でも、右から読む文字でも。'):('⌨️ <b>'+hk+'</b> keys → 💻 <b>3</b> keys. <b>'+saved.toFixed(1)+' s</b> saved — in any language, even right-to-left.');
+    $('rSum').innerHTML=L==='ja'?('⌨️ <b>'+hk+'</b> 回 → 🐾 <b>3</b> 回。<b>'+saved.toFixed(1)+'</b> 秒の短縮。どの言語でも、右から読む文字でも。'):('⌨️ <b>'+hk+'</b> keys → 🐾 <b>3</b> keys. <b>'+saved.toFixed(1)+' s</b> saved — in any language, even right-to-left.');
     $('rSum').classList.add('on');
     if(!manual)raceAt(6000,function(){if(run===RACE.run)raceStart(false);});
   });
@@ -544,5 +678,48 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <script data-goatcounter="https://meridibrand.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script>
+/* v1.1.0：テーマ（meridi_theme）と 🧩 入れ替えの見本 */
+var TNAME={hotaru:['✨ Firefly','✨ 蛍火'],kaisei:['☀️ Clear Sky','☀️ 快晴'],shinryoku:['🌿 Fresh Green','🌿 新緑']};
+function curT(){var t=document.documentElement.getAttribute('data-t');return TNAME[t]?t:'hotaru';}
+function paintT(){var t=curT(),j=(typeof L!=='undefined'&&L==='ja')?1:0;
+ document.querySelectorAll('#thm button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-k')===t);});
+ document.querySelectorAll('.thName').forEach(function(e){e.textContent=TNAME[t][j];});swDraw();fitShot();}
+function fitShot(){var box=document.querySelector(".appShot");if(!box)return;var w=box.querySelector(".appWin");w.style.transform="";box.style.height="";var sc=Math.min(1,box.clientWidth/w.offsetWidth);if(sc<1){w.style.transform="scale("+sc+")";box.style.height=(w.offsetHeight*sc)+"px";}}
+window.addEventListener("resize",fitShot);
+function setT(t){if(!TNAME[t])return;document.documentElement.setAttribute('data-t',t);try{localStorage.setItem('meridi_theme',t);}catch(e){}paintT();}
+var SWDEF={r1:[['toggle','■ Stop','■ 停止',1,1],['add','＋ Add','＋ 追加'],['edit','✎ Edit','✎ 編集'],['search','🔍 Search','🔍 検索'],'|',['lang','🌐 JP','🌐 EN'],['theme','',''],['swap','🧩 Arrange','🧩 並べ替え',0,1]],
+ r2:[['del','Delete','削除'],['stats','Stats','統計'],['cat','Categories','カテゴリ管理'],['count','Hide Count','回数非表示'],'|',['imp','📥 Import','📥 Import'],['exp','📤 Export','📤 Export'],['reset','🔄 Reset','🔄 初期化']]};
+var SW={lay:JSON.parse(JSON.stringify(SWDEF)),edit:false,ch:null,msg:''};
+var SWT={pick:['🧩 Click a button to move (🔒 buttons stay put)','🧩 動かしたいボタンを押してください（🔒 は動かせません）'],
+ target:['Selected “{n}”. Now click the spot to swap with (Esc to cancel)','「{n}」を選びました。入れ替える場所のボタンを押してください（Esc でやめる）'],
+ swapped:['Swapped “{a}” and “{b}”','「{a}」と「{b}」を入れ替えました'],locked:['🔒 This button can’t be moved','🔒 このボタンは動かせません'],
+ cancel:['Selection canceled','選ぶのをやめました'],reset:['↺ Back to the default layout','↺ 最初の並びに戻しました'],saved:['✓ Layout saved','✓ 並びを覚えました'],
+ idle:['Press 🧩 Arrange to try it.','🧩 並べ替え を押して試してみてください。'],done:['✓ Done','✓ 完了'],rs:['↺ Reset layout','↺ 元に戻す']};
+function J(){return (typeof L!=='undefined'&&L==='ja')?1:0;}
+function swName(it){return it[0]==='theme'?'🎨 '+TNAME[curT()][J()]:it[1+J()];}
+function swSay(k,o){var t=SWT[k][J()];if(o)for(var x in o)t=t.replace('{'+x+'}',o[x]);SW.msg=t;}
+function swDraw(){var box=document.getElementById('swapBox');if(!box)return;
+ ['r1','r2'].forEach(function(r){var el=document.getElementById(r==='r1'?'sw1':'sw2');el.innerHTML='';
+  SW.lay[r].forEach(function(it,i){if(it==='|'){var s=document.createElement('span');s.className='sp';el.appendChild(s);return;}
+   var b=document.createElement('button');b.type='button';b.className='appB'+(it[3]?' p':'')+(it[4]?' lock':'')+(SW.ch&&SW.ch.r===r&&SW.ch.i===i?' chosen':'');
+   b.textContent=swName(it);b.setAttribute('data-r',r);b.setAttribute('data-i',i);b.onclick=function(){swTap(r,i);};el.appendChild(b);});});
+ box.classList.toggle('edit',SW.edit);document.getElementById('swapMsg').textContent=SW.msg||SWT.idle[J()];
+ document.getElementById('swDone').textContent=SWT.done[J()];document.getElementById('swReset').textContent=SWT.rs[J()];}
+function swFocus(r,i){var b=document.querySelector('#'+(r==='r1'?'sw1':'sw2')+' [data-i="'+i+'"]');if(b)b.focus();}
+function swTap(r,i){var it=SW.lay[r][i];
+ if(!SW.edit){if(it[0]==='swap'){SW.edit=true;SW.ch=null;swSay('pick');swDraw();swFocus(r,i);}return;}
+ if(it[0]==='swap'){swDone();return;}
+ if(it[4]){swSay('locked');swDraw();swFocus(r,i);return;}
+ if(!SW.ch){SW.ch={r:r,i:i};swSay('target',{n:swName(it)});swDraw();swFocus(r,i);return;}
+ if(SW.ch.r===r&&SW.ch.i===i){SW.ch=null;swSay('cancel');swDraw();swFocus(r,i);return;}
+ var a=SW.lay[SW.ch.r][SW.ch.i];SW.lay[SW.ch.r][SW.ch.i]=it;SW.lay[r][i]=a;SW.ch=null;swSay('swapped',{a:swName(a),b:swName(it)});swDraw();swFocus(r,i);}
+function swDone(){SW.edit=false;SW.ch=null;swSay('saved');swDraw();}
+function swReset(){SW.lay=JSON.parse(JSON.stringify(SWDEF));SW.ch=null;swSay('reset');swDraw();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SW.ch){SW.ch=null;swSay('cancel');swDraw();}});
+if(typeof setL==='function'){var _setL=setL;setL=function(l){_setL(l);SW.msg='';paintT();};}
+paintT();
+</script>
 </body>
 </html>
