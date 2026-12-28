@@ -289,6 +289,21 @@ body.th-kaisei .score,body.th-yasashii .score,body.th-shinryoku .score{border-co
 .meetRow button{min-height:48px;padding:8px 16px}
 .meetRow .q{flex:1 1 200px}
 @media(max-width:600px){.meetRow button{flex:1 1 100%}}
+
+/* ===== v15.2: 🏆 まん中・⚽ PK の ( )・🕒 予定の時刻 ===== */
+#bracket .troph{font-size:36px;fill:initial;transition:filter .6s ease,opacity .6s ease;opacity:.55}
+#bracket .troph.win{opacity:1;filter:drop-shadow(0 0 10px #ffd700)}
+#bracket .ft{font-size:12px;letter-spacing:1px}
+#bracket .mt{font-size:10px;opacity:.8;letter-spacing:0}
+.pkw{display:flex;align-items:center;gap:1px;height:18px;font:bold 12px 'Courier New',monospace;color:var(--g)}
+.pkw .score.pk{width:20px}
+.mtTime{display:flex;align-items:center;gap:4px;font-size:15px}
+.mtTime input{min-height:48px;min-width:110px;background:var(--panel);color:var(--g);border:1px solid var(--gm);border-radius:7px;padding:4px 8px;font:inherit;font-size:14px;color-scheme:dark}
+body.th-kaisei .mtTime input,body.th-yasashii .mtTime input,body.th-shinryoku .mtTime input{color-scheme:light;color:var(--tink);border-color:var(--tline)}
+.meetRow{transition:opacity .3s ease}
+.meetRow.wait .q{opacity:.6}
+.meetRow button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:600px){.mtTime{flex:1 1 100%}.mtTime input{flex:1}}
 </style>
 </head>
 <body>
@@ -452,7 +467,7 @@ const DICT = {
     tabPod:'🏆 ポッド式', tabGroup:'📋 予選リーグ', tabBracket:'⚔️ トーナメント',
     tabLeague:'⚽ リーグ戦', guideBtn:'🔰 使い方',
     thBtn:'🎨 テーマ', thL:'☀ 明るい', thD:'🌙 暗い', th_kaisei:'☀️ 快晴', th_yasashii:'🍵 やさしい', th_shinryoku:'🌿 新緑', th_hoshi:'🌙 星あかり', th_yugure:'🌇 夕暮れ', th_hotaru:'✨ 蛍火',
-    mtT:'📅 試合の日時を決める', mtHint:'対戦が決まった試合から、MeridiMeet で日時の候補を出せます（渡すのは回戦とチーム名だけ）。🃏 はカジノ21 を開くだけです。部屋を作って QR かリンクを送り、勝ち上がりはこの表に手で入れてください。', mtGo:'📅 時間を決める', mtVs:'vs', mtDesc:'MeridiPlay トーナメント', mtDone:'結果あり', mtC21:'🃏 この試合をカジノ21 で', mtC21s:'カジノ21 が開きます。部屋を作って、QR かリンクを相手に送ってね。勝ち上がりはこの表に手で入れてください',
+    mtT:'📅 試合の日時を決める', mtHint:'対戦が決まった試合から、MeridiMeet で日時の候補を出せます（渡すのは回戦とチーム名だけ）。🃏 はカジノ21 を開くだけです。部屋を作って QR かリンクを送り、勝ち上がりはこの表に手で入れてください。🕒 に予定の時刻を入れると、トーナメント表にも出ます。', mtGo:'📅 時間を決める', mtVs:'vs', mtDesc:'MeridiPlay トーナメント', mtDone:'結果あり', mtTime:'予定の時刻', mtAt:'予定', mtWait:'対戦待ち', mtDonePK:'結果あり（PK）', winOf:x=>`${x}の勝者`, mtC21:'🃏 この試合をカジノ21 で', mtC21s:'カジノ21 が開きます。部屋を作って、QR かリンクを相手に送ってね。勝ち上がりはこの表に手で入れてください',
     gdT:'🔰 こんなときは、このタブ', gdNote:'どのタブも、名前はいちばん上の欄で共通です。記録はこの端末の中だけ。広告なし・登録なし。', gdGo:'開く →',
     gd1:'🎲 チームを公平に分けたい', gd1s:'くじ引きのように名前をシャッフルして、チームに分けます', gd2:'⚽ 全員と戦って順位を決めたい', gd2s:'総当たり（1回 or ホーム＆アウェー）。🥇🥈🥉 の最終順位、上位でプレーオフも', gd3:'🌍 グループで予選 → 決勝トーナメント', gd3s:'W杯のように、各組の上位が勝ち上がります', gd4:'⚔️ すぐに勝ち抜き戦', gd4s:'名前からトーナメント表を作ります（☆ でシード）', gd5:'📅 試合の日時を決めたい', gd5s:'海外の人とも時差なしで（MeridiMeet）',
     lgMake:'⚽ この名前でリーグ戦を始める', lgLegs:'対戦', lgLeg1:'1回ずつ（総当たり）', lgLeg2:'2回ずつ（ホーム＆アウェー）', lgTie:'同じ勝点なら', lgTieGD:'得失点差 → 総得点 → 直接対決', lgTieH2H:'直接対決 → 得失点差 → 総得点',
@@ -475,7 +490,7 @@ const DICT = {
     rk:'順位', tm:'チーム', P:'試', W:'勝', D:'分', L:'敗', GF:'得', GA:'失', GD:'差', Pts:'勝点',
     gen:'⚡ 抽選＆生成', undo:'↶ 1つ戻す', clearRes:'↺ 結果リセット', edit:'✎ 配置編集', layout:'表示',
     layAuto:'自動（9チーム以上で左右）', laySingle:'片側', laySplit:'左右（W杯式）',
-    bHint:'チーム名クリック → 勝ち上がり（赤線）／右クリック → 最後の勝ちを取り消し／スコア入力 → 自動で勝敗（同点はクリックで PK 勝者を指定）',
+    bHint:'チーム名クリック → 勝ち上がり（赤線）／右クリック → 最後の勝ちを取り消し／スコア入力 → 自動で勝敗（同点なら ( ) に PK のスコア、またはチーム名クリックで勝者を指定）',
     max64:'最大 64 チームまでです',
     final:'決勝', semi:'準決勝', qf:'準々決勝', playin:'予選', rnd:r=>`${r}回戦`, champ:'優 勝', third:'🥉 3位決定戦', thirdT:'3位決定戦',
     sfL1:'準決勝① 敗者', sfL2:'準決勝② 敗者', wait3:'3位決定戦 待ち',
@@ -486,7 +501,7 @@ const DICT = {
     tabPod:'🏆 Pods', tabGroup:'📋 Group Stage', tabBracket:'⚔️ Tournament',
     tabLeague:'⚽ League', guideBtn:'🔰 Guide',
     thBtn:'🎨 Theme', thL:'☀ Light', thD:'🌙 Dark', th_kaisei:'☀️ Clear Sky', th_yasashii:'🍵 Gentle', th_shinryoku:'🌿 Fresh Green', th_hoshi:'🌙 Starlight', th_yugure:'🌇 Dusk', th_hotaru:'✨ Firefly',
-    mtT:'📅 Pick a time for each match', mtHint:'Once both sides of a match are known, open MeridiMeet to find a time (only the round and team names are passed). 🃏 just opens Casino 21 — make a room, send the QR or link, and enter the winner here by hand.', mtGo:'📅 Pick a time', mtVs:'vs', mtDesc:'MeridiPlay Tournament', mtDone:'played', mtC21:'🃏 Play this match in Casino 21', mtC21s:'Opens Casino 21. Make a room and send the QR or link. Enter the winner in this bracket by hand',
+    mtT:'📅 Pick a time for each match', mtHint:'Once both sides of a match are known, open MeridiMeet to find a time (only the round and team names are passed). 🃏 just opens Casino 21 — make a room, send the QR or link, and enter the winner here by hand. Set a 🕒 planned time and it shows on the bracket.', mtGo:'📅 Pick a time', mtVs:'vs', mtDesc:'MeridiPlay Tournament', mtDone:'played', mtTime:'Planned time', mtAt:'at', mtWait:'TBD', mtDonePK:'played (PK)', winOf:x=>`Winner of ${x}`, mtC21:'🃏 Play this match in Casino 21', mtC21s:'Opens Casino 21. Make a room and send the QR or link. Enter the winner in this bracket by hand',
     gdT:'🔰 Which tab do I need?', gdNote:'All tabs share the names at the top. Saved only on this device. No ads, no sign-up.', gdGo:'Open →',
     gd1:'🎲 Split people into fair teams', gd1s:'Shuffle names like a lottery and split them into teams', gd2:'⚽ Everyone plays everyone, then rank', gd2s:'Round-robin (single or home & away). 🥇🥈🥉 final table, playoffs for the top teams', gd3:'🌍 Group stage → knockout', gd3s:'Like the World Cup: top teams from each group go through', gd4:'⚔️ Straight knockout', gd4s:'Build a bracket from the names (☆ for seeds)', gd5:'📅 Pick a match time', gd5s:'Across time zones (MeridiMeet)',
     lgMake:'⚽ Start a league with these names', lgLegs:'Matches', lgLeg1:'Once each (round-robin)', lgLeg2:'Twice each (home & away)', lgTie:'If points are level', lgTieGD:'Goal diff → goals → head-to-head', lgTieH2H:'Head-to-head → goal diff → goals',
@@ -509,7 +524,7 @@ const DICT = {
     rk:'#', tm:'Team', P:'P', W:'W', D:'D', L:'L', GF:'GF', GA:'GA', GD:'GD', Pts:'Pts',
     gen:'⚡ Draw & Build', undo:'↶ Undo', clearRes:'↺ Reset results', edit:'✎ Edit slots', layout:'Layout',
     layAuto:'Auto (split at 9+)', laySingle:'Single side', laySplit:'Split (World Cup)',
-    bHint:'Click a team → advance (red line) / Right-click → undo its last win / Enter scores → winner auto-set (tie: click the PK winner)',
+    bHint:'Click a team → advance (red line) / Right-click → undo its last win / Enter scores → winner auto-set (tie: enter the PK score in ( ), or click the winner)',
     max64:'Maximum 64 teams',
     final:'Final', semi:'Semi-final', qf:'Quarter-final', playin:'Play-in', rnd:r=>`Round ${r}`, champ:'CHAMPION', third:'🥉 3rd Place', thirdT:'3rd Place',
     sfL1:'SF① loser', sfL2:'SF② loser', wait3:'Awaiting 3rd place',
@@ -978,12 +993,13 @@ function renderGuide(){
 $('#guideBtn').onclick = () => { const g = $('#guide'); g.hidden = !g.hidden; if (!g.hidden){ renderGuide(); g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
 
 /* ================= BRACKET MODE ================= */
-const C = { nameW: 128, boxH: 26, rowH: 34, colW: 50, pad: 24 };
-const B = { order: [], S: 0, R: 0, N: 0, root: null, list: [], byId: {}, third: null, picks: {}, scores: {}, hist: [], edit: false, sel: null, els: null, anim: false, label: null };
+const C = { nameW: 128, boxH: 26, rowH: 34, colW: 72, pad: 24 };   // v15.2: colW 50 → 72（スコアの横に PK の ( ) が入るぎりぎりの幅）
+const B = { order: [], S: 0, R: 0, N: 0, root: null, list: [], byId: {}, third: null, picks: {}, scores: {}, times: {}, mno: {}, hist: [], edit: false, sel: null, els: null, anim: false, label: null };
 
 function info(t){ $('#bInfo').innerHTML = t; }
 
 function generate(presetOrder, label){
+  const prevS = B.S;   // v15.2: 同じ枠の数なら 🕒 予定の時刻はそのまま
   B.label = label || null;
   if (presetOrder){
     B.order = presetOrder.slice(); B.S = B.order.length; B.N = B.order.filter(Boolean).length;
@@ -998,6 +1014,8 @@ function generate(presetOrder, label){
     B.order = seedOrder(Sz).map(k => k <= N ? rank[k - 1] : null);
   }
   B.R = Math.log2(B.S);
+  if (B.S !== prevS) B.times = {};
+  B.mno = {};
   B.picks = {}; B.scores = {}; B.hist = []; B.edit = false; B.sel = null;
   $('#editBtn').classList.remove('on');
   buildTree(); render(); shuffleAnim();
@@ -1032,12 +1050,13 @@ function roundName(r){
 
 const wOf = n => n.leaf ? n.team : n.w;
 function resolveMatch(m, ta, tb){
-  m.ta = ta || null; m.tb = tb || null; let w = null;
+  m.ta = ta || null; m.tb = tb || null; let w = null; m.pk = false;
   if (ta && tb){
     const sc = B.scores[m.id];
     if (sc && (sc.ta !== ta || sc.tb !== tb)) delete B.scores[m.id];
     const s = B.scores[m.id];
     if (s && isNum(s.a) && isNum(s.b) && s.a !== s.b) w = s.a > s.b ? ta : tb;
+    else if (s && isNum(s.a) && s.a === s.b && isNum(s.pa) && isNum(s.pb) && s.pa !== s.pb){ w = s.pa > s.pb ? ta : tb; m.pk = true; }   // v15.2: ⚽ PK
     else { const p = B.picks[m.id]; if (p === ta || p === tb) w = p; else delete B.picks[m.id]; }
   } else delete B.picks[m.id];
   m.w = w; m.l = w ? (w === ta ? tb : ta) : null;
@@ -1056,7 +1075,7 @@ function render(){
   const svg = $('#bracket'); svg.replaceChildren();
   const lay = $('#layoutSel').value;
   const split = !B.root.leaf && B.R >= 2 && (lay === 'split' || (lay === 'auto' && B.N > 8));
-  B.els = { leaves: new Map(), segs: {}, inputs: {}, extra: {}, boxes: {} };
+  B.els = { leaves: new Map(), segs: {}, inputs: {}, extra: {}, boxes: {}, pk: {}, tt: {}, finT: null, troph: null, mrows: null };
   const gTxt = E('g'), gBase = E('g'), gRed = E('g'), gUI = E('g');
   svg.append(gTxt, gBase, gRed, gUI);
 
@@ -1069,7 +1088,7 @@ function render(){
   const walk = (n, fn) => { if (n.leaf) return; walk(n.a, fn); walk(n.b, fn); fn(n); };
   const placeLeaves = (arr, y0) => arr.forEach((l, i) => l.y = y0 + i * rowH + boxH / 2);
 
-  const scoreInput = (m, k, x, y) => {
+  const scoreInput = (m, k, x, y, px) => {
     const fo = E('foreignObject', { x, y, width: 26, height: 18 });
     const inp = document.createElement('input');
     inp.type = 'text'; inp.inputMode = 'numeric'; inp.maxLength = 3; inp.className = 'score';
@@ -1077,6 +1096,17 @@ function render(){
     inp.addEventListener('input', () => { inp.value = inp.value.replace(/[^0-9]/g, ''); setScore(m, k, inp.value); });
     fo.append(inp); gUI.append(fo);
     (B.els.inputs[m.id] = B.els.inputs[m.id] || {})[k] = inp;
+    // v15.2: ⚽ PK の ( )。同点のときだけ出す
+    if (px != null){
+      const pf = E('foreignObject', { x: px, y, width: 34, height: 18, class: 'pkfo' });
+      const w = document.createElement('div'); w.className = 'pkw';
+      const pi = document.createElement('input');
+      pi.type = 'text'; pi.inputMode = 'numeric'; pi.maxLength = 2; pi.className = 'score pk'; pi.setAttribute('aria-label', 'PK');
+      pi.addEventListener('focus', () => { pushHist(); pi.select(); });
+      pi.addEventListener('input', () => { pi.value = pi.value.replace(/[^0-9]/g, ''); setPK(m, k, pi.value); });
+      w.append('(', pi, ')'); pf.append(w); pf.style.display = 'none'; gUI.append(pf);
+      (B.els.pk[m.id] = B.els.pk[m.id] || {})[k] = { fo: pf, inp: pi };
+    }
   };
   const drawLeaf = (l, x) => {
     const outer = E('g', { transform: `translate(${x},${l.y - boxH / 2})` });
@@ -1097,11 +1127,13 @@ function render(){
       const c = m[k], cx = c.leaf ? X(0) : X(c.col);
       const ext = c.y < m.y ? -1.5 : 1.5;
       segs[k] = [seg(cx, c.y, xm, c.y, 'h', d), seg(xm, c.y + ext, xm, m.y, 'v', d)];
-      scoreInput(m, k, dir > 0 ? xm - 30 : xm + 4, c.y - 20);
+      scoreInput(m, k, dir > 0 ? xm - 64 : xm + 4, c.y - 20, dir > 0 ? xm - 37 : xm + 31);
     });
     B.els.segs[m.id] = segs;
     const dot = E('circle', { cx: xm, cy: m.y, r: 3, class: 'dot' });
     dot.append(E('title', {}, m.isThird ? T('thirdT') : roundName(m.round))); gUI.append(dot);
+    // v15.2: 🕒 予定の時刻（線の下に小さく）
+    const tt = E('text', { x: dir > 0 ? xm + 6 : xm - 6, y: m.y + 15, class: 'mt', 'text-anchor': dir > 0 ? 'start' : 'end' }); gTxt.append(tt); B.els.tt[m.id] = tt;
   };
   const box = (key, x, y, w, h, ph) => {
     const g = E('g', { class: 'box', transform: `translate(${x},${y})` });
@@ -1124,30 +1156,34 @@ function render(){
     B.els.extra.out = seg(X(B.R), B.root.y, cx, B.root.y, 'h2', B.R * 0.09);
     gTxt.append(E('text', { x: cx + 80, y: B.root.y - 30, class: 'cl', 'text-anchor': 'middle' }, T('champ')));
     box('champ', cx, B.root.y - 20, 160, 40, '—');
+    B.els.troph = E('text', { x: cx + 80, y: B.root.y - 52, class: 'troph', 'text-anchor': 'middle' }, '🏆'); gTxt.append(B.els.troph);
+    const rtt = B.els.tt[B.root.id]; if (rtt){ rtt.setAttribute('x', cx + 80); rtt.setAttribute('y', B.root.y + 36); rtt.setAttribute('text-anchor', 'middle'); }
     bottom = top + leaves.length * rowH; W = cx + 160 + pad; thirdX = pad;
   } else {
-    top = 140;
+    top = 96;
     const LT = B.root.a, RT = B.root.b;
     const ll = leavesOf(LT), rl = leavesOf(RT), n = Math.max(ll.length, rl.length);
     placeLeaves(ll, top + (n - ll.length) * rowH / 2); placeLeaves(rl, top + (n - rl.length) * rowH / 2);
     setY(LT); setY(RT);
-    const x0 = pad + nameW, XL = c => x0 + c * colW, xC = XL(B.R - 1) + colW * 1.6, XR = c => 2 * xC - XL(c);
+    // v15.2: 🏆 を左右の山のまん中（決勝の線の高さ）に
+    const x0 = pad + nameW, XL = c => x0 + c * colW, xl2 = XL(B.R), GAP = 106, xC = xl2 + GAP, xr2 = xC + GAP, XR = c => 2 * xC - XL(c);
     ll.forEach(l => drawLeaf(l, pad)); rl.forEach(l => drawLeaf(l, XR(0)));
     walk(LT, m => drawMatch(m, XL, 1)); walk(RT, m => drawMatch(m, XR, -1));
     for (let c = 1; c < B.R; c++) if (roundsUsed.has(c - 1)){ roundLabel(XL(c) - colW / 2, top - 22, c - 1); roundLabel(XR(c) + colW / 2, top - 22, c - 1); }
-    const fin = B.root, yJ = Math.max(LT.y, RT.y), xl2 = xC - colW * 0.6, xr2 = xC + colW * 0.6, d = B.R * 0.09;
+    const fin = B.root, yJ = Math.max(LT.y, RT.y), d = B.R * 0.09, bw = 170, ch = 46, by = yJ - ch / 2;
     const cxL = LT.leaf ? XL(0) : XL(LT.col), cxR = RT.leaf ? XR(0) : XR(RT.col);
     B.els.segs[fin.id] = {
-      a: [seg(cxL, LT.y, xl2, LT.y, 'h', d), seg(xl2, LT.y - 1.5, xl2, yJ + 1.5, 'v', d), seg(xl2, yJ, xC + 1.5, yJ, 'h2', d)],
-      b: [seg(cxR, RT.y, xr2, RT.y, 'h', d), seg(xr2, RT.y - 1.5, xr2, yJ + 1.5, 'v', d), seg(xr2, yJ, xC - 1.5, yJ, 'h2', d)]
+      a: [seg(cxL, LT.y, xl2, LT.y, 'h', d), seg(xl2, LT.y - 1.5, xl2, yJ + 1.5, 'v', d), seg(xl2, yJ, xC - bw / 2, yJ, 'h2', d)],
+      b: [seg(cxR, RT.y, xr2, RT.y, 'h', d), seg(xr2, RT.y - 1.5, xr2, yJ + 1.5, 'v', d), seg(xr2, yJ, xC + bw / 2, yJ, 'h2', d)]
     };
-    const cy0 = 46, ch = 44;
-    B.els.extra.stem = seg(xC, yJ, xC, cy0 + ch, 'stem', d + .1);
-    scoreInput(fin, 'a', xl2 - 30, LT.y - 20); scoreInput(fin, 'b', xr2 + 4, RT.y - 20);
-    gTxt.append(E('text', { x: xC, y: cy0 - 12, class: 'cl', 'text-anchor': 'middle' }, T('champ')));
-    gTxt.append(E('text', { x: xC, y: yJ + 18, class: 'rl', 'text-anchor': 'middle' }, T('final')));
-    box('champ', xC - 85, cy0, 170, ch, '—');
-    bottom = top + n * rowH; W = XR(0) + nameW + pad;
+    scoreInput(fin, 'a', xl2 - 64, LT.y - 20, xl2 - 37); scoreInput(fin, 'b', xr2 + 4, RT.y - 20, xr2 + 31);
+    B.els.troph = E('text', { x: xC, y: by - 40, class: 'troph', 'text-anchor': 'middle' }, '🏆'); gTxt.append(B.els.troph);
+    gTxt.append(E('text', { x: xC, y: by - 10, class: 'cl', 'text-anchor': 'middle' }, T('champ')));
+    box('champ', xC - bw / 2, by, bw, ch, '—');
+    gTxt.append(E('text', { x: xC, y: by + ch + 18, class: 'rl', 'text-anchor': 'middle' }, T('final')));
+    B.els.finT = E('text', { x: xC, y: by + ch + 36, class: 'ft', 'text-anchor': 'middle' }); gTxt.append(B.els.finT);
+    B.els.tt[fin.id] = E('text', { x: xC, y: by + ch + 54, class: 'mt', 'text-anchor': 'middle' }); gTxt.append(B.els.tt[fin.id]);
+    bottom = Math.max(top + n * rowH, by + ch + 64); W = XR(0) + nameW + pad;
     thirdX = xC - (nameW + colW + 150) / 2;
   }
 
@@ -1168,12 +1204,14 @@ function render(){
     drawMatch(t, X3, 1);
     B.els.extra.tout = seg(X3(1), t.y, X3(1) + 16, t.y, 'h2', .3);
     box('bronze', X3(1) + 16, t.y - 18, 150, 36, '—');
+    const t3 = B.els.tt[t.id]; if (t3){ t3.setAttribute('x', X3(1) + 16 + 75); t3.setAttribute('y', t.y + 32); t3.setAttribute('text-anchor', 'middle'); }
     bottom = y2 + boxH;
     W = Math.max(W, X3(1) + 16 + 150 + pad);
   }
 
   const Hh = bottom + 30;
   svg.setAttribute('width', W); svg.setAttribute('height', Hh); svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  meetBuild();
   update();
 }
 
@@ -1222,27 +1260,80 @@ function update(){
     const bz = e.boxes.bronze;
     bz.t.textContent = t.w ? '🥉 ' + short(t.w, 14) : bz.ph; bz.g.classList.toggle('brz', !!t.w);
   }
+  // v15.2: ⚽ PK の ( )・🕒 予定の時刻・まん中の決勝の名前・🏆
+  for (const id in e.pk){
+    const m = B.byId[id], s = B.scores[id], tie = !!(m && m.ta && m.tb && s && isNum(s.a) && isNum(s.b) && s.a === s.b);
+    ['a', 'b'].forEach(k => {
+      const p = e.pk[id][k]; if (!p) return;
+      p.fo.style.display = tie ? '' : 'none';
+      if (document.activeElement !== p.inp) p.inp.value = s && isNum(s['p' + k]) ? s['p' + k] : '';
+      const me = k === 'a' ? m.ta : m.tb;
+      p.inp.classList.toggle('w', !!m.w && m.pk && m.w === me);
+      p.inp.classList.toggle('lz', !!m.w && m.pk && m.w !== me);
+    });
+  }
+  for (const id in e.tt){ const t = e.tt[id]; if (t) t.textContent = B.times[id] ? '🕒 ' + B.times[id] : ''; }
+  if (e.finT){ const f = B.root; e.finT.textContent = f.ta && f.tb ? short(f.ta, 10) + ' - ' + short(f.tb, 10) : ''; }
+  if (e.troph) e.troph.classList.toggle('win', !!B.champ);
   status(); podium(); meetList();
 }
 
-// v15: 📅 対戦が決まった試合ごとに「時間を決める」→ MeridiMeet（?title= と ?desc= だけを渡す）
-function meetList(){
-  const box = $('#meetBox'), list = $('#meetList'); if (!box || !B.root) return;
-  const ms = B.list.filter(m => m.ta && m.tb);
-  if (B.third && B.third.ta && B.third.tb) ms.push(B.third);
-  box.hidden = !ms.length; list.replaceChildren();
+// v15: 📅 試合ごとに「時間を決める」→ MeridiMeet（?title= と ?desc= だけを渡す）
+// v15.2: 全部の試合を並べる（まだ相手が決まっていない試合は「〇〇の勝者」）。🕒 予定の時刻を入れられる。行は表を作ったときに1回だけ作る
+const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯';
+const mName = m => m === B.third ? T('thirdT') : roundName(m.round) + (B.mno && B.mno[m.id] ? (CIRC[B.mno[m.id] - 1] || B.mno[m.id]) : '');
+function meetMatches(){
+  if (!B.root || B.root.leaf) return [];
+  const ms = B.list.filter(m => m !== B.root);
+  if (B.third) ms.push(B.third);
+  ms.push(B.root);
+  return ms;
+}
+function sideLbl(m, k){
+  const t = k === 'a' ? m.ta : m.tb; if (t) return t;
+  if (m === B.third) return k === 'a' ? T('sfL1') : T('sfL2');
+  const c = m[k]; if (!c) return '—'; if (c.leaf) return c.team;
+  return T('winOf', mName(c));
+}
+function meetBuild(){
+  const box = $('#meetBox'), list = $('#meetList'); if (!box || !list) return;
+  list.replaceChildren(); B.els.mrows = {};
+  const ms = meetMatches(); box.hidden = !ms.length; if (!ms.length) return;
+  const cnt = {}, no = {};
+  B.list.forEach(m => { cnt[m.round] = (cnt[m.round] || 0) + 1; });
+  B.list.forEach(m => { no[m.round] = (no[m.round] || 0) + 1; if (cnt[m.round] > 1) B.mno[m.id] = no[m.round]; });
   ms.forEach(m => {
-    const rn = m === B.third ? T('thirdT') : roundName(m.round);
-    const title = (rn + ' ' + m.ta + ' ' + T('mtVs') + ' ' + m.tb).slice(0, 120);
     const row = document.createElement('div'); row.className = 'meetRow';
-    const q = document.createElement('div'); q.className = 'q'; q.textContent = m.ta + ' ' + T('mtVs') + ' ' + m.tb;
-    const sm = document.createElement('small'); sm.textContent = rn + (m.w ? ' · ' + T('mtDone') : ''); q.append(sm);
+    const q = document.createElement('div'); q.className = 'q';
+    const nm = document.createElement('span'), sm = document.createElement('small'); q.append(nm, sm);
+    const tl = document.createElement('label'); tl.className = 'mtTime';
+    const ti = document.createElement('input'); ti.type = 'time'; ti.step = 300; ti.value = B.times[m.id] || '';
+    ti.setAttribute('aria-label', T('mtTime'));
+    ti.addEventListener('input', () => { if (ti.value) B.times[m.id] = ti.value; else delete B.times[m.id]; update(); });
+    tl.append('🕒', ti);
     const go = document.createElement('button'); go.textContent = T('mtGo');
-    go.onclick = () => window.open('https://meridibrand.com/meet/?title=' + encodeURIComponent(title) + '&desc=' + encodeURIComponent(T('mtDesc') + ' — ' + rn), '_blank', 'noopener');
+    go.onclick = () => {
+      if (!m.ta || !m.tb) return;
+      const rn = mName(m), title = (rn + ' ' + m.ta + ' ' + T('mtVs') + ' ' + m.tb).slice(0, 120);
+      const desc = T('mtDesc') + ' — ' + rn + (B.times[m.id] ? ' — ' + T('mtAt') + ' ' + B.times[m.id] : '');
+      window.open('https://meridibrand.com/meet/?title=' + encodeURIComponent(title) + '&desc=' + encodeURIComponent(desc.slice(0, 500)), '_blank', 'noopener');
+    };
     // v15.1: 🃏 この試合をカジノ21 で（カジノ21 を開くだけ。名前などは渡さない）
     const c21 = document.createElement('button'); c21.textContent = T('mtC21'); c21.title = T('mtC21s');
-    c21.onclick = () => window.open('https://meridibrand.com/play/casino21/', '_blank', 'noopener');
-    row.append(q, go, c21); list.append(row);
+    c21.onclick = () => { if (m.ta && m.tb) window.open('https://meridibrand.com/play/casino21/', '_blank', 'noopener'); };
+    row.append(q, tl, go, c21); list.append(row);
+    B.els.mrows[m.id] = { row, nm, sm, go, c21 };
+  });
+}
+function meetList(){
+  const rs = B.els && B.els.mrows; if (!rs) return;
+  meetMatches().forEach(m => {
+    const r = rs[m.id]; if (!r) return;
+    const ready = !!(m.ta && m.tb);
+    r.nm.textContent = sideLbl(m, 'a') + ' ' + T('mtVs') + ' ' + sideLbl(m, 'b');
+    r.sm.textContent = mName(m) + (m.w ? ' · ' + (m.pk ? T('mtDonePK') : T('mtDone')) : (ready ? '' : ' · ' + T('mtWait')));
+    r.go.disabled = !ready; r.c21.disabled = !ready;
+    r.row.classList.toggle('wait', !ready);
   });
 }
 
@@ -1270,14 +1361,20 @@ function pushHist(){ B.hist.push({ picks: { ...B.picks }, scores: JSON.parse(JSO
 function undo(){
   const h = B.hist.pop(); if (!h) return;
   B.picks = h.picks;
-  for (const k in h.scores){ const s = h.scores[k]; s.a = s.a == null ? NaN : s.a; s.b = s.b == null ? NaN : s.b; }
+  for (const k in h.scores){ const s = h.scores[k]; s.a = s.a == null ? NaN : s.a; s.b = s.b == null ? NaN : s.b; ['pa', 'pb'].forEach(p => { if (s[p] === null) s[p] = NaN; }); }
   B.scores = h.scores; update();
 }
 function setScore(m, k, v){
   const s = B.scores[m.id] || { a: NaN, b: NaN };
   s[k] = v === '' ? NaN : +v; s.ta = m.ta; s.tb = m.tb;
+  if (!(isNum(s.a) && isNum(s.b) && s.a === s.b)){ delete s.pa; delete s.pb; }   // v15.2: 同点でなくなったら PK は消す
   if (!isNum(s.a) && !isNum(s.b)) delete B.scores[m.id]; else B.scores[m.id] = s;
   update();
+}
+// v15.2: ⚽ PK のスコア
+function setPK(m, k, v){
+  const s = B.scores[m.id]; if (!s) return;
+  s['p' + k] = v === '' ? NaN : +v; update();
 }
 function leafClick(l){
   if (B.anim) return;
