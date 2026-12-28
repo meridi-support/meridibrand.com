@@ -90,7 +90,7 @@ footer a:hover{color:var(--acc)}
   <div><a href="https://meridibrand.com/">🏠 Meridi Brand</a> · <a href="https://meridibrand.com/meet/">🗓 Meet</a> · <a href="https://meridibrand.com/lingo/">🔤 Lingo</a> · <a href="https://meridibrand.com/stars/">🌌 Stars</a> · <a href="https://github.com/meridi-support/meridi-square/discussions" target="_blank" rel="noopener">💬 Feedback</a></div>
   <div><a href="https://github.com/meridi-support" target="_blank" rel="noopener">🐱 GitHub</a> · <a href="https://meridistore.booth.pm/" target="_blank" rel="noopener">🛒 BOOTH</a> · <a href="https://meridius4.gumroad.com/" target="_blank" rel="noopener">🛒 Gumroad</a> · <a href="mailto:meridisupport@gmail.com">✉️ Contact</a></div>
   <div id="footP"></div>
-  <div><a href="#" id="verL" style="color:inherit">MeridiPlay v1.0.7</a> · © 2026 Meridi Brand</div>
+  <div><a href="#" id="verL" style="color:inherit">MeridiPlay v1.0.8</a> · © 2026 Meridi Brand</div>
   <div id="verBox" style="display:none;max-width:640px;margin:10px auto 0;text-align:left;font-size:.82rem;line-height:1.7;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card)"></div>
 </footer>
 <div class="toast" id="toast"></div>
@@ -126,9 +126,9 @@ const GAMES = [
   { id:'sicbo', c:'casino', ic:'🎲', ja:'シックボー（大小）', en:'Sic Bo', dj:'マカオで人気の 3 つのサイコロ。あめ玉のような透けるサイコロは 5 色から。スマホの拡大・横向きにも。', de:'Three dice, Macau style — translucent casino dice in five colors. Zoom and landscape on phones.', t:['1','🎓'] },
   { id:'chohan', c:'casino', ic:'🏮', ja:'丁半', en:'Cho-Han', dj:'壺を振って、丁か半か。昔の手彫りのサイコロ、障子と行灯の夜の賭場。勝ち続けると、だれかがのぞくかも。', de:'Odd or even with old hand-carved dice in a night-time Edo dice house. Keep winning and someone may peek in.', t:['1'] },
   { id:'highlow', c:'casino', ic:'⬆️', ja:'HIGH & LOW', en:'High & Low', dj:'次のカードは上か下か。倍々で積み上げる。スマホの拡大・横向きにも。', de:'Higher or lower? Double up the pot. Zoom and landscape on phones.', t:['1'] },
-  { id:'omikuji', c:'fortune', ic:'⛩️', ja:'御神籤', en:'Omikuji', dj:'夜の千本鳥居。二礼二拍手一礼から、和歌の籤まで。', de:'A night shrine, the bow-and-clap rite, a waka fortune.', t:['1','JA/EN'] },
-  { id:'tarot', c:'fortune', ic:'🐈', ja:'猫タロット', en:'Cat Tarot', dj:'浮世絵の猫 22 枚の大アルカナ。ケルト十字まで。スマホの拡大・横向きにも。', de:'22 ukiyo-e cat Major Arcana, up to Celtic Cross. Zoom and landscape on phones.', t:['1'] },
-  { id:'mahjong', c:'fortune', ic:'🀄', ja:'麻雀牌占い', en:'Mahjong Oracle', dj:'牌を洗って、3 枚を引く。役ができたら大吉。スマホの拡大・横向きにも。', de:'Wash the tiles, draw three, read the yaku. Zoom and landscape on phones.', t:['1'] },
+  { id:'omikuji', c:'fortune', ic:'⛩️', ja:'御神籤', en:'Omikuji', dj:'夜の千本鳥居と和紙の籤。二礼二拍手一礼から和歌まで。スマホの拡大・横向きにも。', de:'A night torii tunnel and a washi fortune slip. Bow, clap, read your waka. Zoom and landscape on phones.', t:['1','JA/EN'], n:1 },
+  { id:'tarot', c:'fortune', ic:'🐈', ja:'猫タロット', en:'Cat Tarot', dj:'浮世絵の猫 22 枚の大アルカナ。ケルト十字まで。スマホの拡大・横向きにも。', de:'22 ukiyo-e cat Major Arcana, up to Celtic Cross. Zoom and landscape on phones.', t:['1'], n:1 },
+  { id:'mahjong', c:'fortune', ic:'🀄', ja:'麻雀牌占い', en:'Mahjong Oracle', dj:'象牙色の牌を洗って、3 枚を引く。役ができたら大吉。スマホの拡大・横向きにも。', de:'Wash the ivory tiles, draw three, read the yaku. Zoom and landscape on phones.', t:['1'], n:1 },
   { id:'10yen', c:'dagashi', ic:'🪙', ja:'10円ゲーム', en:'10-Yen Game', dj:'レバーで 10 円玉をはじいてゴールへ。新台 4 台が入って全 8 台。バネで打ち上げる台も。', de:'Flick a 10-yen coin across the rails. 8 machines — 4 new, some with a spring launcher.', t:['1'] },
   { id:'janken', c:'dagashi', ic:'✊', ja:'猫じゃんけん', en:'Cat Jan-Ken', dj:'勝ったらランプが回ってメダル。三匹の猫には癖がある。', de:'Win and the lamps spin for medals. Each cat has a habit.', t:['1','🗣'] },
   { id:'daruma', c:'dagashi', ic:'🎎', ja:'超だるま落とし', en:'Super Daruma Drop', dj:'ためて、スコーン！ 木槌で段を抜いて、どこまで続くか。猫のジャンプモードも。', de:'Charge, then clack! Knock out blocks with a mallet — plus a cat jump mode.', t:['1','🐾'] },
@@ -149,7 +149,14 @@ const T = k => UI[lang][k];
 
 /* ===== 版のお知らせ（各ゲームの版はここだけに書く） ===== */
 const VER = {
-  ja: '<b>📜 MeridiPlay v1.0.7 — 2026-12-21</b><ul style="margin:6px 0 0 18px">'
+  ja: '<b>📜 MeridiPlay v1.0.8 — 2026-12-28</b><ul style="margin:6px 0 0 18px">'
+    + '<li>⛩ 御神籤 v1.1：スマホの拡大・全画面・横向き。朱の鳥居が奥まで続くトンネル、吊り灯籠、濡れた石畳、季節の地面（冬は鳥居に雪）。籤は本物に近い和紙（大吉は金砂子）に、オリジナルの紋・にじむはんこ・引いた日付。結び処と御籤棒も描き直し</li>'
+    + '<li>🐈 猫タロット v1.2：22 枚の猫を描き直し（頬の毛・目の光・筆のとら縞）。オリジナルのカードの裏、めくると光がすべる、ベルベットのテーブル、空に月と雲。色の名前が長いと見出しが 2 行になる問題を直しました</li>'
+    + '<li>🀄 麻雀牌占い v1.2：象牙色でつやのある牌、彫ったような字、索子の竹に節、羅紗のマット。マウスやキーで牌を選べなかった問題を直しました</li>'
+    + '<li>🔮 3 本とも：占った日付と「病気・お金・法律のことは占いで決めず、お医者さんや専門家に」の一文。履歴の時刻が 9 時間ずれる問題を直しました</li>'
+    + '</ul>'
+    + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
+    + '<b>📜 MeridiPlay v1.0.7 — 2026-12-21</b><ul style="margin:6px 0 0 18px">'
     + '<li>🃏 カジノ21 v8.5：🤝 みんなで遊ぶ。QR かリンクで友だちと同じテーブルに（7 人まで・登録なし）。観戦、電波が切れても 1 分以内なら同じ席に、💬 スタンプとひとこと。7 席のとき、はしの席と名札がふちにかからないように</li>'
     + '</ul>'
     + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
@@ -177,14 +184,21 @@ const VER = {
     + '<li>🎲 シックボー：あめ玉のような透けるカジノのサイコロ（5 色）、スマホの拡大・横向き</li>'
     + '<li>⬆️ HIGH & LOW：スマホの拡大・横向き</li>'
     + '<li>🂡 Casino 21：12/10 に 7 席・大会モード・テーブルリミット・ピーク、12/11 にスマホの拡大・横向きの順位表</li>'
-    + '</ul><div style="margin-top:6px;opacity:.8">各ゲームの版：Casino 21 v8.5・バカラ v1.2・丁半 v1.1・シックボー v1.1・HIGH & LOW v1.1・超だるま落とし v1.0.0・トーナメント v15・ルーレット v4.1・コイントス v3・ビンゴ v3・御神籤 v2・猫タロット v1.1・麻雀牌占い v1.1・10円ゲーム v3</div>'
+    + '</ul><div style="margin-top:6px;opacity:.8">各ゲームの版：Casino 21 v8.5・バカラ v1.2・丁半 v1.1・シックボー v1.1・HIGH & LOW v1.1・超だるま落とし v1.0.0・トーナメント v15・ルーレット v4.1・コイントス v3・ビンゴ v3・御神籤 v1.1・猫タロット v1.2・麻雀牌占い v1.2・10円ゲーム v3</div>'
     + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
     + '<b>📜 MeridiPlay v1.0.1 — 2026-11-24</b><ul style="margin:6px 0 0 18px">'
     + '<li>🪙 10円ゲーム v3「新装開店」：新台 4 台（山越え・汽車ポッポ・サーカス・ホームラン）で全 8 台。バネで打ち上げ、銀色のレバー、スマホで台をなぞっても 10 円が入らないように</li>'
     + '<li>🏆 チーム分け＆トーナメント v14：⚽ リーグ戦（1 回／ホーム＆アウェー・表彰台・CSV）、総当たりの上位からトーナメントへ、🔰 使い方</li>'
     + '<li>ページの名前を「MeridiPlay — 日本語 | English」にそろえ、ゲーム画面の見出しから版番号を外しました（版はここで確かめられます）</li>'
     + '</ul>',
-  en: '<b>📜 MeridiPlay v1.0.7 — 2026-12-21</b><ul style="margin:6px 0 0 18px">'
+  en: '<b>📜 MeridiPlay v1.0.8 — 2026-12-28</b><ul style="margin:6px 0 0 18px">'
+    + '<li>⛩ Omikuji v1.1: zoom, full screen and landscape on phones. A torii tunnel fading into the night, hanging lanterns, wet stone paving, seasonal ground (snow on the torii in winter). Real-looking washi slips (gold flakes for Great Fortune) with an original crest, a blurred seal and the date. The tying rack and fortune stick are redrawn</li>'
+    + '<li>🐈 Cat Tarot v1.2: all 22 cats redrawn (cheek fur, shining eyes, brush-like tabby stripes). An original card back, a light that slides across when a card flips, a velvet table, a moon and clouds. Fixed the header wrapping to two lines with long color names</li>'
+    + '<li>🀄 Mahjong Oracle v1.2: glossy ivory tiles with engraved-looking symbols, bamboo with joints, a felt mat. Fixed tiles that could not be chosen by mouse or keyboard</li>'
+    + '<li>🔮 All three: the date of the reading and a note not to decide health, money or legal matters by fortune. Fixed history times being 9 hours off</li>'
+    + '</ul>'
+    + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
+    + '<b>📜 MeridiPlay v1.0.7 — 2026-12-21</b><ul style="margin:6px 0 0 18px">'
     + '<li>🃏 Casino 21 v8.5: 🤝 Play together — friends join the same table by QR or link (up to 7, no sign-up). Watching, keep your seat if you reconnect within a minute, 💬 stamps and short messages. With 7 seats, the end seats and name plates no longer run off the table</li>'
     + '</ul>'
     + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
@@ -212,7 +226,7 @@ const VER = {
     + '<li>🎲 Sic Bo: translucent candy-like casino dice in five colors, zoom and landscape on phones</li>'
     + '<li>⬆️ High & Low: zoom and landscape on phones</li>'
     + '<li>🂡 Casino 21: 7 seats, tournament mode, table limits and peek (Dec 10), then phone zoom and a landscape leaderboard (Dec 11)</li>'
-    + '</ul><div style="margin-top:6px;opacity:.8">Game versions: Casino 21 v8.5 · Baccarat v1.2 · Cho-Han v1.1 · Sic Bo v1.1 · High & Low v1.1 · Super Daruma Drop v1.0.0 · Tournament v15 · Roulette v4.1 · Coin Toss v3 · Bingo v3 · Omikuji v2 · Cat Tarot v1.1 · Mahjong Oracle v1.1 · 10-Yen Game v3</div>'
+    + '</ul><div style="margin-top:6px;opacity:.8">Game versions: Casino 21 v8.5 · Baccarat v1.2 · Cho-Han v1.1 · Sic Bo v1.1 · High & Low v1.1 · Super Daruma Drop v1.0.0 · Tournament v15 · Roulette v4.1 · Coin Toss v3 · Bingo v3 · Omikuji v1.1 · Cat Tarot v1.2 · Mahjong Oracle v1.2 · 10-Yen Game v3</div>'
     + '<hr style="border:none;border-top:1px solid var(--line);margin:10px 0">'
     + '<b>📜 MeridiPlay v1.0.1 — 2026-11-24</b><ul style="margin:6px 0 0 18px">'
     + '<li>🪙 10-Yen Game v3 “Grand Reopening”: 4 new machines (Mountain Pass, Steam Train, Circus, Home Run) for 8 in total — spring launcher, silver levers, and no accidental coins when scrolling on phones</li>'
