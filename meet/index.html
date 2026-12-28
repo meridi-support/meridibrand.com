@@ -1,1220 +1,1478 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2265%22 r=%2222%22 fill=%22%2300ff00%22/><circle cx=%2225%22 cy=%2240%22 r=%229%22 fill=%22%2300ff00%22/><circle cx=%2240%22 cy=%2230%22 r=%229%22 fill=%22%2300ff00%22/><circle cx=%2260%22 cy=%2230%22 r=%229%22 fill=%22%2300ff00%22/><circle cx=%2275%22 cy=%2240%22 r=%229%22 fill=%22%2300ff00%22/></svg>">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="pageTitle">MeridiMeet / Global Fast Scheduler</title>
-    <meta name="description" content="Free cross-timezone scheduler. Share one link, everyone answers in their own time zone — for meetings, game raids and events. No sign-up, no ads. 時差をまたぐ無料の日程調整。">
-    <style>
-        body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: #000000; color: #a3e635; max-width: 750px; margin: 40px auto; padding: 20px; }
-        h1 { font-size: 1.8rem; text-align: center; color: #00ff00; text-shadow: 0 0 10px rgba(0, 255, 0, 0.5); margin-bottom: 5px; }
-        .subtitle { text-align: center; font-size: 0.85rem; color: #888888; margin-bottom: 25px; }
-        .section { background: #111111; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #00ff00; }
-        .calendar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .calendar-nav button { background: #222222; border: 1px solid #00ff00; color: #00ff00; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: all 0.2s; }
-        .calendar-nav button:hover { background: #00ff00; color: #000; }
-        .month-title { font-weight: bold; color: #00ff00; font-size: 1.1rem; text-shadow: 0 0 5px rgba(0,255,0,0.5); }
-        .calendar-header { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: bold; font-size: 0.8rem; color: #00ff00; margin-bottom: 5px; }
-        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-        .day-btn { background: #1a1a1a; border: 1px solid #333333; color: #ffffff; padding: 12px 0; border-radius: 4px; cursor: pointer; font-size: 0.9rem; text-align: center; min-height: 44px; box-sizing: border-box; transition: all 0.2s; }
-        .days-grid .day-btn:nth-child(7n+1) { color: #ff0055; }
-        .days-grid .day-btn:nth-child(7n) { color: #38bdf8; }
-        .day-btn:disabled { color: #444444 !important; background: #050505; border: 1px solid #111111; cursor: default; }
-        .day-btn.empty { background: transparent !important; border: none !important; cursor: default !important; pointer-events: none; }
-        .day-btn.selected { background: #00ff00 !important; color: #000000 !important; font-weight: bold; box-shadow: 0 0 12px rgba(0, 255, 0, 0.8); border-color: #00ff00; }
-        input[type="text"], textarea, select { width: 95%; background: #000000; border: 1px solid #00ff00; color: #ffffff; padding: 8px; margin: 4px 0; border-radius: 4px; font-family: inherit; }
-        textarea { resize: vertical; min-height: 50px; }
-        input[type="text"]:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 8px rgba(0, 255, 0, 0.5); }
-        .add-btn { background: #222222; border: 1px solid #00ff00; color: #00ff00; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; margin-top: 5px; }
-        .add-btn:hover { background: #00ff00; color: #000000; }
-        button.action-btn { width: 100%; background: #00ff00; border: none; color: #000000; padding: 12px; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; box-shadow: 0 0 15px rgba(0, 255, 0, 0.4); transition: all 0.2s; }
-        button.action-btn:hover { box-shadow: 0 0 25px rgba(0, 255, 0, 0.7); }
-        .slot-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; background: #222222; padding: 8px; border-radius: 4px; }
-        .radio-group button { background: #333333; border: 1px solid #444444; color: #fff; padding: 5px 12px; margin-left: 5px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: all 0.2s; }
-        .radio-group button.active-ok { background: #00ff00; color: #000; box-shadow: 0 0 8px rgba(0, 255, 0, 0.6); }
-        .radio-group button.active-maybe { background: #ffaa00; color: #000; box-shadow: 0 0 8px rgba(255, 170, 0, 0.6); }
-        .radio-group button.active-no { background: #ff0055; color: #000; box-shadow: 0 0 8px rgba(255, 0, 85, 0.6); }
-        .summary-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #0a0a0a; font-size: 0.85rem; }
-        .summary-table th, .summary-table td { border: 1px solid #333333; padding: 10px; text-align: center; color: #ffffff; }
-        .summary-table th { background: #111111; color: #00ff00; vertical-align: top; }
-        .summary-table td.slot-axis { text-align: left; font-weight: bold; color: #a3e635; background: #111111; width: 40%; }
-        .cell-ok { color: #00ff00 !important; font-weight: bold; background: rgba(0, 255, 0, 0.1); }
-        .cell-maybe { color: #ffaa00 !important; font-weight: bold; background: rgba(255, 170, 0, 0.1); }
-        .cell-no { color: #ff0055 !important; font-weight: bold; background: rgba(255, 0, 85, 0.1); }
-        .comment-text { font-size: 0.75rem; color: #888888; display: block; margin-top: 4px; font-weight: normal; border-top: 1px dashed #333; padding-top: 4px; }
-        .row-best { border: 2px solid #00ff00 !important; box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.3); }
-        .row-best td.slot-axis { color: #000000 !important; background: #00ff00 !important; text-shadow: none; }
-        .row-best td.slot-axis::after { content: " 👑 BEST"; font-size: 0.7rem; background: #000; color: #00ff00; padding: 1px 4px; border-radius: 3px; margin-left: 5px; font-weight: bold; }
-        .edit-link { display: inline-block; margin-top: 5px; font-size: 0.7rem; background: #333; color: #00ff00; border: 1px solid #00ff00; padding: 2px 6px; border-radius: 3px; cursor: pointer; }
-        .edit-link:hover { background: #00ff00; color: #000; }
-        .timezone-notice { font-size: 0.8rem; color: #00ff00; margin-bottom: 10px; }
-        .premium-ad-bar { margin-top: 15px; background: #111111; border: 1px dashed #00ff00; border-radius: 4px; padding: 12px; text-align: center; font-size: 0.85rem; color: #ffffff; }
-        .premium-ad-bar a { color: #00ff00; text-decoration: none; font-weight: bold; border-bottom: 1px solid #00ff00; padding-bottom: 1px; }
-        .premium-ad-bar a:hover { color: #ffffff; border-color: #ffffff; }
-        .ad-tag { font-size: 0.65rem; background: #222222; color: #888888; padding: 1px 4px; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center; z-index: 10000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-        .modal-overlay.active { opacity: 1; pointer-events: auto; }
-        .modal-box { background: #111; border: 2px solid #00ff00; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 0 20px rgba(0, 255, 0, 0.3); }
-        .modal-title { color: #ff0055; font-weight: bold; font-size: 1.2rem; margin-bottom: 10px; }
-        .modal-title.success { color: #00ff00; }
-        .modal-body { color: #ffffff; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.4; }
-        .modal-close-btn { background: #00ff00; color: #000; font-weight: bold; border: none; padding: 8px 24px; border-radius: 4px; cursor: pointer; }
-.version-clickable{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;}
-.version-clickable:hover{color:#00ff41;}
-.changelog-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;justify-content:center;align-items:center;}
-.changelog-overlay.active{display:flex;}
-.changelog-box{background:#1a1a2e;border:1px solid #00ff41;border-radius:12px;padding:24px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;color:#e0e0e0;font-size:0.85rem;line-height:1.6;}
-.changelog-box h2{color:#00ff41;margin-top:0;font-size:1.1rem;}
-.changelog-box h3{color:#00ff41;margin:16px 0 6px;font-size:0.95rem;}
-.changelog-box ul{padding-left:20px;margin:4px 0;}
-.changelog-box li{margin:2px 0;}
-.changelog-box hr{border:none;border-top:1px solid #333;margin:16px 0;}
-.changelog-close{position:absolute;top:12px;right:18px;color:#888;font-size:1.5rem;cursor:pointer;background:none;border:none;}
-.changelog-close:hover{background:#00ff41;color:#1a1a2e;}
-
-    
-/* v2.0.2: ☀️ ライト表示（ふだん使い向け） */
-.theme-btn{position:fixed;top:12px;right:12px;z-index:9000;background:#111;border:1px solid #00ff00;color:#00ff00;border-radius:20px;padding:6px 12px;font-size:0.85rem;cursor:pointer;font-family:inherit}
-body.light{background:#f5f7fa;color:#1f2937}
-body.light h1{color:#15803d;text-shadow:none}
-body.light .subtitle,body.light .ad-tag{color:#6b7280}
-body.light .section{background:#ffffff;border-color:#d1d5db;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-body.light .section h3{color:#15803d !important}
-body.light .calendar-nav button,body.light .add-btn,body.light .edit-link{background:#f3f4f6;border-color:#16a34a;color:#15803d}
-body.light .calendar-nav button:hover,body.light .add-btn:hover,body.light .edit-link:hover{background:#16a34a;color:#fff}
-body.light .month-title,body.light .calendar-header,body.light .timezone-notice{color:#15803d;text-shadow:none}
-body.light .day-btn{background:#ffffff;border-color:#d1d5db;color:#1f2937}
-body.light .days-grid .day-btn:nth-child(7n+1){color:#dc2626}
-body.light .days-grid .day-btn:nth-child(7n){color:#2563eb}
-body.light .day-btn:disabled{color:#c0c4cc !important;background:#f9fafb;border-color:#eef0f3}
-body.light .day-btn.selected{background:#16a34a !important;color:#fff !important;box-shadow:none;border-color:#16a34a}
-body.light input[type="text"],body.light textarea,body.light select{background:#fff;border-color:#9ca3af;color:#111827}
-body.light input[type="text"]:focus,body.light textarea:focus,body.light select:focus{box-shadow:0 0 0 2px rgba(22,163,74,.35);border-color:#16a34a}
-body.light button.action-btn,body.light .modal-close-btn{background:#16a34a;color:#fff;box-shadow:none}
-body.light button.action-btn:hover{background:#15803d;box-shadow:none}
-body.light .slot-row{background:#f3f4f6;color:#1f2937}
-body.light .radio-group button{background:#e5e7eb;border-color:#d1d5db;color:#1f2937}
-body.light .radio-group button.active-ok{background:#16a34a;color:#fff;box-shadow:none}
-body.light .radio-group button.active-maybe{background:#f59e0b;color:#fff;box-shadow:none}
-body.light .radio-group button.active-no{background:#e11d48;color:#fff;box-shadow:none}
-body.light .summary-table{background:#fff}
-body.light .summary-table th,body.light .summary-table td{border-color:#e5e7eb;color:#1f2937}
-body.light .summary-table th{background:#f3f4f6;color:#15803d}
-body.light .summary-table td.slot-axis{color:#14532d;background:#f9fafb}
-body.light .cell-ok{color:#15803d !important;background:rgba(22,163,74,.1)}
-body.light .cell-maybe{color:#b45309 !important;background:rgba(245,158,11,.12)}
-body.light .cell-no{color:#be123c !important;background:rgba(225,29,72,.08)}
-body.light .comment-text{color:#6b7280;border-top-color:#e5e7eb}
-body.light .row-best{border-color:#16a34a !important;box-shadow:inset 0 0 0 1px rgba(22,163,74,.3)}
-body.light .row-best td.slot-axis{color:#fff !important;background:#16a34a !important}
-body.light .row-best td.slot-axis::after{background:#fff;color:#15803d}
-body.light .premium-ad-bar{background:#fff;border-color:#9ca3af;color:#374151}
-body.light .premium-ad-bar a,body.light a{color:#15803d !important;border-color:#15803d}
-body.light .modal-overlay{background:rgba(17,24,39,.45)}
-body.light .modal-box{background:#fff;border-color:#16a34a;box-shadow:0 10px 30px rgba(0,0,0,.15)}
-body.light .modal-body{color:#1f2937}
-body.light .modal-title.success{color:#15803d}
-body.light .changelog-overlay{background:rgba(17,24,39,.45)}
-body.light .changelog-box{background:#fff;border-color:#16a34a;color:#1f2937}
-body.light .changelog-box h2,body.light .changelog-box h3{color:#15803d}
-body.light .changelog-box hr{border-top-color:#e5e7eb}
-body.light .theme-btn{background:#fff;border-color:#9ca3af;color:#374151}
-body.light span[style*="#888"],body.light div[style*="#888"]{color:#6b7280 !important}
-
-/* v2.0.2: 人数・ボタン・カレンダー・キーボード・スマホ */
-.slot-count{display:block;font-size:0.72rem;font-weight:normal;color:#9ca3af;margin-top:3px}
-.row-best .slot-count{color:#052e16}
-.board-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ics-box{margin-top:10px;padding:8px 10px;border:1px dashed #00ff00;border-radius:6px;font-size:0.85rem}
-.ics-box select{width:auto;margin-left:6px;padding:4px}
-.kb-hint{font-size:0.72rem;color:#6b7280;margin:4px 0 0;text-align:right}
-.slot-row.kb-focus{outline:2px solid #00ff00;outline-offset:1px}
-@media (pointer:coarse){.kb-hint{display:none}}
-@media (max-width:600px){
-  body{margin:12px auto;padding:12px}
-  .radio-group button{min-width:46px;min-height:44px;padding:8px 10px;font-size:1.05rem;margin-left:4px}
-  .slot-row{flex-wrap:wrap;gap:6px}
-  .board-tools .add-btn{flex:1 1 100%;min-height:42px}
-  .theme-btn{top:6px;right:6px;padding:4px 10px;font-size:0.8rem}
-  h1{margin-top:28px}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeridiPlay — トーナメント表・リーグ戦 | Tournament & League</title>
+<style>
+:root{
+  --g:#00ff00; --gd:#00ff0030; --gm:#00ff0066;
+  --r:#ff2b4f; --rd:#ff2b4f33;
+  --bg:#000; --panel:#040a04;
+  --gold:#ffd700; --silver:#c8c8c8; --bronze:#cd7f32; --cyan:#00d4ff;
 }
-body.light .slot-count{color:#6b7280}
-body.light .row-best .slot-count{color:#ecfdf5}
-body.light .ics-box{border-color:#16a34a;background:#f0fdf4}
-body.light .slot-row.kb-focus{outline-color:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--g);font-family:'Courier New',ui-monospace,Menlo,monospace;min-height:100vh}
+header{padding:18px 28px;border-bottom:1px solid var(--gd);display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font-size:24px;letter-spacing:6px;text-shadow:0 0 10px var(--g)}
+.sub{font-size:12px;opacity:.6;letter-spacing:2px}
+#langBtn{margin-left:auto;align-self:center}
+main{padding:18px 24px;max-width:1600px;margin:0 auto}
+.tabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+button{background:#000;color:var(--g);border:1px solid var(--gm);border-radius:7px;padding:9px 15px;font:inherit;font-size:13px;cursor:pointer;letter-spacing:1px;transition:background .25s,box-shadow .25s,transform .15s,color .25s,border-color .25s}
+button:hover:not(:disabled){background:#00ff0018;box-shadow:0 0 10px #00ff0055}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{opacity:.3;cursor:not-allowed}
+button.on,.tab.active{background:var(--g);color:#000;font-weight:bold;border-color:var(--g)}
+.tab{font-size:14px;padding:10px 20px}
+.big{font-size:16px;font-weight:bold;padding:11px 26px;min-width:170px;border-color:var(--g);background:#00ff0014}
+.big.stop{border-color:var(--r);color:var(--r);background:var(--rd);box-shadow:0 0 12px #ff2b4f66}
+.big.red{border-color:var(--r);color:#fff;background:#3a0a14}
+.card{background:var(--panel);border:1px solid var(--gd);border-radius:12px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.name{flex:1;min-width:220px;background:#000;color:var(--g);border:1px solid var(--gd);border-radius:7px;padding:10px;font:inherit;font-size:14px;outline:none;transition:border-color .3s,box-shadow .3s}
+input.name:focus{border-color:var(--g);box-shadow:0 0 10px #00ff0044}
+select{background:#000;color:var(--g);border:1px solid var(--gm);border-radius:7px;padding:8px;font:inherit;font-size:13px}
+label.l{font-size:12px;letter-spacing:2px;opacity:.8}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 8px;min-height:34px}
+.tag{display:flex;align-items:center;gap:6px;border:1px solid var(--gm);border-radius:20px;padding:4px 11px;font-size:13px;animation:tagIn .35s cubic-bezier(.22,1,.36,1)}
+@keyframes tagIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.tag.seed{border-color:var(--gold);color:var(--gold);box-shadow:0 0 8px #ffd70033}
+.tag .star{cursor:pointer;opacity:.6}.tag.seed .star{opacity:1}
+.tag .rm{cursor:pointer;color:var(--r);font-weight:bold}
+.hint{font-size:11px;opacity:.55;line-height:1.7}
+.msg{font-size:13px;line-height:1.7;min-height:22px;margin-top:10px}
+.small button{padding:5px 10px;font-size:12px}
 
-/* v2.1.0: 🎨 共通の6テーマ（明るい＝☀️ 快晴・🍵 やさしい・🌿 新緑／暗い＝🌙 星あかり・🌇 夕暮れ・✨ 蛍火） */
-body.th-kaisei{--bg:#f2f8fc;--card:#fff;--ink:#1c2b36;--sub:#5d7180;--acc:#0090b8;--accink:#fff;--line:#d6e6f0;--chip:#e6f5fa;--ok:#14966f;--maybe:#d98a00;--no:#d6336c;--sun:#d6336c;--sat:#0077cc}
-body.th-yasashii{--bg:#faf5ea;--card:#fffdf7;--ink:#3b2f24;--sub:#7a6a58;--acc:#8a5a3c;--accink:#fff;--line:#e8dcc4;--chip:#f4ecdc;--ok:#4f8a3a;--maybe:#c47a1c;--no:#c2410c;--sun:#c2410c;--sat:#3d6fb0}
-body.th-shinryoku{--bg:#f3f8f0;--card:#fff;--ink:#24331f;--sub:#5f7357;--acc:#4f8a3a;--accink:#fff;--line:#d5e6cc;--chip:#e9f3e3;--ok:#3f7d2c;--maybe:#c98a12;--no:#c2410c;--sun:#c2410c;--sat:#2f6f9f}
-body.th-hoshi{--bg:#0e1630;--card:#17213f;--ink:#e6e9f5;--sub:#9aa3c4;--acc:#e6c46a;--accink:#1a1a2e;--line:#2a3660;--chip:#1d2a4d;--ok:#7fd1a8;--maybe:#f0b35e;--no:#f27a9a;--sun:#f27a9a;--sat:#8fb4ff}
-body.th-yugure{--bg:#221722;--card:#2e1f2b;--ink:#f2e6e0;--sub:#b8a19c;--acc:#e0915a;--accink:#221722;--line:#4a3242;--chip:#382634;--ok:#9bc98a;--maybe:#f0c060;--no:#f07a8a;--sun:#f07a8a;--sat:#a8b8f0}
-body.th-hotaru{--bg:#000;--card:#111;--ink:#e8e8e8;--sub:#9a9a9a;--acc:#39ff14;--accink:#0a0a0a;--line:#2a2a2a;--chip:#1a1a1a;--ok:#39ff14;--maybe:#ffaa00;--no:#ff0055;--sun:#ff0055;--sat:#38bdf8}
-body.th{--glow:none}
-body.th-hoshi{--glow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
-body.th-yugure{--glow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
-body.th-hotaru{--glow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
-body.th,body.th .section,body.th .slot-row,body.th .day-btn,body.th input,body.th textarea,body.th select,body.th button,body.th .modal-box,body.th .changelog-box,body.th .summary-table td,body.th .summary-table th{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
-@media (prefers-reduced-motion:reduce){body.th *{transition:none !important}}
-body.th{background:var(--bg);color:var(--ink)}
-body.th h1{color:var(--acc);text-shadow:var(--glow)}
-body.th .subtitle,body.th .ad-tag,body.th .kb-hint{color:var(--sub)}
-body.th .ad-tag{background:var(--chip)}
-body.th label{color:var(--ink)}
-body.th .section{background:var(--card);border-color:var(--line);box-shadow:0 1px 3px rgba(0,0,0,.06)}
-body.th .section h3,body.th h3[style]{color:var(--acc) !important}
-body.th .calendar-nav button,body.th .add-btn,body.th .edit-link{background:var(--chip);border-color:var(--acc);color:var(--ink)}
-body.th .calendar-nav button:hover,body.th .add-btn:hover,body.th .edit-link:hover{background:var(--acc);color:var(--accink)}
-body.th .month-title,body.th .calendar-header,body.th .timezone-notice{color:var(--acc);text-shadow:none}
-body.th .day-btn{background:var(--card);border-color:var(--line);color:var(--ink)}
-body.th .days-grid .day-btn:nth-child(7n+1){color:var(--sun)}
-body.th .days-grid .day-btn:nth-child(7n){color:var(--sat)}
-body.th .day-btn:disabled{color:var(--sub) !important;opacity:.45;background:var(--bg);border-color:var(--line)}
-body.th .day-btn.selected{background:var(--acc) !important;color:var(--accink) !important;border-color:var(--acc);box-shadow:var(--glow)}
-body.th input[type="text"],body.th textarea,body.th select{background:var(--bg);border-color:var(--line);color:var(--ink)}
-body.th input[type="text"]:focus,body.th textarea:focus,body.th select:focus{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
-body.th button.action-btn,body.th .modal-close-btn{background:var(--acc);color:var(--accink);box-shadow:var(--glow)}
-body.th button.action-btn:hover{filter:brightness(1.08)}
-body.th .slot-row{background:var(--chip);color:var(--ink)}
-body.th .slot-row.kb-focus{outline-color:var(--acc)}
-body.th .radio-group button{background:var(--card);border-color:var(--line);color:var(--ink)}
-body.th .radio-group button.active-ok{background:var(--ok);color:#fff;box-shadow:none}
-body.th .radio-group button.active-maybe{background:var(--maybe);color:#fff;box-shadow:none}
-body.th .radio-group button.active-no{background:var(--no);color:#fff;box-shadow:none}
-body.th-hotaru .radio-group button[class*="active-"],body.th-hoshi .radio-group button[class*="active-"],body.th-yugure .radio-group button[class*="active-"]{color:#111}
-body.th .summary-table{background:var(--card)}
-body.th .summary-table th,body.th .summary-table td{border-color:var(--line);color:var(--ink)}
-body.th .summary-table th{background:var(--chip);color:var(--acc)}
-body.th .summary-table td.slot-axis{color:var(--ink);background:var(--chip)}
-body.th .cell-ok{color:var(--ok) !important;background:color-mix(in srgb,var(--ok) 12%,transparent)}
-body.th .cell-maybe{color:var(--maybe) !important;background:color-mix(in srgb,var(--maybe) 12%,transparent)}
-body.th .cell-no{color:var(--no) !important;background:color-mix(in srgb,var(--no) 10%,transparent)}
-body.th .comment-text{color:var(--sub);border-top-color:var(--line)}
-body.th .row-best{border-color:var(--acc) !important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
-body.th .row-best td.slot-axis{color:var(--accink) !important;background:var(--acc) !important}
-body.th .row-best td.slot-axis::after{background:var(--card);color:var(--acc)}
-body.th .slot-count{color:var(--sub)}
-body.th .row-best .slot-count{color:var(--accink);opacity:.85}
-body.th .ics-box{border-color:var(--acc);background:var(--chip)}
-body.th .premium-ad-bar{background:var(--card);border-color:var(--line);color:var(--ink)}
-body.th a,body.th .premium-ad-bar a,body.th a[style]{color:var(--acc) !important;border-color:var(--acc)}
-body.th span[style*="#888"],body.th div[style*="#888"]{color:var(--sub) !important}
-body.th .modal-overlay,body.th .changelog-overlay{background:rgba(0,0,0,.55)}
-body.th .modal-box,body.th .changelog-box{background:var(--card);border-color:var(--acc);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.25)}
-body.th .modal-body{color:var(--ink)}
-body.th .modal-title.success,body.th .changelog-box h2,body.th .changelog-box h3{color:var(--acc)}
-body.th .changelog-box hr{border-top-color:var(--line)}
-body.th .version-clickable:hover{color:var(--acc)}
-/* 🎨 テーマの窓 */
-.theme-btn{min-height:48px;min-width:48px;padding:8px 16px !important;font-size:0.95rem !important;transition:transform .2s ease,background-color .35s ease}
-body.th .theme-btn{background:var(--card);border-color:var(--line);color:var(--ink)}
-.theme-btn:hover{transform:translateY(-1px)}
-.theme-btn:focus-visible,.tp-grid button:focus-visible,.tp-close:focus-visible{outline:3px solid var(--acc,#00ff00);outline-offset:2px}
-.theme-panel{position:fixed;top:68px;right:12px;z-index:9001;background:var(--card,#111);color:var(--ink,#eee);border:1px solid var(--line,#333);border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;visibility:hidden;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s linear .25s}
-.theme-panel.open{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s}
-.tp-head{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:6px}
-.tp-close{min-width:48px;min-height:48px;background:none;border:none;color:var(--sub,#999);font-size:1.4rem;cursor:pointer;border-radius:10px}
-.tp-cap{font-size:0.8rem;color:var(--sub,#999);margin:6px 2px 4px}
-.tp-grid{display:grid;grid-template-columns:repeat(3,minmax(96px,1fr));gap:8px}
-.tp-grid button{min-height:48px;padding:8px 10px;border-radius:10px;border:2px solid var(--line,#333);background:var(--chip,#1a1a1a);color:var(--ink,#eee);font-family:inherit;font-size:0.9rem;cursor:pointer;transition:transform .2s ease,border-color .25s ease,background-color .35s ease}
-.tp-grid button:hover{transform:translateY(-2px)}
-.tp-grid button.on{border-color:var(--acc,#00ff00);background:var(--acc,#00ff00);color:var(--accink,#000);font-weight:bold}
-@media (max-width:600px){.theme-btn{top:6px !important;right:6px !important}.theme-panel{left:8px;right:8px;top:62px}.tp-grid{grid-template-columns:repeat(3,1fr)}h1{margin-top:40px}}
+/* ===== POD ===== */
+.setup{border:1px dashed var(--gm);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.setup summary{cursor:pointer;font-size:13px;letter-spacing:2px;color:var(--g)}
+#gText{width:100%;background:#000;color:var(--g);border:1px solid var(--gd);border-radius:7px;padding:10px;font:13px 'Courier New',monospace;outline:none;resize:vertical}
+#gText:focus{border-color:var(--g);box-shadow:0 0 10px #00ff0044}
+.pods{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}
+.pod{border:1px solid var(--gd);border-radius:12px;padding:12px;background:#020702}
+.pod h3{text-align:center;font-size:15px;letter-spacing:3px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--gd)}
+.pslot{height:34px;line-height:32px;margin:5px 0;border:1px dashed #00ff0025;border-radius:6px;text-align:center;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 6px;transition:border-color .3s,background .3s,color .3s}
+.pslot.spin{border:1px solid #ffaa0088;color:#ffaa00;background:#1a1000}
+.pslot.done{border:1px solid var(--g);background:#00ff0012;animation:pop .45s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{0%{transform:scale(1.1);opacity:.4}100%{transform:none;opacity:1}}
 
-/* v2.2.0: 🃏 カジノ21 へのひっそりリンク（48px の押しやすさ） */
-.play-links{margin-top:12px;display:grid;gap:4px}
-.play-link{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;border-radius:8px;transition:background-color .25s ease}
-.play-link:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
-.play-link:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-.play-note{display:block;font-size:0.72rem;opacity:.85;margin:-6px 0 2px 1.6em}
+/* ===== GROUP LEAGUE ===== */
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:16px;margin-top:14px}
+@media(max-width:600px){.groups{grid-template-columns:1fr}}
+.grp{border:1px solid var(--gd);border-radius:12px;padding:14px;background:#020702;animation:fadeUp .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.grp h3{font-size:16px;letter-spacing:4px;margin-bottom:10px;text-shadow:0 0 6px var(--g)}
+.grp h3 small{font-size:11px;opacity:.6;letter-spacing:1px;margin-left:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px}
+.mx td,.mx th{border:1px solid #00ff0035;text-align:center;min-width:76px;height:62px;padding:3px}
+.mx th{background:#00ff000d;font-weight:bold;max-width:100px;word-break:break-all;font-size:12px}
+.mx th.rowh{text-align:left;padding:4px 8px}
+.mx td.diag{background:linear-gradient(to top right,transparent calc(50% - 1px),#00ff0055 50%,transparent calc(50% + 1px))}
+.mx td.corner{background:linear-gradient(to bottom right,transparent calc(50% - 1px),#00ff0055 50%,transparent calc(50% + 1px));min-width:90px}
+.mk{display:block;font-size:20px;height:24px;line-height:24px;transition:color .3s,transform .3s}
+.mk.w{color:var(--g)}.mk.l{color:var(--r)}.mk.d{color:#ffaa00}
+.mk.bump{animation:pop .4s cubic-bezier(.22,1,.36,1)}
+.pair{display:flex;align-items:center;justify-content:center;gap:3px;opacity:.9}
+.gs{width:28px;height:20px;background:#000;border:1px solid #00ff0050;color:var(--g);font:bold 12px 'Courier New',monospace;text-align:center;border-radius:3px;outline:none;transition:border-color .3s,box-shadow .3s}
+.gs:focus{border-color:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.st{margin-top:12px;width:100%}
+.st th,.st td{border-bottom:1px solid #00ff0022;padding:5px 6px;text-align:center}
+.st th{font-size:11px;opacity:.7;letter-spacing:1px}
+.st td.nm{text-align:left;font-weight:bold;max-width:150px;word-break:break-all}
+.st tr.q td{background:#ff2b4f14}
+.st tr.q td.rk{color:var(--r);font-weight:bold}
+.st tr.q td.nm{color:#fff}
+.st td.pts{font-weight:bold;color:var(--gold)}
+.prog{font-size:11px;opacity:.6;margin-top:6px}
 
-/* v2.2.0: ⏰ 時間の欄（最初は1つ・＋で足す） */
-.slot-line{display:flex;gap:8px;align-items:center;margin:6px 0;animation:slotIn .28s cubic-bezier(.2,.8,.2,1)}
-.slot-line.bye{opacity:0;transform:translateX(12px);transition:opacity .2s ease,transform .2s ease}
-@keyframes slotIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.slot-sel{flex:1;min-height:48px;font-size:1rem;margin:0 !important}
-.slot-rm{min-width:48px;min-height:48px;margin-top:0 !important;font-size:1rem}
-.slot-add{min-height:48px;padding:8px 16px;font-size:0.95rem;margin-top:8px}
-.slot-hint{font-size:0.72rem;color:#888;margin-top:6px}
-body.th .slot-hint{color:var(--sub)}
-@media (prefers-reduced-motion:reduce){.slot-line{animation:none}.slot-line.bye{transition:none}}
+/* ===== BRACKET ===== */
+.stage{overflow:auto;padding:6px}
+#bracket{display:block;margin:0 auto}
+#bracket text{font-family:'Courier New',ui-monospace,monospace;font-size:13px;fill:var(--g);user-select:none}
+#bracket .rl{font-size:10px;letter-spacing:1px;opacity:.7}
+#bracket .tl{font-size:13px;fill:var(--bronze);letter-spacing:2px}
+#bracket .cl{font-size:15px;fill:var(--gold);letter-spacing:6px;font-weight:bold}
+.base{stroke:#1f3a1f;stroke-width:2;fill:none;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.red{stroke:var(--r);stroke-width:3;fill:none;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .32s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 3px #ff2b4faa)}
+.red.on{stroke-dashoffset:0}
+.red.on.v{transition-delay:.28s}.red.on.h2{transition-delay:.5s}.red.on.stem{transition-delay:.72s}
+.dot{fill:#1f3a1f}
+.li{cursor:pointer;transform-box:fill-box;transform-origin:center}
+.li rect{fill:#050d05;stroke:#00ff0045;stroke-width:1.5;transition:fill .35s,stroke .35s,filter .35s}
+.li text{transition:opacity .35s,fill .35s}
+.li:hover rect{stroke:var(--g);fill:#0a200a}
+.li.adv rect{stroke:var(--r);fill:#22060c}
+.li.adv text{fill:#fff;font-weight:bold}
+.li.out text{opacity:.32}
+.li.out rect{stroke:#00ff001c}
+.li.champ rect{stroke:var(--gold);fill:#221c00;filter:drop-shadow(0 0 8px #ffd70088)}
+.li.champ text{fill:var(--gold)}
+.li.sel rect{stroke:var(--cyan);stroke-dasharray:4 3;fill:#00222a}
+.li.edit rect{stroke-dasharray:3 2}
+.li.spin text{fill:#ffaa00}
+.li.pop{animation:pop .45s cubic-bezier(.22,1,.36,1)}
+.li.ph text{opacity:.4;font-style:italic}
+#bracket .badge{fill:var(--gold);font-size:9px}
+.box rect{fill:#060606;stroke:#00ff0040;stroke-width:2;transition:all .5s}
+.box text{opacity:.4;transition:all .5s}
+.box.gold rect{stroke:var(--gold);fill:#2a2200;filter:drop-shadow(0 0 12px #ffd700aa)}
+.box.gold text{fill:var(--gold);opacity:1;font-weight:bold;font-size:15px}
+.box.brz rect{stroke:var(--bronze);fill:#22140a;filter:drop-shadow(0 0 8px #cd7f3299)}
+.box.brz text{fill:var(--bronze);opacity:1;font-weight:bold}
+.score{width:26px;height:18px;background:#000;border:1px solid #00ff0050;color:var(--g);font:bold 12px 'Courier New',monospace;text-align:center;border-radius:3px;padding:0;outline:none;transition:all .3s;display:block}
+.score:focus{border-color:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.score:disabled{opacity:.12}
+.score.w{color:#fff;border-color:var(--r);background:#2a0810}
+.score.lz{opacity:.5}
 
-/* v2.3.0: 📍 場所の候補 */
-.place-box summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:6px;font-weight:bold;list-style:none;border-radius:8px}
-.place-box summary::-webkit-details-marker{display:none}
-.place-box summary::before{content:"▸";display:inline-block;transition:transform .25s ease}
-.place-box[open] summary::before{transform:rotate(90deg)}
-.place-box summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-.place-opt{font-weight:normal;font-size:0.8rem;opacity:.75}
-.place-hint{font-size:0.75rem;color:#888;margin:2px 0 6px;line-height:1.5}
-body.th .place-hint{color:var(--sub)}
-.place-inp{flex:1;min-height:48px;font-size:1rem;margin:0 !important;box-sizing:border-box}
-.place-box[open] #placeList{animation:slotIn .28s cubic-bezier(.2,.8,.2,1)}
-.place-head{margin:14px 0 4px;font-size:0.85rem;font-weight:bold;opacity:.9}
-.place-sep td{font-size:0.85rem;font-weight:bold;text-align:left !important;padding:8px 10px !important;background:#111;color:#00ff00 !important;letter-spacing:1px}
-body.th .place-sep td{background:var(--chip);color:var(--acc) !important}
-.summary-table tbody.grp{border:2px solid #00ff00}
-body.th .summary-table tbody.grp{border-color:var(--acc)}
-.summary-table tbody.grp-gap td{height:10px;padding:0 !important;border:none !important;background:transparent !important}
-.ans-grp{border:2px solid #00ff00;border-radius:10px;padding:6px 8px 4px;margin:10px 0;animation:slotIn .3s cubic-bezier(.2,.8,.2,1)}
-body.th .ans-grp{border-color:var(--acc)}
-.ans-grp .place-head{margin:2px 2px 6px;color:#00ff00}
-body.th .ans-grp .place-head{color:var(--acc)}
+/* ===== PODIUM ===== */
+.podium{max-height:0;opacity:0;overflow:hidden;transition:max-height .9s cubic-bezier(.22,1,.36,1),opacity .6s}
+.podium.show{max-height:560px;opacity:1}
+.banner{text-align:center;font-size:20px;letter-spacing:5px;color:var(--gold);text-shadow:0 0 12px #ffd700aa;margin:22px 0 10px}
+.banner span{display:block;font-size:30px;margin-top:6px;font-weight:bold}
+.steps{display:flex;justify-content:center;align-items:flex-end;gap:12px;height:270px;padding-bottom:10px}
+.step{width:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.pname{font-size:14px;margin-bottom:8px;text-align:center;word-break:break-all;min-height:18px}
+.bar{width:100%;height:0;border:1px solid;border-bottom:none;border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:10px;font-size:26px;transition:height 1s cubic-bezier(.22,1,.36,1)}
+.bar b{font-size:20px;margin-top:4px}
+.s1 .bar{border-color:var(--gold);color:var(--gold);background:linear-gradient(#ffd70033,#ffd70008)}
+.s2 .bar{border-color:var(--silver);color:var(--silver);background:linear-gradient(#c8c8c833,#c8c8c808)}
+.s3 .bar{border-color:var(--bronze);color:var(--bronze);background:linear-gradient(#cd7f3233,#cd7f3208)}
+.s1 .pname{color:var(--gold);font-weight:bold}.s2 .pname{color:var(--silver)}.s3 .pname{color:var(--bronze)}
+.podium.show .s1 .bar{height:170px;transition-delay:.3s}
+.podium.show .s2 .bar{height:120px;transition-delay:.1s}
+.podium.show .s3 .bar{height:85px;transition-delay:.5s}
+.step.pending .pname{opacity:.45;font-style:italic}
+[hidden]{display:none!important}
+
+/* ===== NORMAL (light) THEME ===== */
+
+/* ===== v14: LEAGUE + GUIDE ===== */
+.guideBtn{margin-left:auto}
+.guide h3{font-size:15px;letter-spacing:2px;margin-bottom:10px}
+.gdList{display:grid;gap:8px}
+.gdRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--gd);border-radius:10px;padding:8px 12px}
+.gdRow .q{flex:1;min-width:220px}
+.gdRow .q small{display:block;opacity:.65;font-size:11px;margin-top:2px}
+.mx td.home{background:#00ff0008}
+.mx .ha{font-size:10px;opacity:.55;display:block}
+.podium{display:flex;gap:12px;justify-content:center;align-items:flex-end;margin:16px 0 6px;flex-wrap:wrap}
+.podium .pl{border:1px solid var(--gd);border-radius:12px;padding:10px 16px;text-align:center;min-width:120px;animation:fadeUp .6s cubic-bezier(.22,1,.36,1) both}
+.podium .pl b{display:block;font-size:26px}
+.podium .pl .n{font-weight:bold;word-break:break-all}
+.podium .pl small{opacity:.65;font-size:11px}
+.podium .p1{border-color:var(--gold);padding-top:22px}
+.podium .p2{border-color:var(--silver)}
+.podium .p3{border-color:var(--bronze)}
+.sep{flex:1}
+@media(max-width:600px){.guideBtn{margin-left:0}.podium .pl{min-width:90px}}
+body.light{--g:#1d4ed8;--gd:#1d4ed830;--gm:#1d4ed866;--r:#dc2626;--rd:#dc262622;--bg:#f6f7f9;--panel:#ffffff;--gold:#b7791f;--silver:#6b7280;--bronze:#a0522d;--cyan:#0891b2;
+  color:#1f2937;font-family:'Segoe UI','Hiragino Sans','Yu Gothic UI',system-ui,sans-serif}
+body.light h1{text-shadow:none;color:#111827}
+body.light header{border-color:#e5e7eb;background:#fff}
+body.light .card{border-color:#e5e7eb;box-shadow:0 1px 3px #0000000f}
+body.light button{background:#fff;color:#1f2937;border-color:#d1d5db}
+body.light button:hover:not(:disabled){background:#eff6ff;box-shadow:none;border-color:#1d4ed8}
+body.light button.on,body.light .tab.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+body.light .big{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+body.light .big:hover:not(:disabled){background:#1e40af}
+body.light .big.stop,body.light .big.red{background:#dc2626;color:#fff;border-color:#dc2626;box-shadow:none}
+body.light input.name,body.light select,body.light #gText,body.light .gs,body.light .score{background:#fff;color:#111827;border-color:#d1d5db;font-family:inherit}
+body.light .tag{color:#1f2937;border-color:#d1d5db;background:#f9fafb}
+body.light .tag.seed{color:#92400e;border-color:#f59e0b;background:#fffbeb;box-shadow:none}
+body.light .pod,body.light .grp{background:#fff;border-color:#e5e7eb}
+body.light .grp h3,body.light .pod h3{text-shadow:none;color:#111827;border-color:#e5e7eb}
+body.light .pslot{color:#1f2937;border-color:#d1d5db}
+body.light .pslot.spin{background:#fffbeb;border-color:#f59e0b;color:#92400e}
+body.light .pslot.done{background:#eff6ff;border-color:#1d4ed8;color:#1e3a8a}
+body.light .mx td,body.light .mx th{border-color:#e5e7eb;color:#1f2937}
+body.light .mx th{background:#f3f4f6}
+body.light .mx td.diag,body.light .mx td.corner{background:linear-gradient(to top right,transparent calc(50% - 1px),#9ca3af 50%,transparent calc(50% + 1px))}
+body.light .mx td.corner{background:linear-gradient(to bottom right,transparent calc(50% - 1px),#9ca3af 50%,transparent calc(50% + 1px))}
+body.light .mk.w{color:#16a34a}body.light .mk.d{color:#d97706}
+body.light .st th,body.light .st td{border-color:#e5e7eb;color:#1f2937}
+body.light .st tr.q td{background:#fef2f2}
+body.light .st tr.q td.nm{color:#991b1b}
+body.light .st td.pts{color:#92400e}
+body.light .setup{border-color:#cbd5e1}
+body.light #bracket text{fill:#1f2937}
+body.light .base{stroke:#cbd5e1}
+body.light .red{filter:none}
+body.light .dot{fill:#cbd5e1}
+body.light .li rect{fill:#fff;stroke:#cbd5e1}
+body.light .li:hover rect{fill:#eff6ff;stroke:#1d4ed8}
+body.light .li.adv rect{fill:#fef2f2;stroke:#dc2626}
+body.light .li.adv text{fill:#991b1b}
+body.light .li.champ rect{fill:#fffbeb;stroke:#d97706;filter:none}
+body.light .li.champ text{fill:#92400e}
+body.light .li.sel rect{fill:#ecfeff;stroke:#0891b2}
+body.light .box rect{fill:#fff;stroke:#cbd5e1}
+body.light .box.gold rect{fill:#fffbeb;stroke:#d97706;filter:none}
+body.light .box.gold text{fill:#92400e}
+body.light .box.brz rect{fill:#fdf2e9;stroke:#a0522d;filter:none}
+body.light .score.w{background:#fef2f2;color:#991b1b;border-color:#dc2626}
+body.light .banner{text-shadow:none}
+body.light .s1 .bar{background:linear-gradient(#fde68a,#fffbeb)}
+body.light .s2 .bar{background:linear-gradient(#e5e7eb,#f9fafb)}
+body.light .s3 .bar{background:linear-gradient(#fed7aa,#fff7ed)}
+#themeBtn{margin-left:8px;align-self:center}
+
+/* ===== v15: 🎨 共通の6テーマ（明るい＝☀️ 快晴・🍵 やさしい・🌿 新緑／暗い＝🌙 星あかり・🌇 夕暮れ・✨ 蛍火）。✨ 蛍火 はこれまでの緑のダーク ===== */
+body.th-kaisei{--tbg:#f2f8fc;--tpanel:#ffffff;--tink:#1c2b36;--tsub:#5d7180;--tacc:#0090b8;--taccink:#fff;--tline:#d6e6f0;--tchip:#e6f5fa;--thov:#e6f5fa}
+body.th-yasashii{--tbg:#faf5ea;--tpanel:#fffdf7;--tink:#3b2f24;--tsub:#7a6a58;--tacc:#8a5a3c;--taccink:#fff;--tline:#e8dcc4;--tchip:#f4ecdc;--thov:#f4ecdc}
+body.th-shinryoku{--tbg:#f3f8f0;--tpanel:#ffffff;--tink:#24331f;--tsub:#5f7357;--tacc:#4f8a3a;--taccink:#fff;--tline:#d5e6cc;--tchip:#e9f3e3;--thov:#e9f3e3}
+body.th-hoshi{--tbg:#0e1630;--tpanel:#17213f;--tink:#e6e9f5;--tsub:#9aa3c4;--tacc:#e6c46a;--taccink:#1a1a2e;--tline:#2a3660;--tchip:#1d2a4d;--thov:#24325a}
+body.th-yugure{--tbg:#221722;--tpanel:#2e1f2b;--tink:#f2e6e0;--tsub:#b8a19c;--tacc:#e0915a;--taccink:#221722;--tline:#4a3242;--tchip:#382634;--thov:#432d3d}
+body.th-kaisei,body.th-yasashii,body.th-shinryoku,body.th-hoshi,body.th-yugure{--g:var(--tacc);--gd:color-mix(in srgb,var(--tacc) 22%,transparent);--gm:color-mix(in srgb,var(--tacc) 45%,transparent);--bg:var(--tbg);--panel:var(--tpanel);--cyan:var(--tacc);background:var(--tbg);color:var(--tink)}
+body.th-kaisei header,body.th-yasashii header,body.th-shinryoku header,body.th-hoshi header,body.th-yugure header{background:var(--tpanel);border-color:var(--tline)}
+body.th-kaisei h1,body.th-yasashii h1,body.th-shinryoku h1,body.th-hoshi h1,body.th-yugure h1{color:var(--tink);text-shadow:none}
+body.th-kaisei .card,body.th-kaisei .pod,body.th-kaisei .grp,body.th-yasashii .card,body.th-yasashii .pod,body.th-yasashii .grp,body.th-shinryoku .card,body.th-shinryoku .pod,body.th-shinryoku .grp,body.th-hoshi .card,body.th-hoshi .pod,body.th-hoshi .grp,body.th-yugure .card,body.th-yugure .pod,body.th-yugure .grp{background:var(--tpanel);border-color:var(--tline)}
+body.th-kaisei button,body.th-kaisei input.name,body.th-kaisei select,body.th-kaisei #gText,body.th-kaisei .gs,body.th-kaisei .score,body.th-yasashii button,body.th-yasashii input.name,body.th-yasashii select,body.th-yasashii #gText,body.th-yasashii .gs,body.th-yasashii .score,body.th-shinryoku button,body.th-shinryoku input.name,body.th-shinryoku select,body.th-shinryoku #gText,body.th-shinryoku .gs,body.th-shinryoku .score,body.th-hoshi button,body.th-hoshi input.name,body.th-hoshi select,body.th-hoshi #gText,body.th-hoshi .gs,body.th-hoshi .score,body.th-yugure button,body.th-yugure input.name,body.th-yugure select,body.th-yugure #gText,body.th-yugure .gs,body.th-yugure .score{background:var(--tpanel);color:var(--tink);border-color:var(--tline)}
+body.th-kaisei button:hover:not(:disabled),body.th-yasashii button:hover:not(:disabled),body.th-shinryoku button:hover:not(:disabled),body.th-hoshi button:hover:not(:disabled),body.th-yugure button:hover:not(:disabled){background:var(--thov);border-color:var(--tacc);box-shadow:none}
+body.th-kaisei button.on,body.th-kaisei .tab.active,body.th-kaisei .big,body.th-yasashii button.on,body.th-yasashii .tab.active,body.th-yasashii .big,body.th-shinryoku button.on,body.th-shinryoku .tab.active,body.th-shinryoku .big,body.th-hoshi button.on,body.th-hoshi .tab.active,body.th-hoshi .big,body.th-yugure button.on,body.th-yugure .tab.active,body.th-yugure .big{background:var(--tacc);color:var(--taccink);border-color:var(--tacc)}
+body.th-kaisei .big:hover:not(:disabled),body.th-yasashii .big:hover:not(:disabled),body.th-shinryoku .big:hover:not(:disabled),body.th-hoshi .big:hover:not(:disabled),body.th-yugure .big:hover:not(:disabled){background:var(--tacc);filter:brightness(1.08)}
+body.th-kaisei input.name:focus,body.th-kaisei #gText:focus,body.th-kaisei .gs:focus,body.th-kaisei .score:focus,body.th-yasashii input.name:focus,body.th-yasashii #gText:focus,body.th-yasashii .gs:focus,body.th-yasashii .score:focus,body.th-shinryoku input.name:focus,body.th-shinryoku #gText:focus,body.th-shinryoku .gs:focus,body.th-shinryoku .score:focus,body.th-hoshi input.name:focus,body.th-hoshi #gText:focus,body.th-hoshi .gs:focus,body.th-hoshi .score:focus,body.th-yugure input.name:focus,body.th-yugure #gText:focus,body.th-yugure .gs:focus,body.th-yugure .score:focus{border-color:var(--tacc);box-shadow:0 0 0 2px color-mix(in srgb,var(--tacc) 35%,transparent)}
+body.th-kaisei .tag,body.th-kaisei .pslot,body.th-yasashii .tag,body.th-yasashii .pslot,body.th-shinryoku .tag,body.th-shinryoku .pslot,body.th-hoshi .tag,body.th-hoshi .pslot,body.th-yugure .tag,body.th-yugure .pslot{color:var(--tink);border-color:var(--tline);background:var(--tchip)}
+body.th-kaisei .pslot.done,body.th-yasashii .pslot.done,body.th-shinryoku .pslot.done,body.th-hoshi .pslot.done,body.th-yugure .pslot.done{background:var(--tchip);border-color:var(--tacc);color:var(--tink)}
+body.th-kaisei .grp h3,body.th-kaisei .pod h3,body.th-yasashii .grp h3,body.th-yasashii .pod h3,body.th-shinryoku .grp h3,body.th-shinryoku .pod h3,body.th-hoshi .grp h3,body.th-hoshi .pod h3,body.th-yugure .grp h3,body.th-yugure .pod h3{color:var(--tink);text-shadow:none;border-color:var(--tline)}
+body.th-kaisei .mx td,body.th-kaisei .mx th,body.th-kaisei .st th,body.th-kaisei .st td,body.th-yasashii .mx td,body.th-yasashii .mx th,body.th-yasashii .st th,body.th-yasashii .st td,body.th-shinryoku .mx td,body.th-shinryoku .mx th,body.th-shinryoku .st th,body.th-shinryoku .st td,body.th-hoshi .mx td,body.th-hoshi .mx th,body.th-hoshi .st th,body.th-hoshi .st td,body.th-yugure .mx td,body.th-yugure .mx th,body.th-yugure .st th,body.th-yugure .st td{border-color:var(--tline);color:var(--tink)}
+body.th-kaisei .mx th,body.th-yasashii .mx th,body.th-shinryoku .mx th,body.th-hoshi .mx th,body.th-yugure .mx th{background:var(--tchip)}
+body.th-kaisei .setup,body.th-kaisei .gdRow,body.th-kaisei .podium .pl,body.th-yasashii .setup,body.th-yasashii .gdRow,body.th-yasashii .podium .pl,body.th-shinryoku .setup,body.th-shinryoku .gdRow,body.th-shinryoku .podium .pl,body.th-hoshi .setup,body.th-hoshi .gdRow,body.th-hoshi .podium .pl,body.th-yugure .setup,body.th-yugure .gdRow,body.th-yugure .podium .pl{border-color:var(--tline)}
+body.th-kaisei .setup summary,body.th-kaisei label.l,body.th-kaisei .hint,body.th-kaisei .msg,body.th-yasashii .setup summary,body.th-yasashii label.l,body.th-yasashii .hint,body.th-yasashii .msg,body.th-shinryoku .setup summary,body.th-shinryoku label.l,body.th-shinryoku .hint,body.th-shinryoku .msg,body.th-hoshi .setup summary,body.th-hoshi label.l,body.th-hoshi .hint,body.th-hoshi .msg,body.th-yugure .setup summary,body.th-yugure label.l,body.th-yugure .hint,body.th-yugure .msg{color:var(--tink)}
+body.th-kaisei #bracket text,body.th-yasashii #bracket text,body.th-shinryoku #bracket text,body.th-hoshi #bracket text,body.th-yugure #bracket text{fill:var(--tink)}
+body.th-kaisei .base,body.th-yasashii .base,body.th-shinryoku .base,body.th-hoshi .base,body.th-yugure .base{stroke:var(--tline)}
+body.th-kaisei .dot,body.th-yasashii .dot,body.th-shinryoku .dot,body.th-hoshi .dot,body.th-yugure .dot{fill:var(--tline)}
+body.th-kaisei .li rect,body.th-kaisei .box rect,body.th-yasashii .li rect,body.th-yasashii .box rect,body.th-shinryoku .li rect,body.th-shinryoku .box rect,body.th-hoshi .li rect,body.th-hoshi .box rect,body.th-yugure .li rect,body.th-yugure .box rect{fill:var(--tpanel);stroke:var(--tline)}
+body.th-kaisei .li:hover rect,body.th-yasashii .li:hover rect,body.th-shinryoku .li:hover rect,body.th-hoshi .li:hover rect,body.th-yugure .li:hover rect{fill:var(--thov);stroke:var(--tacc)}
+body.th-kaisei .li.sel rect,body.th-yasashii .li.sel rect,body.th-shinryoku .li.sel rect,body.th-hoshi .li.sel rect,body.th-yugure .li.sel rect{fill:var(--thov);stroke:var(--tacc)}
+body.th-kaisei .li.out rect,body.th-yasashii .li.out rect,body.th-shinryoku .li.out rect,body.th-hoshi .li.out rect,body.th-yugure .li.out rect{stroke:var(--tline)}
+body.th-kaisei #mpBack,body.th-yasashii #mpBack,body.th-shinryoku #mpBack,body.th-hoshi #mpBack,body.th-yugure #mpBack{color:var(--tink)!important;background:var(--tpanel)!important;border-color:var(--tline)!important}
+body.th-hoshi .li.adv rect,body.th-yugure .li.adv rect{fill:color-mix(in srgb,var(--r) 18%,var(--tpanel));stroke:var(--r)}
+body.th-hoshi .li.adv text,body.th-yugure .li.adv text{fill:#fff}
+body.th-hoshi .li.champ rect,body.th-hoshi .box.gold rect,body.th-yugure .li.champ rect,body.th-yugure .box.gold rect{fill:color-mix(in srgb,var(--gold) 18%,var(--tpanel));stroke:var(--gold)}
+body.th-hoshi .st tr.q td.nm,body.th-yugure .st tr.q td.nm{color:var(--tink)}
+body.th-hoshi .mk.w,body.th-yugure .mk.w{color:#7fd1a8}
+body.th-hoshi .score.w,body.th-yugure .score.w{background:color-mix(in srgb,var(--r) 25%,var(--tpanel));color:#fff;border-color:var(--r)}
+body.th-hoshi .mx td.diag,body.th-hoshi .mx td.corner,body.th-yugure .mx td.diag,body.th-yugure .mx td.corner{background:linear-gradient(to top right,transparent calc(50% - 1px),var(--tline) 50%,transparent calc(50% + 1px))}
+body.th-hoshi .mx td.corner,body.th-yugure .mx td.corner{background:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--tline) 50%,transparent calc(50% + 1px))}
+body,header,.card,.pod,.grp,button,input,select{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+#themeBtn,#langBtn{min-height:48px;min-width:48px}
+.thWrap{position:relative;align-self:center;margin-left:8px}
+.thPanel{position:absolute;right:0;top:calc(100% + 8px);z-index:9000;width:min(92vw,360px);background:var(--panel);color:var(--g);border:1px solid var(--gm);border-radius:14px;padding:12px;box-shadow:0 12px 32px #0006;opacity:0;transform:translateY(-8px) scale(.98);visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s linear .25s}
+.thPanel.open{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s}
+body.light .thPanel{color:#1f2937}
+.thCap{font-size:12px;opacity:.75;margin:6px 2px 4px;letter-spacing:1px}
+.thGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thGrid button{min-height:48px;padding:6px 8px;font-size:13px;letter-spacing:0}
+.thGrid button[aria-pressed="true"]{outline:3px solid var(--g);outline-offset:1px;font-weight:bold}
+button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media(max-width:600px){.thPanel{position:fixed;left:8px;right:8px;top:70px;width:auto}}
+
+/* v15: 明るい3テーマは線と枠を少し濃く（つながりが見えやすいように） */
+body.th-kaisei{--tline2:#8fb3c7}body.th-yasashii{--tline2:#b9a383}body.th-shinryoku{--tline2:#98b38a}
+body.th-kaisei .base,body.th-yasashii .base,body.th-shinryoku .base{stroke:var(--tline2)}
+body.th-kaisei .dot,body.th-yasashii .dot,body.th-shinryoku .dot{fill:var(--tline2)}
+body.th-kaisei .li rect,body.th-kaisei .box rect,body.th-yasashii .li rect,body.th-yasashii .box rect,body.th-shinryoku .li rect,body.th-shinryoku .box rect{stroke:var(--tline2)}
+body.th-kaisei .li.out rect,body.th-yasashii .li.out rect,body.th-shinryoku .li.out rect{stroke:color-mix(in srgb,var(--tline2) 55%,transparent)}
+body.th-kaisei .score,body.th-yasashii .score,body.th-shinryoku .score{border-color:var(--tline2)}
+/* ===== v15: 📅 試合の日時を決める（MeridiMeet へ） ===== */
+.meetBox{margin-top:18px;border:1px dashed var(--gm);border-radius:12px;padding:12px 14px}
+.meetBox h3{font-size:14px;letter-spacing:2px;margin-bottom:4px}
+.meetList{display:grid;gap:8px;margin-top:8px}
+.meetRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--gd);border-radius:10px;padding:6px 10px;animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both}
+.meetRow .q{flex:1;min-width:200px;font-size:14px;word-break:break-all}
+.meetRow .q small{display:block;opacity:.65;font-size:11px}
+.meetRow button{min-height:48px;padding:8px 16px}
+.meetRow .q{flex:1 1 200px}
+@media(max-width:600px){.meetRow button{flex:1 1 100%}}
+
+/* ===== v15.2: 🏆 まん中・⚽ PK の ( )・🕒 予定の時刻 ===== */
+#bracket .troph{font-size:36px;fill:initial;transition:filter .6s ease,opacity .6s ease;opacity:.55}
+#bracket .troph.win{opacity:1;filter:drop-shadow(0 0 10px #ffd700)}
+#bracket .ft{font-size:12px;letter-spacing:1px}
+#bracket .mt{font-size:10px;opacity:.8;letter-spacing:0}
+.pkw{display:flex;align-items:center;gap:1px;height:18px;font:bold 12px 'Courier New',monospace;color:var(--g)}
+.pkw .score.pk{width:20px}
+.mtTime{display:flex;align-items:center;gap:4px;font-size:15px}
+.mtTime input{min-height:48px;min-width:110px;background:var(--panel);color:var(--g);border:1px solid var(--gm);border-radius:7px;padding:4px 8px;font:inherit;font-size:14px;color-scheme:dark}
+body.th-kaisei .mtTime input,body.th-yasashii .mtTime input,body.th-shinryoku .mtTime input{color-scheme:light;color:var(--tink);border-color:var(--tline)}
+.meetRow{transition:opacity .3s ease}
+.meetRow.wait .q{opacity:.6}
+.meetRow button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:600px){.mtTime{flex:1 1 100%}.mtTime input{flex:1}}
 </style>
-
-    <!-- Firebase SDK (CDN) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    <script>
-        var firebaseConfig = {
-            apiKey: "AIzaSyCzTo4sik6PCIHfR-PCb0DuOTLrd3oO_3k",
-            authDomain: "meridimeet.firebaseapp.com",
-            databaseURL: "https://meridimeet-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "meridimeet",
-            storageBucket: "meridimeet.firebasestorage.app",
-            messagingSenderId: "254458169537",
-            appId: "1:254458169537:web:0c6d863c2501a655b4ac40"
-        };
-        var db = null;
-        try {
-            if (typeof firebase !== 'undefined') {
-                firebase.initializeApp(firebaseConfig);
-                db = firebase.database();
-            }
-        } catch (e) { console.warn('Firebase init failed:', e); db = null; }
-    </script>
 </head>
-
-
 <body>
-    <button class="theme-btn" id="themeBtn" onclick="toggleThemePanel()" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel" title="Theme / テーマ">🎨 <span id="themeBtnLabel">Theme</span></button>
-    <div class="theme-panel" id="themePanel" role="dialog" aria-label="Theme / テーマ">
-        <div class="tp-head"><span id="tpTitle">🎨 Theme</span><button class="tp-close" onclick="toggleThemePanel(false)" aria-label="Close">&times;</button></div>
-        <div class="tp-cap" id="tpCapL">☀ Light</div>
-        <div class="tp-grid">
-            <button data-th="kaisei">☀️ <span data-ja="快晴" data-en="Clear Sky">快晴</span></button><button data-th="yasashii">🍵 <span data-ja="やさしい" data-en="Gentle">やさしい</span></button><button data-th="shinryoku">🌿 <span data-ja="新緑" data-en="Fresh Green">新緑</span></button>
-        </div>
-        <div class="tp-cap" id="tpCapD">🌙 Dark</div>
-        <div class="tp-grid">
-            <button data-th="hoshi">🌙 <span data-ja="星あかり" data-en="Starlight">星あかり</span></button><button data-th="yugure">🌇 <span data-ja="夕暮れ" data-en="Dusk">夕暮れ</span></button><button data-th="hotaru">✨ <span data-ja="蛍火" data-en="Firefly">蛍火</span></button>
-        </div>
+<header>
+  <h1>MERIDIPLAY</h1><span class="sub">TEAM SHUFFLE &amp; TOURNAMENT</span>
+  <button id="langBtn">🌐 EN</button>
+  <div class="thWrap">
+    <button id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="thPanel"></button>
+    <div class="thPanel" id="thPanel" role="dialog">
+      <div class="thCap" id="thCapL"></div>
+      <div class="thGrid"><button data-th="kaisei"></button><button data-th="yasashii"></button><button data-th="shinryoku"></button></div>
+      <div class="thCap" id="thCapD"></div>
+      <div class="thGrid"><button data-th="hoshi"></button><button data-th="yugure"></button><button data-th="hotaru"></button></div>
     </div>
-    <script>
-        // v2.1.0: 🎨 共通の6テーマ。保存名は meridi_theme（Meridi のほかの道具と共通）
-        var MERIDI_THEMES = ['kaisei','yasashii','shinryoku','hoshi','yugure','hotaru'];
-        function applyTheme(t) {
-            if (MERIDI_THEMES.indexOf(t) < 0) t = 'hotaru';
-            document.body.classList.remove('light');
-            MERIDI_THEMES.forEach(function (n) { document.body.classList.toggle('th-' + n, n === t); });
-            document.body.classList.add('th');
-            var bs = document.querySelectorAll('.tp-grid button');
-            for (var i = 0; i < bs.length; i++) { var on = bs[i].getAttribute('data-th') === t; bs[i].classList.toggle('on', on); bs[i].setAttribute('aria-pressed', on ? 'true' : 'false'); }
-            return t;
-        }
-        function setTheme(t) { t = applyTheme(t); try { localStorage.setItem('meridi_theme', t); } catch (e) {} }
-        function toggleThemePanel(open) {
-            var p = document.getElementById('themePanel'), b = document.getElementById('themeBtn');
-            if (open === undefined) open = !p.classList.contains('open');
-            p.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
-            if (open) { var on = p.querySelector('button.on') || p.querySelector('.tp-grid button'); setTimeout(function () { on.focus(); }, 30); } else b.focus();
-        }
-        (function () {
-            var ja = (navigator.language || '').indexOf('ja') === 0;
-            document.getElementById('themeBtnLabel').textContent = ja ? 'テーマ' : 'Theme';
-            document.getElementById('tpTitle').textContent = ja ? '🎨 テーマ' : '🎨 Theme';
-            document.getElementById('tpCapL').textContent = ja ? '☀ 明るい' : '☀ Light';
-            document.getElementById('tpCapD').textContent = ja ? '🌙 暗い' : '🌙 Dark';
-            var ss = document.querySelectorAll('.tp-grid span[data-ja]');
-            for (var i = 0; i < ss.length; i++) ss[i].textContent = ss[i].getAttribute(ja ? 'data-ja' : 'data-en');
-            var bs = document.querySelectorAll('.tp-grid button');
-            for (var j = 0; j < bs.length; j++) bs[j].addEventListener('click', function () { setTheme(this.getAttribute('data-th')); });
-            // キーボード：矢印で選ぶ・Esc で閉じる
-            document.getElementById('themePanel').addEventListener('keydown', function (e) {
-                var list = Array.prototype.slice.call(bs), k = list.indexOf(document.activeElement);
-                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); toggleThemePanel(false); return; }
-                if (k < 0) return;
-                var n = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key];
-                if (n) { e.preventDefault(); e.stopPropagation(); list[(k + n + 6) % 6].focus(); }
-            });
-            document.addEventListener('click', function (e) {
-                var p = document.getElementById('themePanel');
-                if (p.classList.contains('open') && !p.contains(e.target) && !document.getElementById('themeBtn').contains(e.target)) toggleThemePanel(false);
-            });
-            // 前の保存（meridimeet_theme：light/dark）から引っ越し。初めての人は ✨ 蛍火（今までの見た目）
-            var t = null;
-            try {
-                t = localStorage.getItem('meridi_theme');
-                if (!t) { var old = localStorage.getItem('meridimeet_theme'); if (old) t = old === 'light' ? 'shinryoku' : 'hotaru'; }
-            } catch (e) {}
-            applyTheme(t || 'hotaru');
-        })();
-    </script>
-
-    <h1>MeridiMeet</h1>
-    <div class="subtitle" id="subtitleText">海外との会議・ゲーム・イベントの時差をゼロにするスケジュール調整ツール</div>
-
-    <!-- 主催者作成画面 -->
-    <div id="creatorView">
-        <div class="section">
-            <label>📝 Event Name / イベント名:</label>
-            <input type="text" id="eventName" placeholder="e.g. Team Sync / チーム定例">
-        </div>
-        <div class="section">
-            <label>📝 Description / 説明:</label>
-            <textarea id="eventDescription" placeholder="e.g. Weekly standup / 週次ミーティング"></textarea>
-        </div>
-        <div class="section">
-            <label>📅 Select Dates / 日付を選択:</label>
-            <div class="calendar-nav">
-                <button onclick="changeMonth(-1)">&lt;</button>
-                <span class="month-title" id="monthTitle"></span>
-                <button onclick="changeMonth(1)">&gt;</button>
-            </div>
-            <div class="calendar-header" id="calendarHeader"></div>
-            <div class="days-grid" id="calendarGrid"></div>
-        </div>
-        <div class="section" id="timeSlotsSection" style="display:none;">
-            <label>⏰ Time Slots / 時間帯:</label>
-            <div id="timeSlotList"></div>
-            <button class="add-btn slot-add" onclick="addTimeSlot(true)">＋ Add Time Slot / 時間帯を追加</button>
-            <div class="slot-hint">💡 候補の時間が増えたら「＋」で足せます / Add more times with ＋</div>
-        </div>
-        <!-- v2.3.0: 📍 場所の候補（なくてもOK） -->
-        <div class="section">
-            <details class="place-box" id="placeBox">
-                <summary>📍 Places / 場所の候補 <span class="place-opt">（なくてもOK / optional）</span></summary>
-                <div class="place-hint">候補の場所を入れると、みんなが ⭕🔺✖️ で答えられます（5つまで・40文字まで）<br>Add up to 5 places — everyone can answer ⭕🔺✖️ for each.</div>
-                <div id="placeList"></div>
-                <button class="add-btn slot-add" id="placeAddBtn" onclick="addPlace(true)">＋ Add Place / 場所を追加</button>
-            </details>
-        </div>
-        <div class="section">
-            <label>🌐 Category / カテゴリ:</label>
-            <select id="eventCategory" onchange="toggleCustomCategory()">
-                <optgroup label="Business / ビジネス">
-                    <option value="Team Meeting">Team Meeting / チーム会議</option>
-                    <option value="Client Call">Client Call / クライアント通話</option>
-                    <option value="Workshop">Workshop / ワークショップ</option>
-                    <option value="1-on-1">1-on-1 / 個別面談</option>
-                </optgroup>
-                <optgroup label="Social / ソーシャル">
-                    <option value="Party">Party / パーティー</option>
-                    <option value="Reunion">Reunion / 同窓会</option>
-                    <option value="Hangout">Hangout / 集まり</option>
-                </optgroup>
-                <optgroup label="Gaming / ゲーム">
-                    <option value="Raid">Raid / レイド</option>
-                    <option value="Tournament">Tournament / トーナメント</option>
-                    <option value="Casual Play">Casual Play / カジュアルプレイ</option>
-                </optgroup>
-                <optgroup label="Sports / スポーツ">
-                    <option value="Futsal">Futsal / フットサル</option>
-                    <option value="Running">Running / ランニング</option>
-                    <option value="Gym">Gym / ジム</option>
-                </optgroup>
-                <optgroup label="Other / その他">
-                    <option value="Study Groups">Study Groups / 勉強会</option>
-                    <option value="Gaming & Teams">Gaming & Teams / ゲーム＆チーム</option>
-                    <option value="__custom__">✏️ Other (Free Input) / その他（自由入力）</option>
-                </optgroup>
-            </select>
-            <input type="text" id="customCategoryInput" placeholder="e.g. BBQ / バーベキュー" style="display:none;margin-top:5px;">
-        </div>
-        <button class="action-btn" onclick="generateLink()">時差換算URLを発行する (クリップボードにコピー)</button>
-    </div>
-
-    <!-- 回答者画面 -->
-    <div id="attendeeView" style="display:none;">
-        <div class="section">
-            <div class="timezone-notice" id="timezoneNotice"></div>
-            <label>👤 Your Name / あなたの名前:</label>
-            <input type="text" id="attendeeName" placeholder="e.g. Taro / 太郎">
-            <label style="margin-top:8px;display:block;">💬 Comment / コメント (optional):</label>
-            <textarea id="attendeeComment" placeholder="e.g. I might be 5 min late / 5分遅れるかも"></textarea>
-            <div id="attendeeSlots"></div>
-            <div class="kb-hint">⌨️ 1 ⭕ · 2 🔺 · 3 ✖️ · ↑↓</div>
-            <button class="action-btn" onclick="submitAttendance()">回答を送信する</button>
-        </div>
-        <div class="section">
-            <h3 style="color:#00ff00;">📊 出欠集計ボード (<span id="boardTimezoneLabel"></span>)</h3>
-            <div id="respondentCount" style="font-size:0.85rem;color:#888;margin-bottom:10px;"></div>
-            <div style="overflow-x:auto;">
-                <table class="summary-table" id="summaryTable"></table>
-            </div>
-            <div class="board-tools">
-                <button class="add-btn" id="zoneBtn" onclick="toggleBoardZone()">🌍 自分の時間で見る</button>
-                <button class="add-btn" onclick="copyEventLink()">🔗 リンクをもう一度コピー / Copy link</button>
-            </div>
-            <div id="icsBox" class="ics-box" style="display:none;">
-                👑 <b>BEST</b> →
-                <button class="add-btn" onclick="downloadICS()">📅 カレンダーに追加 / Add to calendar</button>
-                <select id="icsLen" title="長さ / Length"><option value="30">30 min</option><option value="60" selected>1 h</option><option value="90">1.5 h</option><option value="120">2 h</option><option value="180">3 h</option></select>
-            </div>
-            <div class="play-links">
-                <div style="font-size:0.8rem;color:#888;">🏆 <a class="play-link" href="https://meridibrand.com/play/" target="_blank" style="color:#a3e635;">大会の組み合わせを作る / Make a tournament bracket</a>（MeridiPlay）</div>
-                <div style="font-size:0.8rem;color:#888;">🃏 <a class="play-link" href="https://meridibrand.com/play/casino21/" target="_blank" rel="noopener" style="color:#a3e635;">カジノ21 でみんなで遊ぶ / Play Casino 21 together</a>（MeridiPlay）
-                    <span class="play-note">部屋を作ったら、QR かリンクをこの予定のみんなに送ってね / After you make a room, send the QR or link to everyone in this event.</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Custom Alert Modal -->
-    <div class="modal-overlay" id="customModal">
-        <div class="modal-box">
-            <div class="modal-title" id="modalTitle">Notice</div>
-            <div class="modal-body" id="modalBody"></div>
-            <button class="modal-close-btn" onclick="closeCustomAlert()">OK</button>
-        </div>
-    </div>
-
-    <!-- Footer (v2.3.0) -->
-    <div class="premium-ad-bar">
-        MeridiMeet <span class="version-clickable" onclick="document.getElementById('changelogOverlay').classList.add('active');">v2.3.0</span> |
-        <span class="ad-tag">▲ Presented by</span> |
-        🌐 <a href="https://meridibrand.com" target="_blank">Meridi Brand</a> ·
-        📖 <a href="https://meridibrand.com/lingo" target="_blank">MeridiLingo</a> ·
-        💻 <a href="https://meridi-support.github.io/meridisync-demo/" target="_blank">MeridiSync</a> ·
-        🐱 <a href="https://github.com/meridi-support" target="_blank">GitHub</a> ·
-        💬 <a href="https://github.com/meridi-support/meridi-square/discussions" target="_blank">フィードバック</a> ·
-        🛒 <a href="https://meridius4.gumroad.com" target="_blank">Gumroad</a> | <a href="https://meridistore.booth.pm" target="_blank">BOOTH</a> ·
-        ☕ <a href="https://buymeacoffee.com/meridius" target="_blank">サポート</a>
-    </div>
-
-
-    <script>
-        var isJapanese = (navigator.language || navigator.userLanguage || '').startsWith('ja');
-        var selectedDates = [];
-        var currentMonth = new Date().getMonth();
-        var currentYear = new Date().getFullYear();
-        var decodedEventData = null;
-        var respondents = {};
-        var editingRespondentId = null;
-        var currentEventId = null;
-
-        function showCustomAlert(title, message, isSuccess) {
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalTitle').className = isSuccess ? 'modal-title success' : 'modal-title';
-            document.getElementById('modalBody').innerHTML = message;
-            document.getElementById('customModal').classList.add('active');
-        }
-        function closeCustomAlert() {
-            document.getElementById('customModal').classList.remove('active');
-            var f = window._afterAlertClose; window._afterAlertClose = null;
-            if (typeof f === 'function') f();
-        }
-
-        function toggleCustomCategory() {
-            var sel = document.getElementById('eventCategory');
-            var input = document.getElementById('customCategoryInput');
-            if (sel.value === '__custom__') {
-                input.style.display = 'block';
-                input.focus();
-            } else {
-                input.style.display = 'none';
-                input.value = '';
-            }
-        }
-
-        function renderCalendar() {
-            var months = isJapanese
-                ? ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']
-                : ['January','February','March','April','May','June','July','August','September','October','November','December'];
-            var days = isJapanese ? ['月','火','水','木','金','土','日'] : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-            document.getElementById('monthTitle').textContent = months[currentMonth] + ' ' + currentYear;
-            var headerEl = document.getElementById('calendarHeader');
-            headerEl.innerHTML = '';
-            days.forEach(function(d) {
-                var span = document.createElement('span');
-                span.textContent = d;
-                headerEl.appendChild(span);
-            });
-            var grid = document.getElementById('calendarGrid');
-            grid.innerHTML = '';
-            var firstDay = new Date(currentYear, currentMonth, 1).getDay();
-            var adjusted = (firstDay === 0) ? 6 : firstDay - 1;
-            var daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-            var today = new Date();
-            today.setHours(0, 0, 0, 0);
-            for (var i = 0; i < adjusted; i++) {
-                var emptyBtn = document.createElement('button');
-                emptyBtn.className = 'day-btn empty';
-                emptyBtn.disabled = true;
-                grid.appendChild(emptyBtn);
-            }
-            for (var d = 1; d <= daysInMonth; d++) {
-                var btn = document.createElement('button');
-                btn.className = 'day-btn';
-                btn.textContent = d;
-                var dateObj = new Date(currentYear, currentMonth, d);
-                var dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-                if (dateObj < today) {
-                    btn.disabled = true;
-                } else {
-                    btn.setAttribute('data-date', dateStr);
-                    if (selectedDates.indexOf(dateStr) !== -1) btn.classList.add('selected');
-                    btn.onclick = function () {
-                        var ds = this.getAttribute('data-date');
-                        var idx = selectedDates.indexOf(ds);
-                        if (idx === -1) { selectedDates.push(ds); this.classList.add('selected'); }
-                        else { selectedDates.splice(idx, 1); this.classList.remove('selected'); }
-                        selectedDates.sort();
-                        renderTimeSlots();
-                    };
-                }
-                grid.appendChild(btn);
-            }
-        }
-        function changeMonth(dir) { currentMonth += dir; if (currentMonth > 11) { currentMonth = 0; currentYear++; } if (currentMonth < 0) { currentMonth = 11; currentYear--; } renderCalendar(); }
-
-        function renderTimeSlots() {
-            var section = document.getElementById('timeSlotsSection');
-            var list = document.getElementById('timeSlotList');
-            if (selectedDates.length === 0) { section.style.display = 'none'; return; }
-            section.style.display = 'block';
-            if (list.children.length === 0) addTimeSlot(false);   // v2.2.0: 最初は1つだけ。「＋」で足す
-        }
-        // v2.2.0: 時間の欄。最初は 20:00。足すと「いちばん下の時間 ＋1時間」が入る。1つだけのときは ✕ を出さない
-        function addTimeSlot(focusNew) {
-            var list = document.getElementById('timeSlotList');
-            var last = list.querySelector('.slot-line:last-child select');
-            var def = '20:00';
-            if (last) { var p = last.value.split(':'); def = String((parseInt(p[0], 10) + 1) % 24).padStart(2, '0') + ':' + p[1]; }
-            var row = document.createElement('div');
-            row.className = 'slot-line';
-            var sel = document.createElement('select');
-            sel.className = 'slot-sel';
-            sel.setAttribute('aria-label', isJapanese ? '時間' : 'Time');
-            for (var h = 0; h < 24; h++) {
-                for (var m = 0; m < 60; m += 30) {
-                    var opt = document.createElement('option');
-                    opt.value = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-                    opt.textContent = opt.value;
-                    sel.appendChild(opt);
-                }
-            }
-            sel.value = def;
-            var removeBtn = document.createElement('button');
-            removeBtn.textContent = '✕';
-            removeBtn.className = 'add-btn slot-rm';
-            removeBtn.setAttribute('aria-label', isJapanese ? 'この時間を消す' : 'Remove this time');
-            removeBtn.onclick = function () {
-                row.classList.add('bye');
-                setTimeout(function () { row.remove(); refreshSlotRm(); var s = list.querySelector('.slot-line:last-child select'); if (s) s.focus(); }, 220);
-            };
-            row.appendChild(sel);
-            row.appendChild(removeBtn);
-            list.appendChild(row);
-            refreshSlotRm();
-            if (focusNew) sel.focus();
-        }
-        // v2.3.0: 📍 場所の欄（最初は1つ・＋で5つまで）
-        var MAX_PLACES = 5;
-        function addPlace(focusNew) {
-            var list = document.getElementById('placeList');
-            if (list.children.length >= MAX_PLACES) return;
-            var row = document.createElement('div');
-            row.className = 'slot-line';
-            var inp = document.createElement('input');
-            inp.type = 'text'; inp.maxLength = 40; inp.className = 'place-inp';
-            inp.placeholder = isJapanese ? '例：川崎のフットサル場' : 'e.g. Kawasaki futsal court';
-            inp.setAttribute('aria-label', isJapanese ? '場所' : 'Place');
-            inp.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (inp.value.trim() && list.lastElementChild === row) addPlace(true); }
-            });
-            var rm = document.createElement('button');
-            rm.textContent = '✕'; rm.className = 'add-btn slot-rm';
-            rm.setAttribute('aria-label', isJapanese ? 'この場所を消す' : 'Remove this place');
-            rm.onclick = function () { row.classList.add('bye'); setTimeout(function () { row.remove(); refreshPlaceUI(); }, 220); };
-            row.appendChild(inp); row.appendChild(rm); list.appendChild(row);
-            refreshPlaceUI();
-            if (focusNew) inp.focus();
-        }
-        function refreshPlaceUI() {
-            var rows = document.querySelectorAll('#placeList .slot-line');
-            rows.forEach(function (r) { r.querySelector('.slot-rm').style.visibility = rows.length > 1 ? 'visible' : 'hidden'; });
-            var b = document.getElementById('placeAddBtn'); if (b) b.style.display = rows.length >= MAX_PLACES ? 'none' : '';
-        }
-        function getPlaces() {
-            var out = [];
-            document.querySelectorAll('#placeList .place-inp').forEach(function (i) {
-                var v = i.value.trim().slice(0, 40);
-                if (v && out.indexOf(v) < 0 && out.length < MAX_PLACES) out.push(v);
-            });
-            return out;
-        }
-        (function () {
-            var pb = document.getElementById('placeBox');
-            if (pb) pb.addEventListener('toggle', function () { if (pb.open && !document.querySelector('#placeList .slot-line')) addPlace(true); });
-        })();
-
-        function refreshSlotRm() {
-            var rows = document.querySelectorAll('#timeSlotList .slot-line');
-            rows.forEach(function (r) { r.querySelector('.slot-rm').style.visibility = rows.length > 1 ? 'visible' : 'hidden'; });
-        }
-
-        function getLocalTimezone() {
-            try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return 'UTC'; }
-        }
-
-        function generateLink() {
-            var name = document.getElementById('eventName').value.trim();
-            var description = document.getElementById('eventDescription').value.trim();
-            var localZone = getLocalTimezone();
-            var categorySel = document.getElementById('eventCategory');
-            var category = categorySel.value;
-            if (category === '__custom__') {
-                category = document.getElementById('customCategoryInput').value.trim();
-                if (!category) {
-                    showCustomAlert(
-                        isJapanese ? "入力エラー" : "Input Error",
-                        isJapanese ? "カテゴリを入力してください。" : "Please enter a category.",
-                        false
-                    );
-                    return;
-                }
-            }
-            if (!name) {
-                showCustomAlert(
-                    isJapanese ? "入力エラー" : "Input Error",
-                    isJapanese ? "イベント名を入力してください。" : "Please enter an event name.",
-                    false
-                );
-                return;
-            }
-            if (selectedDates.length === 0) {
-                showCustomAlert(
-                    isJapanese ? "入力エラー" : "Input Error",
-                    isJapanese ? "少なくとも1つの日付を選択してください。" : "Please select at least one date.",
-                    false
-                );
-                return;
-            }
-            var timeSlotSelects = document.querySelectorAll('#timeSlotList select');
-            var times = [];
-            timeSlotSelects.forEach(function(s) { if (times.indexOf(s.value) < 0) times.push(s.value); });   // v2.2.0: 同じ時刻は1つにまとめる
-            if (times.length === 0) times.push('20:00');
-            var timestamps = [];
-            selectedDates.forEach(function(date) {
-                times.forEach(function(time) {
-                    var localStr = date + ' ' + time;
-                    var parts = localStr.split(/[- :]/);
-                    var localDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), parseInt(parts[3]), parseInt(parts[4]));
-                    timestamps.push({ original: localStr, utc: localDate.toISOString() });
-                });
-            });
-            timestamps.sort(function(a, b) { return a.utc < b.utc ? -1 : a.utc > b.utc ? 1 : 0; });   // v2.0.2: 時刻順に
-            var data = { name: name, description: description, category: category, creatorZone: localZone, timestamps: timestamps };
-            var places = getPlaces(); if (places.length) data.places = places;   // v2.3.0: 場所は入れたときだけ送る
-            if (!db) {
-                showCustomAlert("Error", isJapanese ? "サーバーに接続できませんでした。通信環境を確認して、もう一度お試しください。" : "Could not connect to the server. Please check your connection and try again.", false);
-                return;
-            }
-            var newEventRef = db.ref('events').push();
-            var eventId = newEventRef.key;
-            newEventRef.set(data).then(function() {
-                var baseURL = window.location.href.split('?')[0];
-                var finalURL = baseURL + '?id=' + eventId;
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(finalURL).then(function() {
-                        showCustomAlert(
-                            isJapanese ? "成功" : "SUCCESS",
-                            isJapanese ? "URLをコピーしました！調整相手に送ってください。<br><br><span style=\"font-size:0.8rem;color:#888;\">☕ 役に立ったら <a href=\"https://buymeacoffee.com/meridius\" target=\"_blank\" style=\"color:#a3e635;\">Buy Me a Coffee</a></span>" : "URL copied! Share it with your group.<br><br><span style=\"font-size:0.8rem;color:#888;\">☕ Found it useful? <a href=\"https://buymeacoffee.com/meridius\" target=\"_blank\" style=\"color:#a3e635;\">Buy Me a Coffee</a></span>",
-                            true
-                        );
-                    });
-                } else {
-                    showCustomAlert(
-                        isJapanese ? "成功" : "SUCCESS",
-                        (isJapanese ? "以下のURLを共有してください:\n" : "Share this URL:\n") + finalURL,
-                        true
-                    );
-                }
-                // v2.0.3: 2秒で集計ボードへ。OK を押したらすぐに移る
-                var goBoard = function() { if (goBoard.done) return; goBoard.done = true; window.location.href = finalURL; };
-                window._afterAlertClose = goBoard;
-                setTimeout(goBoard, 2000);
-            }).catch(function(err) {
-                showCustomAlert(isJapanese ? "保存できませんでした" : "Could not save", (isJapanese ? "少し待ってから、もう一度お試しください。" : "Please wait a moment and try again.") + '<br><span style="font-size:0.72rem;opacity:.7;">(' + escHTML(err && err.code ? err.code : "error") + ')</span>', false);   // v2.3.0: やさしい日英の文に
-            });
-        }
-
-        // Firebase 版: URL パラメータ処理
-        var urlParams = new URLSearchParams(window.location.search);
-        var eventIdParam = urlParams.get('id');
-        var eventDataParam = urlParams.get('event');
-
-        // v2.0.2: ?title= / ?desc= をイベント名と説明に入れておく（トーナメント表などから開いたとき）
-        var preTitle = urlParams.get('title'), preDesc = urlParams.get('desc');
-        if (!eventIdParam && !eventDataParam && (preTitle || preDesc)) {
-            if (preTitle) document.getElementById('eventName').value = preTitle.slice(0, 120);
-            if (preDesc) document.getElementById('eventDescription').value = preDesc.slice(0, 500);
-        }
-
-        if (eventIdParam && !db) {
-            showCustomAlert("Error", isJapanese ? "サーバーに接続できませんでした。" : "Could not connect to the server.", false);
-        } else if (eventIdParam) {
-            currentEventId = eventIdParam;
-            db.ref('events/' + eventIdParam).once('value').then(function(snapshot) {
-                var data = snapshot.val();
-                if (data) {
-                    decodedEventData = data; sortSlots(decodedEventData);
-                    document.getElementById('creatorView').style.display = 'none';
-                    document.getElementById('attendeeView').style.display = 'block';
-                    document.getElementById('subtitleText').textContent = data.name;
-                    document.getElementById('timezoneNotice').innerHTML = '🌎 ' +
-                        (isJapanese ? '主催者のタイムゾーン: ' : "Organizer's timezone: ") +
-                        data.creatorZone +
-                        '<br>' +
-                        (isJapanese ? '名前を入力し、あなたの現地時間で空いている日時に回答してください。' : 'Enter your name and respond based on your local time.');
-                    refreshBoardZoneUI();
-                    refreshAttendeeSlots();
-                    db.ref('responses/' + eventIdParam).on('value', function(respSnapshot) {
-                        respondents = {};
-                        var respData = respSnapshot.val();
-                        if (respData) {
-                            var keys = Object.keys(respData);
-                            for (var i = 0; i < keys.length; i++) {
-                                respondents[keys[i]] = respData[keys[i]];
-                            }
-                        }
-                        updateBoard();
-                    });
-                } else {
-                    showCustomAlert("Error", "Event not found.", false);
-                }
-            });
-        } else if (eventDataParam) {
-            try {
-                decodedEventData = JSON.parse(decodeURIComponent(eventDataParam)); sortSlots(decodedEventData);
-                document.getElementById('creatorView').style.display = 'none';
-                document.getElementById('attendeeView').style.display = 'block';
-                document.getElementById('subtitleText').textContent = decodedEventData.name;
-                var zone = decodedEventData.creatorZone || 'UTC';
-                document.getElementById('timezoneNotice').innerHTML = '🌎 ' +
-                    (isJapanese ? '主催者のタイムゾーン: ' : "Organizer's timezone: ") + zone +
-                    '<br>' +
-                    (isJapanese ? '名前を入力し、あなたの現地時間で空いている日時に回答してください。' : 'Enter your name and respond based on your local time.');
-                refreshBoardZoneUI();
-                refreshAttendeeSlots();
-            } catch (e) {
-                showCustomAlert("Error", "Invalid Event URL.", false);
-            }
-        }
-
-        function refreshAttendeeSlots() {
-            if (!decodedEventData) return;
-            var container = document.getElementById('attendeeSlots');
-            container.innerHTML = '';
-            var localZone = getLocalTimezone();
-            // v2.3.0: 場所があるときは「🕒 時間」「📍 場所」をそれぞれ枠で囲む
-            var plA = eventPlaces(), outer = container;
-            if (plA.length) {
-                var tg = document.createElement('div'); tg.className = 'ans-grp';
-                var th = document.createElement('div'); th.className = 'place-head';
-                th.textContent = isJapanese ? '🕒 時間' : '🕒 Times';
-                tg.appendChild(th); outer.appendChild(tg); container = tg;
-            }
-            decodedEventData.timestamps.forEach(function(ts, idx) {
-                var utcDate = new Date(ts.utc);
-                var localStr = utcDate.toLocaleString('en-US', {
-                    timeZone: localZone,
-                    weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
-                    hour: '2-digit', minute: '2-digit', hour12: false
-                });
-                var row = document.createElement('div');
-                row.className = 'slot-row';
-                row.setAttribute('data-ts', idx);
-                row.innerHTML = '<span style="flex:1;font-size:0.85rem;">' + localStr + '</span>' +
-                    '<div class="radio-group">' +
-                    '<button onclick="selectStatus(this,\'ok\')" data-slot="' + idx + '">⭕</button>' +
-                    '<button onclick="selectStatus(this,\'maybe\')" data-slot="' + idx + '">🔺</button>' +
-                    '<button onclick="selectStatus(this,\'no\')" data-slot="' + idx + '">✖️</button>' +
-                    '</div>';
-                container.appendChild(row);
-            });
-            // v2.3.0: 📍 場所にも ⭕🔺✖️（主催者が場所を入れたときだけ）
-            container = outer;
-            var pl = plA;
-            if (pl.length) {
-                var pg = document.createElement('div'); pg.className = 'ans-grp';
-                outer.appendChild(pg); container = pg;
-                var h = document.createElement('div');
-                h.className = 'place-head';
-                h.textContent = isJapanese ? '📍 場所（答えなくてもOK）' : '📍 Places (optional)';
-                container.appendChild(h);
-                pl.forEach(function (p, pi) {
-                    var row = document.createElement('div');
-                    row.className = 'slot-row place-row';
-                    row.setAttribute('data-place', pi);
-                    row.innerHTML = '<span style="flex:1;font-size:0.85rem;">📍 ' + escHTML(p) + '</span>' +
-                        '<div class="radio-group">' +
-                        '<button onclick="selectStatus(this,\'ok\')">⭕</button>' +
-                        '<button onclick="selectStatus(this,\'maybe\')">🔺</button>' +
-                        '<button onclick="selectStatus(this,\'no\')">✖️</button>' +
-                        '</div>';
-                    container.appendChild(row);
-                });
-            }
-        }
-        function eventPlaces() {
-            var p = decodedEventData && decodedEventData.places;
-            if (!p) return [];
-            if (!Array.isArray(p)) p = Object.keys(p).sort().map(function (k) { return p[k]; });
-            return p.filter(function (x) { return typeof x === 'string' && x; });
-        }
-        function rowKey(row) {
-            if (row.hasAttribute('data-place')) return 'place_' + row.getAttribute('data-place');
-            var ts = decodedEventData.timestamps[+row.getAttribute('data-ts')];
-            return ts ? ts.utc.replace(/\./g, '-') : null;
-        }
-
-        function selectStatus(btn, status) {
-            var group = btn.parentElement;
-            var buttons = group.children;
-            for (var i = 0; i < buttons.length; i++) {
-                buttons[i].className = '';
-            }
-            if (status === 'ok') btn.className = 'active-ok';
-            else if (status === 'maybe') btn.className = 'active-maybe';
-            else if (status === 'no') btn.className = 'active-no';
-        }
-
-        function submitAttendance() {
-            var name = document.getElementById('attendeeName').value.trim();
-            var comment = document.getElementById('attendeeComment').value.trim();
-            if (!name) {
-                showCustomAlert(
-                    isJapanese ? "入力エラー" : "Input Error",
-                    isJapanese ? "名前を入力してください。" : "Please enter your name.",
-                    false
-                );
-                return;
-            }
-            var answers = {};
-            var slots = document.querySelectorAll('#attendeeSlots .slot-row');
-            slots.forEach(function(row) {
-                var active = row.querySelector('.radio-group button[class*="active"]');
-                var safeKey = rowKey(row);
-                if (active && safeKey) {
-                    var btnClass = active.className;
-                    if (btnClass.indexOf('active-ok') !== -1) answers[safeKey] = 'ok';
-                    else if (btnClass.indexOf('active-maybe') !== -1) answers[safeKey] = 'maybe';
-                    else if (btnClass.indexOf('active-no') !== -1) answers[safeKey] = 'no';
-                }
-            });
-
-            var localZone = getLocalTimezone();
-            var respondentData = { name: name, comment: comment, timezone: localZone, answers: answers };
-
-            if (currentEventId && db) {
-                if (editingRespondentId) {
-                    db.ref('responses/' + currentEventId + '/' + editingRespondentId).set(respondentData);
-                    editingRespondentId = null;
-                } else {
-                    db.ref('responses/' + currentEventId).push(respondentData);
-                }
-            } else {
-                var id = editingRespondentId || ('local_' + Date.now());
-                respondents[id] = respondentData;
-                editingRespondentId = null;
-                updateBoard();
-            }
-
-            showCustomAlert(
-                isJapanese ? "成功" : "SUCCESS",
-                isJapanese ? "回答ありがとうございます、" + name + "さん！" : "Thank you, " + name + "!",
-                true
-            );
-            document.getElementById('attendeeName').value = '';
-            document.getElementById('attendeeComment').value = '';
-            var allBtns = document.querySelectorAll('#attendeeSlots .radio-group button');
-            for (var i = 0; i < allBtns.length; i++) {
-                allBtns[i].className = '';
-            }
-        }
-
-        function startEdit(id) {
-            var r = respondents[id];
-            if (!r) return;
-            editingRespondentId = id;
-            document.getElementById('attendeeName').value = r.name;
-            document.getElementById('attendeeComment').value = r.comment || '';
-            var slots = document.querySelectorAll('#attendeeSlots .slot-row');
-            slots.forEach(function(row) {
-                var safeKey = rowKey(row);
-                var val = safeKey && r.answers ? r.answers[safeKey] : null;
-                var buttons = row.querySelectorAll('.radio-group button');
-                for (var i = 0; i < buttons.length; i++) {
-                    buttons[i].className = '';
-                }
-                if (val === 'ok') buttons[0].className = 'active-ok';
-                else if (val === 'maybe') buttons[1].className = 'active-maybe';
-                else if (val === 'no') buttons[2].className = 'active-no';
-            });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // v2.0.2: 🌍 集計ボードを自分の時間で見る（この端末に記憶）
-        var boardLocal = false; try { boardLocal = localStorage.getItem('meridimeet_boardLocal') === '1'; } catch (e) {}
-        function boardZone(creatorZone) { return boardLocal ? getLocalTimezone() : (creatorZone || 'UTC'); }
-        function boardLabelText() {
-            if (!decodedEventData) return '';
-            return boardLocal ? ((isJapanese ? 'あなたの時間: ' : 'Your time: ') + getLocalTimezone()) : ((isJapanese ? '主催者時間: ' : 'Organizer time: ') + (decodedEventData.creatorZone || 'UTC'));
-        }
-        function toggleBoardZone() {
-            boardLocal = !boardLocal; try { localStorage.setItem('meridimeet_boardLocal', boardLocal ? '1' : '0'); } catch (e) {}
-            refreshBoardZoneUI(); updateBoard();
-        }
-        function refreshBoardZoneUI() {
-            var l = document.getElementById('boardTimezoneLabel'); if (l) l.textContent = boardLabelText();
-            var b = document.getElementById('zoneBtn'); if (b) b.textContent = boardLocal ? (isJapanese ? '🏠 主催者の時間で見る' : '🏠 Show organizer time') : (isJapanese ? '🌍 自分の時間で見る' : '🌍 Show my time');
-        }
-
-        // v2.0.2: 🔗 このページのリンクをもう一度コピー
-        function copyEventLink() {
-            var url = window.location.href.split('#')[0];
-            function done() { showCustomAlert(isJapanese ? "コピーしました" : "Copied", (isJapanese ? "このリンクを送ると、回答と集計ボードが開きます。<br>" : "Send this link to open the answer form and board.<br>") + '<span style="font-size:0.8rem;word-break:break-all;">' + escHTML(url) + '</span>', true); }
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function() { showCustomAlert(isJapanese ? "リンク" : "Link", escHTML(url), true); });
-            else showCustomAlert(isJapanese ? "リンク" : "Link", escHTML(url), true);
-        }
-
-        // v2.0.2: 📅 カレンダーに追加（.ics をその場で作る。サーバーは使わない）
-        var bestSlotUTC = null;
-        function icsEsc(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
-        function icsTime(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
-        var bestPlace = null;   // v2.3.0: 👑 の場所（同点ならいちばん上）
-        function downloadICS() {
-            if (!bestSlotUTC || !decodedEventData) return;
-            var mins = parseInt(document.getElementById('icsLen').value, 10) || 60;
-            var st = new Date(bestSlotUTC), en = new Date(st.getTime() + mins * 60000), url = window.location.href.split('#')[0];
-            var name = decodedEventData.name || 'MeridiMeet';
-            var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Meridi Brand//MeridiMeet 2.0.2//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-                'BEGIN:VEVENT', 'UID:' + icsTime(st) + '-' + Math.random().toString(36).slice(2, 10) + '@meridibrand.com', 'DTSTAMP:' + icsTime(new Date()),
-                'DTSTART:' + icsTime(st), 'DTEND:' + icsTime(en), 'SUMMARY:' + icsEsc(name)].concat(bestPlace ? ['LOCATION:' + icsEsc(bestPlace)] : []).concat([
-                'DESCRIPTION:' + icsEsc((decodedEventData.description ? decodedEventData.description + '\n\n' : '') + 'MeridiMeet: ' + url), 'URL:' + url,
-                'END:VEVENT', 'END:VCALENDAR']);
-            var blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
-            var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'meridimeet.ics';
-            document.body.appendChild(a); a.click(); setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-            showCustomAlert(isJapanese ? "カレンダー" : "Calendar", (isJapanese ? "meridimeet.ics を保存しました。開くと予定に追加できます。<br>（海外の人のカレンダーでは、自動で現地時間になります）" : "Saved meridimeet.ics. Open it to add the event.<br>(It shows in each person's own time zone.)") + '<br><br><span style="font-size:0.8rem;color:#888;">☕ ' + (isJapanese ? '役に立ったら' : 'Found it useful?') + ' <a href="https://buymeacoffee.com/meridius" target="_blank" style="color:#a3e635;">Buy Me a Coffee</a></span>', true);
-        }
-
-        // v2.0.2: ⌨️ キーボードで回答（⭕🔺✖️ の行で 1 / 2 / 3、↑↓ で行を移動）
-        document.addEventListener('keydown', function(e) {
-            var t = e.target, tag = t && t.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-            var rows = document.querySelectorAll('#attendeeSlots .slot-row'); if (!rows.length) return;
-            var cur = document.querySelector('#attendeeSlots .slot-row.kb-focus'), idx = cur ? Array.prototype.indexOf.call(rows, cur) : -1;
-            function focus(i) { rows.forEach(function(r) { r.classList.remove('kb-focus'); }); if (rows[i]) { rows[i].classList.add('kb-focus'); rows[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
-            var k = e.key;
-            if (k === '1' || k === '2' || k === '3') {
-                if (idx < 0) idx = 0;
-                var b = rows[idx].querySelectorAll('.radio-group button')[+k - 1]; if (b) b.click();
-                focus(Math.min(rows.length - 1, idx + 1)); e.preventDefault();
-            } else if (k === 'ArrowDown') { focus(Math.min(rows.length - 1, idx + 1)); e.preventDefault(); }
-            else if (k === 'ArrowUp') { focus(Math.max(0, idx - 1)); e.preventDefault(); }
-        });
-
-        // v2.1.1: ⌨️ 名前の欄で Enter → 1段目の時間枠へ（変換中の Enter では動かない。スマホではキーボードを閉じるだけ）
-        (function () {
-            var nm = document.getElementById('attendeeName'); if (!nm) return;
-            nm.addEventListener('keydown', function (e) {
-                if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
-                e.preventDefault();
-                nm.blur();
-                if (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) return;
-                var rows = document.querySelectorAll('#attendeeSlots .slot-row'); if (!rows.length) return;
-                rows.forEach(function (r) { r.classList.remove('kb-focus'); });
-                rows[0].classList.add('kb-focus');
-                rows[0].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            });
-        })();
-
-        // v2.0.2: 時間枠を時刻順に（前に作られた予定も、開いたときに並べ直す。回答は時刻で記録されているのでずれない）
-        function sortSlots(d) { if (d && d.timestamps && d.timestamps.sort) d.timestamps.sort(function(a, b) { return a.utc < b.utc ? -1 : a.utc > b.utc ? 1 : 0; }); }
-        function escHTML(s) { var d = document.createElement('div'); d.textContent = (s == null ? '' : String(s)); return d.innerHTML; }
-
-        function updateBoard() {
-            if (!decodedEventData) return;
-            var table = document.getElementById('summaryTable');
-            var keys = Object.keys(respondents);
-            document.getElementById('respondentCount').textContent = keys.length + (isJapanese ? ' 人が回答中' : ' respondent(s)');
-            var creatorZone = decodedEventData.creatorZone || 'UTC';
-            var headerRow = '<tr><th style="text-align:left;">時間枠</th>';
-            keys.forEach(function(k) {
-                var r = respondents[k];
-                headerRow += '<th>' + escHTML(r.name) + '<br><span style="font-size:0.65rem;color:#888;">(' + escHTML((r.timezone || '').replace(/.*\//, '')) + ')</span>';
-                if (r.comment) headerRow += '<br><span class="comment-text">💬 ' + escHTML(r.comment) + '</span>';
-                headerRow += '<br><span class="edit-link" onclick="startEdit(\'' + k + '\')">⚙️ ' + (isJapanese ? '編集' : 'Edit') + '</span>';
-                headerRow += '</th>';
-            });
-            headerRow += '</tr>';
-
-            var bestScore = -1;
-            var bestIdx = -1;
-            var rows = '';
-            decodedEventData.timestamps.forEach(function(ts, idx) {
-                var utcDate = new Date(ts.utc);
-                var label = utcDate.toLocaleString('en-US', {
-                    timeZone: boardZone(creatorZone),
-                    weekday: 'short', month: 'short', day: 'numeric',
-                    hour: '2-digit', minute: '2-digit', hour12: false
-                });
-                var score = 0, nOk = 0, nMaybe = 0;
-                var cells = '';
-                keys.forEach(function(k) {
-                    var safeKey = ts.utc.replace(/\./g, '-');
-                    var val = respondents[k].answers[safeKey] || '-';
-                    var cellClass = '';
-                    var display = val;
-                    if (val === 'ok') { cellClass = 'cell-ok'; display = '⭕'; score += 2; nOk++; }
-                    else if (val === 'maybe') { cellClass = 'cell-maybe'; display = '🔺'; score += 1; nMaybe++; }
-                    else if (val === 'no') { cellClass = 'cell-no'; display = '✖️'; }
-                    cells += '<td class="' + cellClass + '">' + display + '</td>';
-                });
-                if (score > bestScore) { bestScore = score; bestIdx = idx; }
-                rows += '<tr data-idx="' + idx + '" data-score="' + score + '"><td class="slot-axis">' + label + (keys.length ? '<span class="slot-count">⭕ ' + nOk + (isJapanese ? '人' : '') + ' · 🔺 ' + nMaybe + (isJapanese ? '人' : '') + '</span>' : '') + '</td>' + cells + '</tr>';
-            });
-
-            // v2.3.0: 📍 場所の行（⭕=2・🔺=1 で数えて、いちばん多い場所に 👑）
-            var pl = eventPlaces(), pBest = -1, pRows = '';
-            if (pl.length) {
-                pRows += '<tr class="place-sep"><td colspan="' + (keys.length + 1) + '">📍 ' + (isJapanese ? '場所' : 'Places') + '</td></tr>';
-                pl.forEach(function (p, pi) {
-                    var score = 0, nOk = 0, nMaybe = 0, cells = '';
-                    keys.forEach(function (k) {
-                        var val = (respondents[k].answers || {})['place_' + pi] || '-', cls = '', d = val;
-                        if (val === 'ok') { cls = 'cell-ok'; d = '⭕'; score += 2; nOk++; }
-                        else if (val === 'maybe') { cls = 'cell-maybe'; d = '🔺'; score += 1; nMaybe++; }
-                        else if (val === 'no') { cls = 'cell-no'; d = '✖️'; }
-                        cells += '<td class="' + cls + '">' + d + '</td>';
-                    });
-                    if (score > pBest) pBest = score;
-                    pRows += '<tr data-pidx="' + pi + '" data-score="' + score + '"><td class="slot-axis">📍 ' + escHTML(p) + (keys.length ? '<span class="slot-count">⭕ ' + nOk + (isJapanese ? '人' : '') + ' · 🔺 ' + nMaybe + (isJapanese ? '人' : '') + '</span>' : '') + '</td>' + cells + '</tr>';
-                });
-            }
-            if (pl.length) {
-                // v2.3.0: 時間と場所をそれぞれ枠で囲む（あいだに少しすき間）
-                var cs = keys.length + 1;
-                table.innerHTML = '<thead>' + headerRow + '</thead>' +
-                    '<tbody class="grp"><tr class="place-sep"><td colspan="' + cs + '">🕒 ' + (isJapanese ? '時間' : 'Times') + '</td></tr>' + rows + '</tbody>' +
-                    '<tbody class="grp-gap"><tr><td colspan="' + cs + '"></td></tr></tbody>' +
-                    '<tbody class="grp">' + pRows + '</tbody>';
-            } else table.innerHTML = headerRow + rows;
-            bestPlace = null;
-            if (pl.length && pBest > 0 && keys.length > 0) {
-                table.querySelectorAll('tr[data-pidx]').forEach(function (tr) {
-                    if (parseInt(tr.getAttribute('data-score')) === pBest) { tr.classList.add('row-best'); if (bestPlace === null) bestPlace = pl[+tr.getAttribute('data-pidx')]; }
-                });
-            }
-            if (bestScore > 0 && keys.length > 0) {
-    var allRows = table.querySelectorAll('tr[data-idx]');
-    for (var r = 0; r < allRows.length; r++) {
-        if (parseInt(allRows[r].getAttribute('data-score')) === bestScore) {
-            allRows[r].classList.add('row-best');
-        }
-    }
-}
-            // v2.0.2: 👑 BEST の時間を 📅 カレンダーへ（同点はいちばん早い時間）
-            var icsBox = document.getElementById('icsBox');
-            if (icsBox) {
-                if (bestScore > 0 && keys.length > 0) {
-                    var bt = null;
-                    decodedEventData.timestamps.forEach(function(ts, idx) { if (!bt) { var row = table.querySelector('tr[data-idx="' + idx + '"]'); if (row && row.classList.contains('row-best')) bt = ts; } });
-                    bestSlotUTC = bt ? bt.utc : null;
-                    icsBox.style.display = bestSlotUTC ? 'block' : 'none';
-                } else { icsBox.style.display = 'none'; bestSlotUTC = null; }
-            }
-        }
-
-        renderCalendar();
-    </script>
-
-<div class="changelog-overlay" id="changelogOverlay" onclick="if(event.target===this)this.classList.remove('active');">
-  <div class="changelog-box" style="position:relative;">
-    <button class="changelog-close" onclick="document.getElementById('changelogOverlay').classList.remove('active');">&times;</button>
-    <h2>📜 CHANGELOG</h2>
-    <h3>📍 v2.3.0 — 2026-12-24</h3>
-    <ul>
-      <li>New: 📍 place candidates (optional, up to 5). Everyone answers ⭕🔺✖️ for each place, just like times — e.g. "Yokohama is hard, but Kawasaki is fine" / 📍 場所の候補（なくてもOK・5つまで）。場所ごとにも ⭕🔺✖️ で答えられる（例：横浜は難しいけど、川崎なら大丈夫）</li>
-      <li>New: the board shows a 📍 Places part, and the best place gets 👑. "Add to calendar" puts the 👑 place in the location / 集計ボードに 📍 場所。いちばん多い場所に 👑。カレンダーに追加すると場所にも入る</li>
-      <li>Changed: when places are added, 🕒 Times and 📍 Places each get their own frame on the answer screen and the board / 場所があるときは、答える画面と集計ボードで「🕒 時間」「📍 場所」をそれぞれ枠で囲む</li>
-      <li>If the organizer adds no places, nothing changes. Places are optional for everyone / 主催者が場所を入れなければ、今までとまったく同じ。答える人も場所は答えなくてOK</li>
-      <li>Changed: a friendlier message if saving fails ("Could not save — please try again") / 保存できなかったときのお知らせを、やさしい日英の文に</li>
-    </ul>
-    <hr>
-    <h3>🃏 v2.2.0 — 2026-12-21</h3>
-    <ul>
-      <li>New: "Play Casino 21 together" link under the board (next to the tournament link). It just opens Casino 21 — the host makes a room there and sends the QR or link. No names are passed from MeridiMeet / 集計ボードの下に「🃏 カジノ21 でみんなで遊ぶ」。カジノ21 を開くだけ（部屋はカジノ21 で親が作って、QR かリンクを送る）。Meet から名前などは渡さない</li>
-      <li>Changed: the MeridiPlay links are easier to tap (48 px) / MeridiPlay へのリンクを押しやすく（48px）</li>
-      <li>Fixed: if the same time was left in more than one time box (e.g. two 00:00), it now appears only once / 時間の欄に同じ時刻が残っていても（例：00:00 が2つ）、1つにまとめる</li>
-      <li>Changed: time slots start with just one (20:00). Press ＋ to add more — each new one starts 1 hour after the last. ✕ appears when there are two or more / 時間の欄は最初は1つ（20:00）。「＋」で足すと、いちばん下の時間の1時間あとが入る。2つ以上のときだけ ✕</li>
-    </ul>
-    <hr>
-    <h3>⌨️ v2.1.1 — 2026-12-11</h3>
-    <ul>
-      <li>New: press Enter in the name box to jump to the first time slot, then answer with 1 · 2 · 3 — no mouse needed / 名前の欄で Enter を押すと1段目の時間枠へ。そのまま 1・2・3 で答えられる（マウスいらず）</li>
-      <li>Note: Enter while converting Japanese text (IME) does nothing, so you can finish typing your name / 日本語の変換中の Enter では動かない</li>
-      <li>Note: on phones, Enter just closes the keyboard / スマホではキーボードを閉じるだけ</li>
-    </ul>
-    <hr>
-    <h3>🎨 v2.1.0 — 2026-12-11</h3>
-    <ul>
-      <li>New: 6 shared Meridi themes — Light: ☀️ Clear Sky · 🍵 Gentle · 🌿 Fresh Green / Dark: 🌙 Starlight · 🌇 Dusk · ✨ Firefly / Meridi 共通の6テーマ（明るい＝☀️ 快晴・🍵 やさしい・🌿 新緑／暗い＝🌙 星あかり・🌇 夕暮れ・✨ 蛍火）</li>
-      <li>New: 🎨 Theme button (top right) opens a small 3×2 picker; your choice is shared with other Meridi tools on this device / 右上の 🎨 ボタンで3×2の窓。選んだテーマは、この端末のほかの Meridi の道具とも共通</li>
-      <li>New: keyboard friendly — arrow keys to choose, Esc to close / 矢印キーで選んで、Esc で閉じる</li>
-      <li>Changed: colors now change smoothly; buttons are 48 px or larger / 色がふわっと切り替わる。ボタンは 48px 以上</li>
-      <li>Changed: the old Light/Dark choice carries over (Light → 🌿 Fresh Green, Dark → ✨ Firefly). First-time visitors see ✨ Firefly, the familiar look / 前の「ライト／ダーク」はそのまま引き継ぎ（ライト→🌿 新緑、ダーク→✨ 蛍火）。初めての人は今までに近い ✨ 蛍火</li>
-    </ul>
-    <hr>
-    <h3>☕ v2.0.3 — 2026-11-24</h3>
-    <ul>
-      <li>Changed: after your link is created, the message now stays 2 s (was 3 s) before opening the board / リンクを作ったあとのお知らせを 3 秒 → 2 秒に</li>
-      <li>Changed: press OK to go to the board right away — no more waiting / OK を押すと、待たずにすぐ集計ボードへ</li>
-    </ul>
-    <h3>🏆 v2.0.2 — 2026-11-24</h3>
-    <ul>
-      <li>New: open with <code>?title=</code> and <code>?desc=</code> to pre-fill the event name and description (e.g. from a tournament bracket) / リンクでイベント名と説明を入れた状態で開けるように</li>
-      <li>New: 🏆 "Make a tournament bracket" link under the board (MeridiPlay) / 集計ボードの下に大会の組み合わせ作りへの入り口</li>
-      <li>New: a small ☕ thank-you note after your link is created; the message now stays 3 s (was 1.5 s) before opening the board / リンクを作り終えたときに小さく ☕、お知らせを 1.5 秒→3 秒表示</li>
-      <li>New: ☀️ Light mode for everyday use (button at top right; remembered on this device. green dark stays the default) / ふだん使い向けのライト表示（右上のボタン、この端末に記憶。最初はこれまでどおりダーク）</li>
-      <li>Changed: time slots are now listed in time order, for everyone and in every time zone (older events are re-sorted when opened; answers stay matched) / 時間枠を時刻順に並べる（前に作った予定も開いたときに並べ直し、回答はずれない）</li>
-      <li>New: 🔗 "Copy link" on the board, to share the event again later / 集計ボードからリンクをもう一度コピー</li>
-      <li>New: 👑 head count on each time slot (⭕ 3 · 🔺 1) / 時間枠ごとに ⭕ と 🔺 の人数</li>
-      <li>New: 🌍 "Show my time" switches the board between the organizer's time and your own (remembered) / 集計ボードを主催者の時間⇔自分の時間に切り替え（端末に記憶）</li>
-      <li>New: 📅 "Add to calendar" for the 👑 BEST slot — makes a small .ics file on the spot (no server). Pick the length (30 min–3 h). Opens in each person's own time zone / BEST の時間を .ics でカレンダーへ（その場で作る・長さを選べる・海外では現地時間に）</li>
-      <li>New: ⌨️ answer with the keyboard: 1 ⭕ · 2 🔺 · 3 ✖️, ↑↓ to move (on computers) / パソコンでは 1・2・3 キーで回答、↑↓ で移動</li>
-      <li>Changed: 📱 bigger ⭕🔺✖️ buttons and full-width tools on phones / スマホで ⭕🔺✖️ を大きく、ボタンを横いっぱいに</li>
-      <li>Fixed: names and comments are now shown as plain text, so typed symbols such as &lt; &gt; can't break the board / 名前・コメントに記号を入れても表が崩れないように</li>
-    </ul>
-    <hr>
-    <h3>🔧 v2.0.1 — 2026-11-09</h3>
-    <ul>
-      <li>Fixed footer links (MeridiLingo / MeridiSync / Support)</li>
-      <li>Added link to the official site</li>
-    </ul>
-    <hr>
-    <h3>🔥 v2.0.0 — 2026-11-01</h3>
-    <ul>
-      <li>Firebase Realtime Database integration</li>
-      <li>Live response sync across all participants</li>
-      <li>Short URL sharing (?id=xxx)</li>
-      <li>Tied scores show multiple 👑</li>
-      <li>Category selection with custom option</li>
-    </ul>
-    <hr>
-    <h3>🌱 v1.0.0 — 2026-09-10</h3>
-    <ul>
-      <li>Initial release (URL-encoded data sharing)</li>
-      <li>Cross-timezone scheduling</li>
-      <li>○△✕ response system with 👑 best time</li>
-    </ul>
   </div>
-</div>
+</header>
+<main>
+  <nav class="tabs">
+    <button class="tab active" data-mode="pod" data-i18n="tabPod"></button>
+    <button class="tab" data-mode="group" data-i18n="tabGroup"></button>
+    <button class="tab" data-mode="league" data-i18n="tabLeague"></button>
+    <button class="tab" data-mode="bracket" data-i18n="tabBracket"></button>
+    <button class="tab guideBtn" id="guideBtn" data-i18n="guideBtn"></button>
+  </nav>
+  <section class="card guide" id="guide" hidden>
+    <h3 data-i18n="gdT"></h3>
+    <div class="gdList" id="gdList"></div>
+    <p class="hint" data-i18n="gdNote"></p>
+  </section>
 
-    <script data-goatcounter="https://meridibrand.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <section class="card">
+    <label class="l" data-i18n="nameLabel"></label>
+    <div class="row" style="margin-top:8px">
+      <input class="name" id="nameInput" placeholder="e.g. Taro, Hanako, ...">
+      <button id="addBtn" data-i18n="add"></button>
+      <button id="clearNames" data-i18n="clearAll"></button>
+    </div>
+    <div class="tags" id="tags"></div>
+    <div class="row small">
+      <span class="hint" id="nameCount"></span>
+      <span class="hint" data-i18n="sample"></span>
+      <button data-sample="4">4</button><button data-sample="7">7</button><button data-sample="8">8</button>
+      <button data-sample="9">9</button><button data-sample="10">10</button><button data-sample="12">12</button>
+      <button data-sample="16">16</button><button data-sample="24">24</button><button data-sample="32">32</button>
+    </div>
+    <div class="hint" style="margin-top:6px" data-i18n="seedHint"></div>
+  </section>
 
+  <!-- ===== POD ===== -->
+  <section id="podMode" class="card">
+    <div class="row">
+      <label class="l" data-i18n="teamCount"></label>
+      <select id="teamCount">
+        <option>2</option><option>3</option><option selected>4</option><option>5</option>
+        <option>6</option><option>7</option><option>8</option>
+      </select>
+      <button class="big" id="podGo"></button>
+      <button id="podReset" data-i18n="reset"></button>
+      <button id="toGroup" data-i18n="toGroup" disabled></button>
+    </div>
+    <div class="pods" id="pods"></div>
+    <p class="msg" id="podMsg"></p>
+  </section>
+
+  <!-- ===== GROUP LEAGUE ===== -->
+  <section id="groupMode" class="card" hidden>
+    <details class="setup" id="gSetup">
+      <summary data-i18n="gSetupT"></summary>
+      <div class="hint" data-i18n="gSetupHint" style="margin:8px 0"></div>
+      <textarea id="gText" rows="8"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="big" id="gMake" data-i18n="gMake"></button>
+        <label class="l" data-i18n="gAutoN"></label>
+        <select id="gAutoCount"><option value="1">1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select>
+        <button id="gAuto" data-i18n="gAuto"></button>
+      </div>
+    </details>
+    <div class="row">
+      <button class="big red" id="toBracket" data-i18n="toBracket"></button>
+      <button id="gClear" data-i18n="gClear"></button>
+      <label class="l" data-i18n="qualify"></label>
+      <select id="qualN"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select>
+      <label class="l" id="pairL" data-i18n="pairL" hidden></label>
+      <select id="pairStyle" hidden><option value="std" data-i18n="pairStd"></option><option value="near" data-i18n="pairNear"></option></select>
+    </div>
+    <p class="msg" id="gMsg"></p>
+    <p class="hint" id="pairPrev"></p>
+    <div class="hint" data-i18n="gHint"></div>
+    <div class="groups" id="groups"></div>
+  </section>
+
+  <!-- ===== LEAGUE (v14) ===== -->
+  <section id="leagueMode" class="card" hidden>
+    <div class="row">
+      <button class="big" id="lgMake" data-i18n="lgMake"></button>
+      <label class="l" data-i18n="lgLegs"></label>
+      <select id="lgLegs"><option value="1" data-i18n="lgLeg1"></option><option value="2" data-i18n="lgLeg2"></option></select>
+      <label class="l" data-i18n="lgTie"></label>
+      <select id="lgTie"><option value="gd" data-i18n="lgTieGD"></option><option value="h2h" data-i18n="lgTieH2H"></option></select>
+    </div>
+    <p class="hint" data-i18n="lgHint"></p>
+    <p class="msg" id="lgMsg"></p>
+    <div class="grp" id="lgBox" hidden>
+      <h3><span data-i18n="lgTitle"></span> <small id="lgProg"></small></h3>
+      <div class="scroll"><table class="mx" id="lgMx"></table></div>
+      <table class="st" id="lgSt"></table>
+    </div>
+    <div class="podium" id="lgPodium" hidden></div>
+    <div class="row" id="lgTools" hidden>
+      <button id="lgCsv" data-i18n="lgCsv"></button>
+      <button id="lgClear" data-i18n="gClear"></button>
+      <span class="sep"></span>
+      <button class="big red" id="lgToBracket" data-i18n="lgToBracket"></button>
+      <label class="l" data-i18n="qualify"></label>
+      <select id="lgQual"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select>
+      <label class="l" id="lgPairL" data-i18n="pairL" hidden></label>
+      <select id="lgPair" hidden><option value="std" data-i18n="pairStd"></option><option value="near" data-i18n="pairNear"></option></select>
+    </div>
+    <p class="hint" id="lgPrev"></p>
+  </section>
+
+  <!-- ===== BRACKET ===== -->
+  <section id="bracketMode" class="card" hidden>
+    <div class="row">
+      <button class="big" id="genBtn" data-i18n="gen"></button>
+      <button id="undoBtn" data-i18n="undo"></button>
+      <button id="clearBtn" data-i18n="clearRes"></button>
+      <button id="editBtn" data-i18n="edit"></button>
+      <label class="l" data-i18n="layout"></label>
+      <select id="layoutSel">
+        <option value="auto" data-i18n="layAuto"></option>
+        <option value="single" data-i18n="laySingle"></option>
+        <option value="split" data-i18n="laySplit"></option>
+      </select>
+    </div>
+    <p class="msg" id="bInfo"></p>
+    <div class="hint" data-i18n="bHint"></div>
+    <div class="stage"><svg id="bracket" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="podium" class="podium">
+      <div class="banner">🏆 CHAMPION<span id="champName"></span></div>
+      <div class="steps">
+        <div class="step s2"><div class="pname" id="p2"></div><div class="bar">🥈<b>2</b></div></div>
+        <div class="step s1"><div class="pname" id="p1"></div><div class="bar">🥇<b>1</b></div></div>
+        <div class="step s3" id="step3"><div class="pname" id="p3"></div><div class="bar">🥉<b>3</b></div></div>
+      </div>
+    </div>
+    <div class="meetBox" id="meetBox" hidden>
+      <h3 data-i18n="mtT"></h3>
+      <p class="hint" data-i18n="mtHint"></p>
+      <div class="meetList" id="meetList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+/* ================= I18N ================= */
+const DICT = {
+  ja: {
+    tabPod:'🏆 ポッド式', tabGroup:'📋 予選リーグ', tabBracket:'⚔️ トーナメント',
+    tabLeague:'⚽ リーグ戦', guideBtn:'🔰 使い方',
+    thBtn:'🎨 テーマ', thL:'☀ 明るい', thD:'🌙 暗い', th_kaisei:'☀️ 快晴', th_yasashii:'🍵 やさしい', th_shinryoku:'🌿 新緑', th_hoshi:'🌙 星あかり', th_yugure:'🌇 夕暮れ', th_hotaru:'✨ 蛍火',
+    mtT:'📅 試合の日時を決める', mtHint:'対戦が決まった試合から、MeridiMeet で日時の候補を出せます（渡すのは回戦とチーム名だけ）。🃏 はカジノ21 を開くだけです。部屋を作って QR かリンクを送り、勝ち上がりはこの表に手で入れてください。🕒 に予定の時刻を入れると、トーナメント表にも出ます。', mtGo:'📅 時間を決める', mtVs:'vs', mtDesc:'MeridiPlay トーナメント', mtDone:'結果あり', mtTime:'予定の時刻', mtAt:'予定', mtWait:'対戦待ち', mtDonePK:'結果あり（PK）', winOf:x=>`${x}の勝者`, mtC21:'🃏 この試合をカジノ21 で', mtC21s:'カジノ21 が開きます。部屋を作って、QR かリンクを相手に送ってね。勝ち上がりはこの表に手で入れてください',
+    gdT:'🔰 こんなときは、このタブ', gdNote:'どのタブも、名前はいちばん上の欄で共通です。記録はこの端末の中だけ。広告なし・登録なし。', gdGo:'開く →',
+    gd1:'🎲 チームを公平に分けたい', gd1s:'くじ引きのように名前をシャッフルして、チームに分けます', gd2:'⚽ 全員と戦って順位を決めたい', gd2s:'総当たり（1回 or ホーム＆アウェー）。🥇🥈🥉 の最終順位、上位でプレーオフも', gd3:'🌍 グループで予選 → 決勝トーナメント', gd3s:'W杯のように、各組の上位が勝ち上がります', gd4:'⚔️ すぐに勝ち抜き戦', gd4s:'名前からトーナメント表を作ります（☆ でシード）', gd5:'📅 試合の日時を決めたい', gd5s:'海外の人とも時差なしで（MeridiMeet）',
+    lgMake:'⚽ この名前でリーグ戦を始める', lgLegs:'対戦', lgLeg1:'1回ずつ（総当たり）', lgLeg2:'2回ずつ（ホーム＆アウェー）', lgTie:'同じ勝点なら', lgTieGD:'得失点差 → 総得点 → 直接対決', lgTieH2H:'直接対決 → 得失点差 → 総得点',
+    lgHint:'いちばん上の名前で、グループなしの総当たり戦を作ります。マスに「自分 - 相手」のスコアを入れると、順位表が自動で更新（勝3・分1・敗0）。ホーム＆アウェーでは、行のチームがホームです。',
+    lgTitle:'⚽ LEAGUE', lgNoTeams:'名前を 2 つ以上入れてから「⚽ この名前でリーグ戦を始める」を押してください。', lgConfirm:'今のリーグ戦の結果は消えます。新しく作りますか？', lgNeedDone:'まだ入っていない試合があります。今の順位で進めますか？',
+    lgCsv:'📄 順位表を CSV で保存', lgToBracket:'🏆 上位でプレーオフ（トーナメントへ）', lgFinal:'🏆 最終順位', lgNow:'📊 今の順位（全試合が終わると 🥇🥈🥉）', home:'ホーム', away:'アウェー', ptsU:'勝点',
+    
+    nameLabel:'👤 名前 / チーム名（Enter で追加・カンマ区切りで一括追加）', add:'＋ 追加', clearAll:'全削除', sample:'｜サンプル:',
+    seedHint:'☆ をクリック → シード指定（★1, ★2… の順。トーナメントで不戦勝を優先で受けます）', count:n=>`${n} 件`,
+    teamCount:'チーム数', shuffle:'▶ SHUFFLE', stop:'■ STOP', reset:'↺ RESET', toGroup:'📋 このポッドで予選リーグ',
+    pod:'POD', need2:'2 件以上入力してください', spinning:'シャッフル中… STOP を押してください', podDone:'チーム分け完了！ → 「予選リーグ」で総当たり戦へ',
+    group:'GROUP', toBracket:'🏆 上位をトーナメントへ', gClear:'↺ スコアクリア', qualify:'通過人数',
+    gHint:'各マスに「自分 - 相手」のスコアを入力 → ○●△ と順位表が自動更新（勝3・分1・敗0／同点は得失点差→総得点）',
+    noGroup:'まだ予選グループがありません。上の「✏️ グループを直接作る」から作るか、ポッド式で SHUFFLE → 「このポッドで予選リーグ」を押してください。',
+    gSetupT:'✏️ グループを直接作る（ポッド式を飛ばす）', gSetupHint:'1行に1チーム。グループの間は空行で区切ります。「A: 名前」のように先頭にグループ名を書いてもOK。', gMake:'📋 このグループで始める', gAutoN:'グループ数', gAuto:'🔀 名前リストから自動で分ける',
+    gNeed:'各グループに2チーム以上入れてください', gConfirm:'今の予選リーグの結果は消えます。新しく作りますか？',
+    gProg:(d,t)=>`消化 ${d}/${t} 試合`, gAll:(d,t)=>`全 ${t} 試合中 ${d} 試合 終了`,
+    notDone:n=>`未入力の試合が ${n} 試合あります。現時点の順位でトーナメントを作りますか？`,
+    pairL:'組み合わせ', pairStd:'上位 vs 下位（3位-6位・4位-5位）', pairNear:'近い順位（3位-5位・4位-6位）', prev:'🏆 組み合わせ：', bye:'シード', vs:' vs ', winOf:(a,b)=>`(${a}-${b} の勝者)`, rkN:k=>`${k}位`, onlyMulti:'（グループが2つ以上のときは、各組の上位を交互に並べます）',
+    rk:'順位', tm:'チーム', P:'試', W:'勝', D:'分', L:'敗', GF:'得', GA:'失', GD:'差', Pts:'勝点',
+    gen:'⚡ 抽選＆生成', undo:'↶ 1つ戻す', clearRes:'↺ 結果リセット', edit:'✎ 配置編集', layout:'表示',
+    layAuto:'自動（9チーム以上で左右）', laySingle:'片側', laySplit:'左右（W杯式）',
+    bHint:'チーム名クリック → 勝ち上がり（赤線）／右クリック → 最後の勝ちを取り消し／スコア入力 → 自動で勝敗（同点なら ( ) に PK のスコア、またはチーム名クリックで勝者を指定）',
+    max64:'最大 64 チームまでです',
+    final:'決勝', semi:'準決勝', qf:'準々決勝', playin:'予選', rnd:r=>`${r}回戦`, champ:'優 勝', third:'🥉 3位決定戦', thirdT:'3位決定戦',
+    sfL1:'準決勝① 敗者', sfL2:'準決勝② 敗者', wait3:'3位決定戦 待ち',
+    head:(n,s)=>`${n} チーム ／ ${s} 枠`, byes:b=>` ／ 不戦勝 ${b}（シード対角分散）`, pin:c=>` ／ 予選 ${c} 試合`, fromG:' ／ 予選リーグ上位から生成（同組は決勝まで当たりにくい配置）',
+    editing:'✎ 配置編集中：入れ替えたい 2 チームを順にクリック（結果はリセットされます）', allDone:'🏆 全試合終了！', left:n=>`残り ${n} 試合`
+  },
+  en: {
+    tabPod:'🏆 Pods', tabGroup:'📋 Group Stage', tabBracket:'⚔️ Tournament',
+    tabLeague:'⚽ League', guideBtn:'🔰 Guide',
+    thBtn:'🎨 Theme', thL:'☀ Light', thD:'🌙 Dark', th_kaisei:'☀️ Clear Sky', th_yasashii:'🍵 Gentle', th_shinryoku:'🌿 Fresh Green', th_hoshi:'🌙 Starlight', th_yugure:'🌇 Dusk', th_hotaru:'✨ Firefly',
+    mtT:'📅 Pick a time for each match', mtHint:'Once both sides of a match are known, open MeridiMeet to find a time (only the round and team names are passed). 🃏 just opens Casino 21 — make a room, send the QR or link, and enter the winner here by hand. Set a 🕒 planned time and it shows on the bracket.', mtGo:'📅 Pick a time', mtVs:'vs', mtDesc:'MeridiPlay Tournament', mtDone:'played', mtTime:'Planned time', mtAt:'at', mtWait:'TBD', mtDonePK:'played (PK)', winOf:x=>`Winner of ${x}`, mtC21:'🃏 Play this match in Casino 21', mtC21s:'Opens Casino 21. Make a room and send the QR or link. Enter the winner in this bracket by hand',
+    gdT:'🔰 Which tab do I need?', gdNote:'All tabs share the names at the top. Saved only on this device. No ads, no sign-up.', gdGo:'Open →',
+    gd1:'🎲 Split people into fair teams', gd1s:'Shuffle names like a lottery and split them into teams', gd2:'⚽ Everyone plays everyone, then rank', gd2s:'Round-robin (single or home & away). 🥇🥈🥉 final table, playoffs for the top teams', gd3:'🌍 Group stage → knockout', gd3s:'Like the World Cup: top teams from each group go through', gd4:'⚔️ Straight knockout', gd4s:'Build a bracket from the names (☆ for seeds)', gd5:'📅 Pick a match time', gd5s:'Across time zones (MeridiMeet)',
+    lgMake:'⚽ Start a league with these names', lgLegs:'Matches', lgLeg1:'Once each (round-robin)', lgLeg2:'Twice each (home & away)', lgTie:'If points are level', lgTieGD:'Goal diff → goals → head-to-head', lgTieH2H:'Head-to-head → goal diff → goals',
+    lgHint:'Uses the names at the top to make one round-robin with no groups. Type "own - opponent" scores; the table updates itself (W 3 · D 1 · L 0). In home & away, the row team is at home.',
+    lgTitle:'⚽ LEAGUE', lgNoTeams:'Add at least 2 names, then press "⚽ Start a league with these names".', lgConfirm:'This clears the current league results. Start a new one?', lgNeedDone:'Some matches have no score yet. Continue with the current table?',
+    lgCsv:'📄 Save table as CSV', lgToBracket:'🏆 Playoffs for the top teams', lgFinal:'🏆 Final standings', lgNow:'📊 Current table (🥇🥈🥉 when all matches are done)', home:'Home', away:'Away', ptsU:'pts',
+    
+    nameLabel:'👤 Names / Teams (Enter to add, comma-separated for bulk)', add:'＋ Add', clearAll:'Clear all', sample:'| Samples:',
+    seedHint:'Click ☆ to set seeds (★1, ★2… in order). Seeds get byes first in the tournament.', count:n=>`${n} entries`,
+    teamCount:'Teams', shuffle:'▶ SHUFFLE', stop:'■ STOP', reset:'↺ RESET', toGroup:'📋 Start Group Stage',
+    pod:'POD', need2:'Please enter at least 2 names', spinning:'Shuffling… press STOP', podDone:'Teams ready! → Go to "Group Stage" for round-robin',
+    group:'GROUP', toBracket:'🏆 Send top teams to Tournament', gClear:'↺ Clear scores', qualify:'Qualifiers',
+    gHint:'Enter "own - opponent" score in each cell → ○●△ and standings update automatically (W3 D1 L0 / tiebreak: GD → GF)',
+    noGroup:'No groups yet. Use "✏️ Set up groups directly" above, or shuffle in Pods mode and press "Start Group Stage".',
+    gSetupT:'✏️ Set up groups directly (skip Pods)', gSetupHint:'One team per line. Separate groups with a blank line. You can also prefix lines like "A: Name".', gMake:'📋 Start with these groups', gAutoN:'Groups', gAuto:'🔀 Split the name list automatically',
+    gNeed:'Each group needs at least 2 teams', gConfirm:'Current group results will be cleared. Create new groups?',
+    gProg:(d,t)=>`${d}/${t} played`, gAll:(d,t)=>`${d} of ${t} matches completed`,
+    notDone:n=>`${n} matches have no score yet. Build the tournament from current standings?`,
+    pairL:'Pairing', pairStd:'Top vs bottom (3-6 · 4-5)', pairNear:'Nearby ranks (3-5 · 4-6)', prev:'🏆 Bracket: ', bye:'bye', vs:' vs ', winOf:(a,b)=>`(winner ${a}-${b})`, rkN:k=>`#${k}`, onlyMulti:'(With 2+ groups, top teams from each group are mixed.)',
+    rk:'#', tm:'Team', P:'P', W:'W', D:'D', L:'L', GF:'GF', GA:'GA', GD:'GD', Pts:'Pts',
+    gen:'⚡ Draw & Build', undo:'↶ Undo', clearRes:'↺ Reset results', edit:'✎ Edit slots', layout:'Layout',
+    layAuto:'Auto (split at 9+)', laySingle:'Single side', laySplit:'Split (World Cup)',
+    bHint:'Click a team → advance (red line) / Right-click → undo its last win / Enter scores → winner auto-set (tie: enter the PK score in ( ), or click the winner)',
+    max64:'Maximum 64 teams',
+    final:'Final', semi:'Semi-final', qf:'Quarter-final', playin:'Play-in', rnd:r=>`Round ${r}`, champ:'CHAMPION', third:'🥉 3rd Place', thirdT:'3rd Place',
+    sfL1:'SF① loser', sfL2:'SF② loser', wait3:'Awaiting 3rd place',
+    head:(n,s)=>`${n} teams / ${s} slots`, byes:b=>` / ${b} byes (seeded, spread)`, pin:c=>` / ${c} play-in`, fromG:' / Built from group standings (same-group teams split apart)',
+    editing:'✎ Edit mode: click two teams to swap (results are reset)', allDone:'🏆 All matches finished!', left:n=>`${n} matches left`
+  }
+};
+const LSget = k => { try { return window.localStorage.getItem(k); } catch(e){ return null; } };
+const LSset = (k, v) => { try { window.localStorage.setItem(k, v); } catch(e){} };
+let LANG = LSget('meridiplay_lang') || 'ja';
+// v15: 🎨 共通の6テーマ。保存名は meridi_theme（Meet・Forecast などと共通）。前の meridiplay_theme（light/dark）は引き継ぐ
+const THS = ['kaisei','yasashii','shinryoku','hoshi','yugure','hotaru'];
+let THEME = LSget('meridi_theme');
+if (THS.indexOf(THEME) < 0){ const o = LSget('meridiplay_theme'); THEME = o === 'light' ? 'shinryoku' : 'hotaru'; }
+function paintTheme(){
+  document.body.classList.remove('light');
+  THS.forEach(n => document.body.classList.toggle('th-' + n, n === THEME && n !== 'hotaru'));
+}
+paintTheme();
+const T = (k, ...a) => { const v = DICT[LANG][k]; return typeof v === 'function' ? v(...a) : (v != null ? v : k); };
+
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function E(tag, attrs = {}, text){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function H(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function rand(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function shuffle(arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function seedOrder(n){ let a = [1]; while (a.length < n){ const m = a.length * 2; a = a.flatMap(s => [s, m + 1 - s]); } return a; }
+function short(s, max = 14){ let w = 0, out = ''; for (const ch of s){ w += /[\u0000-\u00ff]/.test(ch) ? 1 : 2; if (w > max) return out + '…'; out += ch; } return out; }
+const isNum = v => typeof v === 'number' && !isNaN(v);
+const L = i => String.fromCharCode(65 + i);
+
+/* ================= NAMES ================= */
+const S = { names: [], seeds: [] };
+try { const d = JSON.parse(localStorage.getItem('meridiplay_v11') || 'null'); if (d){ S.names = d.names || []; S.seeds = d.seeds || []; } } catch(e){}
+if (!S.names.length) S.names = 'ABCDEFGH'.split('').map(c => 'Team ' + c);
+const save = () => { try { localStorage.setItem('meridiplay_v11', JSON.stringify(S)); } catch(e){} };
+
+function renderTags(){
+  const c = $('#tags'); c.replaceChildren();
+  S.names.forEach((n, i) => {
+    const sd = S.seeds.indexOf(n);
+    const t = H('span', 'tag' + (sd >= 0 ? ' seed' : ''));
+    const star = H('span', 'star', sd >= 0 ? '★' + (sd + 1) : '☆'); star.onclick = () => toggleSeed(n);
+    const x = H('span', 'rm', '×'); x.onclick = () => removeName(i);
+    t.append(star, H('span', '', n), x); c.append(t);
+  });
+  $('#nameCount').textContent = T('count', S.names.length);
+}
+function addName(){
+  const inp = $('#nameInput');
+  inp.value.split(/[,、\n]/).map(s => s.trim()).filter(Boolean).forEach(n => { if (!S.names.includes(n)) S.names.push(n); });
+  inp.value = ''; save(); renderTags();
+}
+function removeName(i){ const n = S.names[i]; S.names.splice(i, 1); S.seeds = S.seeds.filter(s => s !== n); save(); renderTags(); }
+function toggleSeed(n){ S.seeds = S.seeds.includes(n) ? S.seeds.filter(s => s !== n) : S.seeds.concat(n); save(); renderTags(); }
+const sampleName = i => i < 26 ? 'Team ' + L(i) : 'Team ' + (i + 1);
+
+$('#addBtn').onclick = addName;
+$('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) addName(); });
+$('#clearNames').onclick = () => { S.names = []; S.seeds = []; save(); renderTags(); };
+$$('[data-sample]').forEach(b => b.onclick = () => {
+  S.names = Array.from({ length: +b.dataset.sample }, (_, i) => sampleName(i)); S.seeds = []; save(); renderTags();
+  if (mode === 'bracket') generate(); else if (mode === 'pod') podReset();
+});
+
+/* ================= MODE ================= */
+let mode = 'pod';
+function setMode(m){
+  mode = m;
+  $$('.tab').forEach(x => x.classList.toggle('active', x.dataset.mode === m));
+  $('#podMode').hidden = m !== 'pod';
+  $('#groupMode').hidden = m !== 'group';
+  $('#bracketMode').hidden = m !== 'bracket';
+  $('#leagueMode').hidden = m !== 'league';
+  if (m === 'group') renderGroups();
+  if (m === 'league') renderLeague();
+  if (m === 'bracket' && !B.root) generate();
+}
+$$('.tab').forEach(t => { if (t.dataset.mode) t.onclick = () => { $('#guide').hidden = true; setMode(t.dataset.mode); }; });
+
+/* ================= POD MODE ================= */
+const P = { timer: null, running: false, k: 4, per: 1, result: null };
+function podBuild(){
+  P.k = +$('#teamCount').value; P.per = Math.max(1, Math.ceil(S.names.length / P.k));
+  const box = $('#pods'); box.replaceChildren();
+  for (let t = 0; t < P.k; t++){
+    const pod = H('div', 'pod'); pod.append(H('h3', '', T('pod') + ' ' + L(t)));
+    for (let s = 0; s < P.per; s++){ const d = H('div', 'pslot', '—'); d.id = `ps-${t}-${s}`; pod.append(d); }
+    box.append(pod);
+  }
+}
+function podFill(list, settle){
+  for (let t = 0; t < P.k; t++) for (let s = 0; s < P.per; s++){
+    const el = document.getElementById(`ps-${t}-${s}`); const i = s * P.k + t; const v = list[i];
+    if (!settle){ el.textContent = v != null ? v : '—'; continue; }
+    setTimeout(() => {
+      el.classList.remove('spin'); el.textContent = v != null ? v : '—';
+      if (v != null){ el.classList.remove('done'); void el.offsetWidth; el.classList.add('done'); }
+    }, i * 70);
+  }
+}
+function podLabel(){ const b = $('#podGo'); b.textContent = P.running ? T('stop') : T('shuffle'); }
+function podGo(){
+  if (S.names.length < 2){ $('#podMsg').textContent = T('need2'); return; }
+  const btn = $('#podGo');
+  if (!P.running){
+    podBuild(); P.running = true; P.result = null;
+    podLabel(); btn.classList.add('stop'); $('#podReset').disabled = true; $('#toGroup').disabled = true;
+    $$('.pslot').forEach(s => s.classList.add('spin'));
+    $('#podMsg').textContent = T('spinning');
+    P.timer = setInterval(() => podFill(shuffle(S.names), false), 60);
+  } else {
+    clearInterval(P.timer); P.timer = null; P.running = false;
+    const list = shuffle(S.names);
+    podFill(list, true);
+    P.result = { k: P.k, per: P.per, list };
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.disabled = false; podLabel(); btn.classList.remove('stop');
+      $('#podReset').disabled = false; $('#toGroup').disabled = false; $('#podMsg').textContent = T('podDone');
+    }, list.length * 70 + 200);
+  }
+}
+function podReset(){
+  if (P.timer) clearInterval(P.timer); P.timer = null; P.running = false; P.result = null;
+  const b = $('#podGo'); b.classList.remove('stop'); b.disabled = false; podLabel();
+  $('#toGroup').disabled = true; $('#podReset').disabled = false;
+  podBuild(); $('#podMsg').textContent = '';
+}
+$('#podGo').onclick = podGo; $('#podReset').onclick = podReset; $('#teamCount').onchange = () => { if (!P.running) podReset(); };
+$('#toGroup').onclick = () => {
+  if (!P.result) return;
+  const { k, per, list } = P.result;
+  G.groups = [];
+  for (let t = 0; t < k; t++){
+    const teams = [];
+    for (let s = 0; s < per; s++){ const v = list[s * k + t]; if (v != null) teams.push(v); }
+    if (teams.length) G.groups.push({ teams });
+  }
+  G.res = G.groups.map(() => ({}));
+  saveG(); setMode('group');
+};
+
+/* ================= GROUP LEAGUE ================= */
+const G = { groups: [], res: [] };
+try { const d = JSON.parse(localStorage.getItem('meridiplay_groups') || 'null'); if (d){ G.groups = d.groups || []; G.res = d.res || []; } } catch(e){}
+const saveG = () => { try { localStorage.setItem('meridiplay_groups', JSON.stringify(G)); } catch(e){} };
+const pk = (i, j) => i < j ? `${i}-${j}` : `${j}-${i}`;
+function getSc(g, i, j){ const r = G.res[g][pk(i, j)]; return r ? [r[i], r[j]] : [null, null]; }
+
+function standings(g){
+  const teams = G.groups[g].teams;
+  const rows = teams.map((n, i) => ({ i, n, P:0, W:0, D:0, L:0, GF:0, GA:0, GD:0, Pts:0 }));
+  let done = 0, total = 0;
+  for (let i = 0; i < teams.length; i++) for (let j = i + 1; j < teams.length; j++){
+    total++;
+    const [a, b] = getSc(g, i, j);
+    if (!isNum(a) || !isNum(b)) continue;
+    done++;
+    const A = rows[i], Bq = rows[j];
+    A.P++; Bq.P++; A.GF += a; A.GA += b; Bq.GF += b; Bq.GA += a;
+    if (a > b){ A.W++; Bq.L++; A.Pts += 3; } else if (a < b){ Bq.W++; A.L++; Bq.Pts += 3; } else { A.D++; Bq.D++; A.Pts++; Bq.Pts++; }
+  }
+  rows.forEach(r => r.GD = r.GF - r.GA);
+  // 直接対決も加味（勝点→得失点差→総得点→直接対決→名前）
+  rows.sort((x, y) => y.Pts - x.Pts || y.GD - x.GD || y.GF - x.GF || h2h(g, y.i, x.i) || x.n.localeCompare(y.n));
+  return { rows, done, total };
+}
+function h2h(g, i, j){ const [a, b] = getSc(g, i, j); if (!isNum(a) || !isNum(b)) return 0; return Math.sign(a - b); }
+
+function renderGroups(){
+  const box = $('#groups'); box.replaceChildren();
+  if (G.groups.length && !$('#gText').value) $('#gText').value = groupsToText();
+  if (!G.groups.length) $('#gSetup').open = true;
+  if (!G.groups.length){ $('#gMsg').textContent = T('noGroup'); $('#toBracket').disabled = true; return; }
+  $('#toBracket').disabled = false;
+  G.groups.forEach((grp, g) => {
+    const card = H('div', 'grp'); card.style.animationDelay = (g * 0.08) + 's';
+    const h = H('h3', '', T('group') + ' ' + L(g)); h.append(H('small', '', '')); card.append(h);
+    const sc = H('div', 'scroll'); const tb = H('table', 'mx');
+    const hr = H('tr'); hr.append(H('td', 'corner'));
+    grp.teams.forEach(n => { const th = H('th', '', short(n, 12)); th.title = n; hr.append(th); });
+    tb.append(hr);
+    grp.teams.forEach((rn, i) => {
+      const tr = H('tr'); const th = H('th', 'rowh', short(rn, 12)); th.title = rn; tr.append(th);
+      grp.teams.forEach((cn, j) => {
+        if (i === j){ tr.append(H('td', 'diag')); return; }
+        const td = H('td'); const mk = H('span', 'mk'); mk.id = `mk-${g}-${i}-${j}`; td.append(mk);
+        const pair = H('div', 'pair');
+        const mine = mkInput(g, i, j, i), theirs = mkInput(g, i, j, j);
+        pair.append(mine, H('span', '', '-'), theirs); td.append(pair); tr.append(td);
+      });
+      tb.append(tr);
+    });
+    sc.append(tb); card.append(sc);
+    const st = H('table', 'st'); st.id = `st-${g}`; card.append(st);
+    box.append(card);
+    refreshGroup(g, true);
+  });
+  gMsg();
+  pairUI();
+}
+function mkInput(g, i, j, who){
+  const inp = H('input', 'gs'); inp.inputMode = 'numeric'; inp.maxLength = 3;
+  inp.dataset.g = g; inp.dataset.p = pk(i, j); inp.dataset.w = who;
+  inp.addEventListener('focus', () => inp.select());
+  inp.addEventListener('input', () => {
+    inp.value = inp.value.replace(/[^0-9]/g, '');
+    const k = pk(i, j); const r = G.res[g][k] || {};
+    r[who] = inp.value === '' ? null : +inp.value;
+    G.res[g][k] = r; saveG(); refreshGroup(g); gMsg();
+  });
+  return inp;
+}
+function refreshGroup(g, first){
+  const grp = G.groups[g], n = grp.teams.length;
+  $$(`#groups input.gs[data-g="${g}"]`).forEach(inp => {
+    if (document.activeElement === inp) return;
+    const r = G.res[g][inp.dataset.p]; const v = r ? r[inp.dataset.w] : null;
+    inp.value = isNum(v) ? v : '';
+  });
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+    if (i === j) continue;
+    const mk = document.getElementById(`mk-${g}-${i}-${j}`); const [a, b] = getSc(g, i, j);
+    let s = '', c = 'mk';
+    if (isNum(a) && isNum(b)){ s = a > b ? '○' : a < b ? '●' : '△'; c += a > b ? ' w' : a < b ? ' l' : ' d'; }
+    if (mk.textContent !== s){ mk.textContent = s; mk.className = c; if (!first && s){ void mk.offsetWidth; mk.classList.add('bump'); } }
+  }
+  const { rows, done, total } = standings(g), q = +$('#qualN').value;
+  const st = document.getElementById(`st-${g}`); st.replaceChildren();
+  const hr = H('tr'); ['rk','tm','P','W','D','L','GF','GA','GD','Pts'].forEach(k => hr.append(H('th', '', T(k)))); st.append(hr);
+  rows.forEach((r, idx) => {
+    const tr = H('tr', idx < q ? 'q' : '');
+    tr.append(H('td', 'rk', idx + 1), H('td', 'nm', r.n));
+    [r.P, r.W, r.D, r.L, r.GF, r.GA, (r.GD > 0 ? '+' : '') + r.GD].forEach(v => tr.append(H('td', '', v)));
+    tr.append(H('td', 'pts', r.Pts)); st.append(tr);
+  });
+  st.parentNode.querySelector('h3 small').textContent = T('gProg', done, total);
+}
+function gProgress(){ let d = 0, t = 0; G.groups.forEach((_, g) => { const s = standings(g); d += s.done; t += s.total; }); return { d, t }; }
+function gMsg(){ if (!G.groups.length) return; const { d, t } = gProgress(); $('#gMsg').textContent = T('gAll', d, t); }
+function parseGroups(txt){
+  const lines = txt.split(/\r?\n/);
+  const byLabel = {}, blocks = []; let cur = [];
+  lines.forEach(raw => {
+    const l = raw.trim();
+    const m = l.match(/^([A-Za-z0-9\u3040-\u30ff\u4e00-\u9fff]{1,6})\s*[:：]\s*(.+)$/);
+    if (m){ (byLabel[m[1]] = byLabel[m[1]] || []).push(m[2].trim()); return; }
+    if (!l){ if (cur.length) blocks.push(cur); cur = []; return; }
+    cur.push(l);
+  });
+  if (cur.length) blocks.push(cur);
+  const out = Object.keys(byLabel).sort().map(k => byLabel[k]).concat(blocks);
+  return out.map(g => g.filter((n, i) => g.indexOf(n) === i));
+}
+function groupsToText(){
+  return G.groups.map((g, i) => g.teams.join('\n')).join('\n\n');
+}
+function makeGroups(list){
+  if (!list.length || list.some(g => g.length < 2)){ $('#gMsg').textContent = T('gNeed'); return; }
+  const hasRes = G.res.some(r => r && Object.keys(r).length);
+  if (hasRes && !confirm(T('gConfirm'))) return;
+  G.groups = list.map(teams => ({ teams })); G.res = G.groups.map(() => ({}));
+  saveG(); $('#gSetup').open = false; renderGroups();
+}
+$('#gMake').onclick = () => makeGroups(parseGroups($('#gText').value));
+$('#gAuto').onclick = () => {
+  const k = +$('#gAutoCount').value, names = shuffle(S.names.slice());
+  if (names.length < k * 2){ $('#gMsg').textContent = T('gNeed'); return; }
+  const out = Array.from({ length: k }, () => []);
+  names.forEach((n, i) => out[i % k].push(n));
+  $('#gText').value = out.map(g => g.join('\n')).join('\n\n');
+};
+$('#gText').addEventListener('keydown', e => e.stopPropagation());
+$('#qualN').onchange = () => { G.groups.forEach((_, g) => refreshGroup(g, true)); pairUI(); };
+$('#gClear').onclick = () => { G.res = G.groups.map(() => ({})); saveG(); renderGroups(); };
+// v14: 1グループ（総当たり）から上位をトーナメントへ。並びは seedOrder（1位-4位・2位-3位／6チームは1位・2位シード）
+function singleOrder(q, style){
+  let Sz = 1; while (Sz < q) Sz *= 2;
+  if (q === 6 && style === 'near') return [1, null, 4, 6, 2, null, 3, 5];   // 1位・2位シード、3位-5位・4位-6位（1位は 4-6 の勝者と）
+  return seedOrder(Sz).map(s => s <= q ? s : null);
+}
+function pairUI(){
+  const one = G.groups.length === 1, q = +$('#qualN').value, show = one && q === 6;
+  $('#pairL').hidden = !show; $('#pairStyle').hidden = !show;
+  const pv = $('#pairPrev'); if (!pv) return;
+  if (!G.groups.length || q < 2){ pv.textContent = ''; return; }
+  if (!one){ pv.textContent = T('onlyMulti'); return; }
+  const n = Math.min(q, G.groups[0].teams.length), ord = singleOrder(n, $('#pairStyle').value), R = T('rkN'), parts = [];
+  for (let i = 0; i < ord.length; i += 2){ const a = ord[i], b = ord[i + 1];
+    if (a && b) parts.push(R(a) + T('vs') + R(b)); else if (a || b) parts.push(R(a || b) + ' ' + T('bye')); }
+  pv.textContent = T('prev') + parts.join(' ／ ');
+}
+$('#pairStyle').onchange = () => { try { localStorage.setItem('meridiplay_pair', $('#pairStyle').value); } catch(e){} pairUI(); };
+try { const ps = localStorage.getItem('meridiplay_pair'); if (ps) $('#pairStyle').value = ps; } catch(e){}
+$('#toBracket').onclick = () => {
+  if (!G.groups.length) return;
+  const { d, t } = gProgress();
+  if (d < t && !confirm(T('notDone', t - d))) return;
+  const q = +$('#qualN').value, nG = G.groups.length;
+  const tables = G.groups.map((_, g) => standings(g).rows.map(r => r.n));
+  const label = {};
+  tables.forEach((rows, g) => rows.slice(0, q).forEach((n, k) => label[n] = L(g) + (k + 1)));
+  let order;
+  const pow2 = x => (x & (x - 1)) === 0;
+  if (nG === 1){
+    const rows = tables[0], n = Math.min(q, rows.length);
+    rows.slice(0, n).forEach((nm, k) => label[nm] = T('rkN', k + 1));
+    order = singleOrder(n, $('#pairStyle').value).map(s => s ? rows[s - 1] : null);
+  } else if (q === 2 && nG % 2 === 0 && pow2(nG * 2)){
+    // W杯式クロス: 上半分 A1-B2, C1-D2… / 下半分 B1-A2, D1-C2…（同組は決勝まで当たらない）
+    const top = [], bot = [];
+    for (let g = 0; g < nG; g += 2){
+      top.push(tables[g][0], tables[g + 1][1]);
+      bot.push(tables[g + 1][0], tables[g][1]);
+    }
+    order = top.concat(bot);
+  } else {
+    // 1位グループ → 2位グループの順でシード化（BYE は1位から優先）
+    const rank = [];
+    for (let k = 0; k < q; k++) for (let g = 0; g < nG; g++){ const gg = k % 2 ? nG - 1 - g : g; if (tables[gg][k]) rank.push(tables[gg][k]); }
+    let Sz = 1; while (Sz < rank.length) Sz *= 2;
+    order = seedOrder(Sz).map(s => s <= rank.length ? rank[s - 1] : null);
+  }
+  setMode('bracket');
+  generate(order, label);
+};
+
+
+/* ================= LEAGUE (v14) ================= */
+// グループなしの総当たり戦。予選リーグ（G）とは別に保存。legs=2 はホーム＆アウェー（行のチームがホーム）
+const LG = { teams: [], legs: 1, tie: 'gd', res: {} };
+try { const d = JSON.parse(localStorage.getItem('meridiplay_league') || 'null'); if (d){ Object.assign(LG, d); } } catch(e){}
+const saveLG = () => { try { localStorage.setItem('meridiplay_league', JSON.stringify(LG)); } catch(e){} };
+// 1回ずつ：キーは小さい番号-大きい番号（G と同じ）。2回ずつ：キーは「ホーム>アウェー」
+const lgKey = (i, j) => LG.legs === 2 ? `${i}>${j}` : pk(i, j);
+function lgSc(i, j){ const r = LG.res[lgKey(i, j)]; return r ? [r[i], r[j]] : [null, null]; }
+function lgMatches(){ const out = [], n = LG.teams.length; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){ if (i === j) continue; if (LG.legs === 1 && j < i) continue; out.push([i, j]); } return out; }
+function lgH2H(i, j){ // i から見た直接対決：勝点の差 → 得失点差
+  let pi = 0, pj = 0, gd = 0;
+  const legs = LG.legs === 2 ? [[i, j], [j, i]] : [[i, j]];
+  legs.forEach(([h, a]) => { const r = LG.res[lgKey(h, a)]; if (!r) return; const x = r[i], y = r[j]; if (!isNum(x) || !isNum(y)) return;
+    gd += x - y; if (x > y) pi += 3; else if (x < y) pj += 3; else { pi++; pj++; } });
+  return (pi - pj) || gd;
+}
+function lgStandings(){
+  const rows = LG.teams.map((n, i) => ({ i, n, P:0, W:0, D:0, L:0, GF:0, GA:0, GD:0, Pts:0 }));
+  let done = 0; const ms = lgMatches();
+  ms.forEach(([i, j]) => { const [a, b] = lgSc(i, j); if (!isNum(a) || !isNum(b)) return; done++;
+    const A = rows[i], Bq = rows[j]; A.P++; Bq.P++; A.GF += a; A.GA += b; Bq.GF += b; Bq.GA += a;
+    if (a > b){ A.W++; Bq.L++; A.Pts += 3; } else if (a < b){ Bq.W++; A.L++; Bq.Pts += 3; } else { A.D++; Bq.D++; A.Pts++; Bq.Pts++; } });
+  rows.forEach(r => r.GD = r.GF - r.GA);
+  const h = (x, y) => Math.sign(lgH2H(y.i, x.i));
+  rows.sort(LG.tie === 'h2h'
+    ? (x, y) => y.Pts - x.Pts || h(x, y) || y.GD - x.GD || y.GF - x.GF || x.n.localeCompare(y.n)
+    : (x, y) => y.Pts - x.Pts || y.GD - x.GD || y.GF - x.GF || h(x, y) || x.n.localeCompare(y.n));
+  return { rows, done, total: ms.length };
+}
+function lgInput(i, j, who){
+  const inp = H('input', 'gs'); inp.inputMode = 'numeric'; inp.maxLength = 3; inp.dataset.lk = lgKey(i, j); inp.dataset.w = who;
+  const r = LG.res[lgKey(i, j)]; const v = r ? r[who] : null; inp.value = isNum(v) ? v : '';
+  inp.addEventListener('focus', () => inp.select());
+  inp.addEventListener('input', () => { inp.value = inp.value.replace(/[^0-9]/g, '');
+    const k = lgKey(i, j), rr = LG.res[k] || {}; rr[who] = inp.value === '' ? null : +inp.value; LG.res[k] = rr; saveLG(); lgRefresh(); });
+  return inp;
+}
+function renderLeague(){
+  $('#lgLegs').value = String(LG.legs); $('#lgTie').value = LG.tie;
+  const has = LG.teams.length >= 2;
+  $('#lgBox').hidden = !has; $('#lgTools').hidden = !has; $('#lgMsg').textContent = has ? '' : T('lgNoTeams');
+  if (!has){ $('#lgPodium').hidden = true; $('#lgPrev').textContent = ''; return; }
+  const tb = $('#lgMx'); tb.replaceChildren();
+  const hr = H('tr'); hr.append(H('td', 'corner')); LG.teams.forEach(n => { const th = H('th', '', short(n, 12)); th.title = n; hr.append(th); }); tb.append(hr);
+  LG.teams.forEach((rn, i) => {
+    const tr = H('tr'); const th = H('th', 'rowh', short(rn, 12)); th.title = rn; tr.append(th);
+    LG.teams.forEach((cn, j) => {
+      if (i === j){ tr.append(H('td', 'diag')); return; }
+      const td = H('td', LG.legs === 2 ? 'home' : ''); const mk = H('span', 'mk'); mk.id = `lmk-${i}-${j}`; td.append(mk);
+      if (LG.legs === 2) td.append(H('span', 'ha', T('home') + ' ' + short(rn, 8)));
+      const pair = H('div', 'pair'); pair.append(lgInput(i, j, i), H('span', '', '-'), lgInput(i, j, j)); td.append(pair); tr.append(td);
+    });
+    tb.append(tr);
+  });
+  lgRefresh(true);
+}
+function lgRefresh(first){
+  const n = LG.teams.length;
+  $$('#lgMx input.gs').forEach(inp => { if (document.activeElement === inp) return; const r = LG.res[inp.dataset.lk]; const v = r ? r[inp.dataset.w] : null; inp.value = isNum(v) ? v : ''; });
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){ if (i === j) continue;
+    const mk = document.getElementById(`lmk-${i}-${j}`); if (!mk) continue; const [a, b] = lgSc(i, j);
+    let s = '', c = 'mk'; if (isNum(a) && isNum(b)){ s = a > b ? '○' : a < b ? '●' : '△'; c += a > b ? ' w' : a < b ? ' l' : ' d'; }
+    if (mk.textContent !== s){ mk.textContent = s; mk.className = c; if (!first && s){ void mk.offsetWidth; mk.classList.add('bump'); } } }
+  const { rows, done, total } = lgStandings(), q = +$('#lgQual').value;
+  const st = $('#lgSt'); st.replaceChildren();
+  const hr = H('tr'); ['rk','tm','P','W','D','L','GF','GA','GD','Pts'].forEach(k => hr.append(H('th', '', T(k)))); st.append(hr);
+  const medal = ['🥇', '🥈', '🥉'];
+  rows.forEach((r, idx) => { const tr = H('tr', idx < q ? 'q' : '');
+    tr.append(H('td', 'rk', (done === total && idx < 3 ? medal[idx] + ' ' : '') + (idx + 1)), H('td', 'nm', r.n));
+    [r.P, r.W, r.D, r.L, r.GF, r.GA, (r.GD > 0 ? '+' : '') + r.GD].forEach(v => tr.append(H('td', '', v))); tr.append(H('td', 'pts', r.Pts)); st.append(tr); });
+  $('#lgProg').textContent = T('gProg', done, total);
+  // 🏆 全試合が終わったら表彰台
+  const pod = $('#lgPodium'); pod.replaceChildren();
+  if (done === total && total > 0){
+    const h = H('div', 'hint', T('lgFinal')); h.style.width = '100%'; h.style.textAlign = 'center'; pod.append(h);
+    [1, 0, 2].forEach(k => { if (!rows[k]) return; const d = H('div', 'pl p' + (k + 1)); d.style.animationDelay = (k * 0.12) + 's';
+      d.append(H('b', '', medal[k]), H('div', 'n', rows[k].n), H('small', '', rows[k].Pts + ' ' + T('ptsU') + ' · ' + (rows[k].GD > 0 ? '+' : '') + rows[k].GD)); pod.append(d); });
+    pod.hidden = false;
+  } else pod.hidden = true;
+  lgPairUI();
+}
+function lgPairUI(){
+  const q = Math.min(+$('#lgQual').value, LG.teams.length), show = q === 6;
+  $('#lgPairL').hidden = !show; $('#lgPair').hidden = !show;
+  if (LG.teams.length < 2){ $('#lgPrev').textContent = ''; return; }
+  const ord = singleOrder(q, $('#lgPair').value), Rk = k => T('rkN', k), parts = [];
+  for (let i = 0; i < ord.length; i += 2){ const a = ord[i], b = ord[i + 1]; if (a && b) parts.push(Rk(a) + T('vs') + Rk(b)); else if (a || b) parts.push(Rk(a || b) + ' ' + T('bye')); }
+  $('#lgPrev').textContent = T('prev') + parts.join(' ／ ');
+}
+$('#lgMake').onclick = () => {
+  const names = S.names.slice();
+  if (names.length < 2){ $('#lgMsg').textContent = T('lgNoTeams'); return; }
+  if (Object.keys(LG.res).length && !confirm(T('lgConfirm'))) return;
+  LG.teams = names; LG.res = {}; LG.legs = +$('#lgLegs').value; LG.tie = $('#lgTie').value; saveLG(); renderLeague();
+};
+$('#lgLegs').onchange = () => { const v = +$('#lgLegs').value; if (v === LG.legs) return;
+  if (Object.keys(LG.res).length && !confirm(T('lgConfirm'))){ $('#lgLegs').value = String(LG.legs); return; }
+  LG.legs = v; LG.res = {}; saveLG(); renderLeague(); };
+$('#lgTie').onchange = () => { LG.tie = $('#lgTie').value; saveLG(); lgRefresh(true); };
+$('#lgQual').onchange = () => lgRefresh(true);
+$('#lgPair').onchange = () => { try { localStorage.setItem('meridiplay_pair', $('#lgPair').value); } catch(e){} lgPairUI(); };
+try { const ps = localStorage.getItem('meridiplay_pair'); if (ps) $('#lgPair').value = ps; } catch(e){}
+$('#lgClear').onclick = () => { if (!confirm(T('lgConfirm'))) return; LG.res = {}; saveLG(); renderLeague(); };
+$('#lgCsv').onclick = () => {
+  const { rows } = lgStandings(), cols = ['rk','tm','P','W','D','L','GF','GA','GD','Pts'].map(k => T(k));
+  const DQ = String.fromCharCode(34), esc = v => { const s = String(v); return (s.indexOf(DQ) >= 0 || s.indexOf(',') >= 0 || s.indexOf('\n') >= 0) ? DQ + s.split(DQ).join(DQ + DQ) + DQ : s; };
+  const lines = [cols.join(',')].concat(rows.map((r, i) => [i + 1, r.n, r.P, r.W, r.D, r.L, r.GF, r.GA, r.GD, r.Pts].map(esc).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'meridiplay_league.csv'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+};
+$('#lgToBracket').onclick = () => {
+  const { rows, done, total } = lgStandings(); if (rows.length < 2) return;
+  if (done < total && !confirm(T('lgNeedDone'))) return;
+  const n = Math.min(+$('#lgQual').value, rows.length), label = {};
+  rows.slice(0, n).forEach((r, k) => label[r.n] = T('rkN', k + 1));
+  const order = singleOrder(n, $('#lgPair').value).map(s => s ? rows[s - 1].n : null);
+  setMode('bracket'); generate(order, label);
+};
+
+/* ================= GUIDE (v14) ================= */
+function renderGuide(){
+  const box = $('#gdList'); box.replaceChildren();
+  [['gd1', 'gd1s', 'pod'], ['gd2', 'gd2s', 'league'], ['gd3', 'gd3s', 'group'], ['gd4', 'gd4s', 'bracket'], ['gd5', 'gd5s', 'meet']].forEach(([a, b, m]) => {
+    const row = H('div', 'gdRow'), q = H('div', 'q', T(a)); q.append(H('small', '', T(b))); row.append(q);
+    const go = H('button', '', T('gdGo'));
+    go.onclick = () => { if (m === 'meet'){ window.open('https://meridibrand.com/meet/', '_blank', 'noopener'); return; } $('#guide').hidden = true; setMode(m); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    row.append(go); box.append(row);
+  });
+}
+$('#guideBtn').onclick = () => { const g = $('#guide'); g.hidden = !g.hidden; if (!g.hidden){ renderGuide(); g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+
+/* ================= BRACKET MODE ================= */
+const C = { nameW: 128, boxH: 26, rowH: 34, colW: 72, pad: 24 };   // v15.2: colW 50 → 72（スコアの横に PK の ( ) が入るぎりぎりの幅）
+const B = { order: [], S: 0, R: 0, N: 0, root: null, list: [], byId: {}, third: null, picks: {}, scores: {}, times: {}, mno: {}, hist: [], edit: false, sel: null, els: null, anim: false, label: null };
+
+function info(t){ $('#bInfo').innerHTML = t; }
+
+function generate(presetOrder, label){
+  const prevS = B.S;   // v15.2: 同じ枠の数なら 🕒 予定の時刻はそのまま
+  B.label = label || null;
+  if (presetOrder){
+    B.order = presetOrder.slice(); B.S = B.order.length; B.N = B.order.filter(Boolean).length;
+  } else {
+    const names = S.names.slice(), N = names.length;
+    if (N < 2) return info(T('need2'));
+    if (N > 64) return info(T('max64'));
+    const seeded = S.seeds.filter(s => names.includes(s));
+    const rank = seeded.concat(shuffle(names.filter(n => !seeded.includes(n))));
+    let Sz = 1; while (Sz < N) Sz *= 2;
+    B.S = Sz; B.N = N;
+    B.order = seedOrder(Sz).map(k => k <= N ? rank[k - 1] : null);
+  }
+  B.R = Math.log2(B.S);
+  if (B.S !== prevS) B.times = {};
+  B.mno = {};
+  B.picks = {}; B.scores = {}; B.hist = []; B.edit = false; B.sel = null;
+  $('#editBtn').classList.remove('on');
+  buildTree(); render(); shuffleAnim();
+}
+
+function buildTree(){
+  let lvl = B.order.map((t, i) => t == null ? null : { leaf: true, team: t, pos: i, col: 0, parent: null });
+  B.list = []; B.byId = {};
+  const cnt = [];
+  for (let r = 0; r < B.R; r++){
+    const nx = []; let c = 0;
+    for (let i = 0; i < lvl.length / 2; i++){
+      const a = lvl[2*i], b = lvl[2*i+1];
+      if (a && b){
+        const m = { id: `m${r}_${i}`, a, b, col: r + 1, round: r, parent: null };
+        a.parent = m; b.parent = m; B.list.push(m); B.byId[m.id] = m; nx.push(m); c++;
+      } else nx.push(a || b);
+    }
+    cnt.push(c); lvl = nx;
+  }
+  B.root = lvl[0];
+  B.playIn = B.R >= 3 && cnt[0] > 0 && cnt[0] < B.S / 4;
+  B.third = (!B.root.leaf && !B.root.a.leaf && !B.root.b.leaf) ? { id: 'third', col: 1, isThird: true, parent: null } : null;
+  if (B.third) B.byId.third = B.third;
+}
+function roundName(r){
+  const f = B.R - 1 - r;
+  if (f === 0) return T('final'); if (f === 1) return T('semi'); if (f === 2) return T('qf');
+  if (B.playIn) return r === 0 ? T('playin') : T('rnd', r);
+  return T('rnd', r + 1);
+}
+
+const wOf = n => n.leaf ? n.team : n.w;
+function resolveMatch(m, ta, tb){
+  m.ta = ta || null; m.tb = tb || null; let w = null; m.pk = false;
+  if (ta && tb){
+    const sc = B.scores[m.id];
+    if (sc && (sc.ta !== ta || sc.tb !== tb)) delete B.scores[m.id];
+    const s = B.scores[m.id];
+    if (s && isNum(s.a) && isNum(s.b) && s.a !== s.b) w = s.a > s.b ? ta : tb;
+    else if (s && isNum(s.a) && s.a === s.b && isNum(s.pa) && isNum(s.pb) && s.pa !== s.pb){ w = s.pa > s.pb ? ta : tb; m.pk = true; }   // v15.2: ⚽ PK
+    else { const p = B.picks[m.id]; if (p === ta || p === tb) w = p; else delete B.picks[m.id]; }
+  } else delete B.picks[m.id];
+  m.w = w; m.l = w ? (w === ta ? tb : ta) : null;
+}
+function compute(){
+  B.list.forEach(m => resolveMatch(m, wOf(m.a), wOf(m.b)));
+  if (B.third) resolveMatch(B.third, B.root.a.l, B.root.b.l);
+  B.champ = B.root.leaf ? null : B.root.w;
+  B.out = new Set(); B.adv = new Set();
+  B.list.forEach(m => { if (m.l) B.out.add(m.l); if (m.w) B.adv.add(m.w); });
+}
+
+function render(){
+  compute();
+  const { nameW, boxH, rowH, colW, pad } = C;
+  const svg = $('#bracket'); svg.replaceChildren();
+  const lay = $('#layoutSel').value;
+  const split = !B.root.leaf && B.R >= 2 && (lay === 'split' || (lay === 'auto' && B.N > 8));
+  B.els = { leaves: new Map(), segs: {}, inputs: {}, extra: {}, boxes: {}, pk: {}, tt: {}, finT: null, troph: null, mrows: null };
+  const gTxt = E('g'), gBase = E('g'), gRed = E('g'), gUI = E('g');
+  svg.append(gTxt, gBase, gRed, gUI);
+
+  const seg = (x1, y1, x2, y2, kind, delay = 0) => {
+    gBase.append(E('line', { x1, y1, x2, y2, pathLength: 1, class: 'base', style: `animation-delay:${delay.toFixed(2)}s` }));
+    const r = E('line', { x1, y1, x2, y2, pathLength: 1, class: 'red ' + kind }); gRed.append(r); return r;
+  };
+  const leavesOf = (n, arr = []) => { if (n.leaf) arr.push(n); else { leavesOf(n.a, arr); leavesOf(n.b, arr); } return arr; };
+  const setY = n => { if (n.leaf) return n.y; n.y = (setY(n.a) + setY(n.b)) / 2; return n.y; };
+  const walk = (n, fn) => { if (n.leaf) return; walk(n.a, fn); walk(n.b, fn); fn(n); };
+  const placeLeaves = (arr, y0) => arr.forEach((l, i) => l.y = y0 + i * rowH + boxH / 2);
+
+  const scoreInput = (m, k, x, y, px) => {
+    const fo = E('foreignObject', { x, y, width: 26, height: 18 });
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.inputMode = 'numeric'; inp.maxLength = 3; inp.className = 'score';
+    inp.addEventListener('focus', () => { pushHist(); inp.select(); });
+    inp.addEventListener('input', () => { inp.value = inp.value.replace(/[^0-9]/g, ''); setScore(m, k, inp.value); });
+    fo.append(inp); gUI.append(fo);
+    (B.els.inputs[m.id] = B.els.inputs[m.id] || {})[k] = inp;
+    // v15.2: ⚽ PK の ( )。同点のときだけ出す
+    if (px != null){
+      const pf = E('foreignObject', { x: px, y, width: 34, height: 18, class: 'pkfo' });
+      const w = document.createElement('div'); w.className = 'pkw';
+      const pi = document.createElement('input');
+      pi.type = 'text'; pi.inputMode = 'numeric'; pi.maxLength = 2; pi.className = 'score pk'; pi.setAttribute('aria-label', 'PK');
+      pi.addEventListener('focus', () => { pushHist(); pi.select(); });
+      pi.addEventListener('input', () => { pi.value = pi.value.replace(/[^0-9]/g, ''); setPK(m, k, pi.value); });
+      w.append('(', pi, ')'); pf.append(w); pf.style.display = 'none'; gUI.append(pf);
+      (B.els.pk[m.id] = B.els.pk[m.id] || {})[k] = { fo: pf, inp: pi };
+    }
+  };
+  const drawLeaf = (l, x) => {
+    const outer = E('g', { transform: `translate(${x},${l.y - boxH / 2})` });
+    const g = E('g', { class: 'li' });
+    const tip = E('title');
+    const t = E('text', { x: nameW / 2, y: boxH / 2 + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+    g.append(tip, E('rect', { width: nameW, height: boxH, rx: 5 }), t);
+    const badge = B.label ? B.label[l.team] : (S.seeds.indexOf(l.team) >= 0 ? '★' + (S.seeds.indexOf(l.team) + 1) : null);
+    if (badge) g.append(E('text', { x: 4, y: 10, class: 'badge' }, badge));
+    g.addEventListener('click', () => leafClick(l));
+    g.addEventListener('contextmenu', e => { e.preventDefault(); retract(l.team); });
+    outer.append(g); gUI.append(outer);
+    B.els.leaves.set(l, { g, t, tip });
+  };
+  const drawMatch = (m, X, dir) => {
+    const xm = X(m.col), segs = {}, d = m.col * 0.09;
+    ['a', 'b'].forEach(k => {
+      const c = m[k], cx = c.leaf ? X(0) : X(c.col);
+      const ext = c.y < m.y ? -1.5 : 1.5;
+      segs[k] = [seg(cx, c.y, xm, c.y, 'h', d), seg(xm, c.y + ext, xm, m.y, 'v', d)];
+      scoreInput(m, k, dir > 0 ? xm - 64 : xm + 4, c.y - 20, dir > 0 ? xm - 37 : xm + 31);
+    });
+    B.els.segs[m.id] = segs;
+    const dot = E('circle', { cx: xm, cy: m.y, r: 3, class: 'dot' });
+    dot.append(E('title', {}, m.isThird ? T('thirdT') : roundName(m.round))); gUI.append(dot);
+    // v15.2: 🕒 予定の時刻（線の下に小さく）
+    const tt = E('text', { x: dir > 0 ? xm + 6 : xm - 6, y: m.y + 15, class: 'mt', 'text-anchor': dir > 0 ? 'start' : 'end' }); gTxt.append(tt); B.els.tt[m.id] = tt;
+  };
+  const box = (key, x, y, w, h, ph) => {
+    const g = E('g', { class: 'box', transform: `translate(${x},${y})` });
+    const t = E('text', { x: w / 2, y: h / 2 + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, ph);
+    g.append(E('rect', { width: w, height: h, rx: 7 }), t); gUI.append(g);
+    B.els.boxes[key] = { g, t, ph };
+  };
+  const roundLabel = (x, y, r) => gTxt.append(E('text', { x, y, class: 'rl', 'text-anchor': 'middle' }, roundName(r)));
+  const roundsUsed = new Set(B.list.map(m => m.round));
+
+  let top, bottom, W, thirdX;
+  if (!split){
+    top = 60;
+    const leaves = leavesOf(B.root); placeLeaves(leaves, top); setY(B.root);
+    const x0 = pad + nameW, X = c => x0 + c * colW;
+    leaves.forEach(l => drawLeaf(l, pad));
+    walk(B.root, m => drawMatch(m, X, 1));
+    for (let c = 1; c <= B.R; c++) if (roundsUsed.has(c - 1)) roundLabel(X(c) - colW / 2, top - 22, c - 1);
+    const cx = X(B.R) + 18;
+    B.els.extra.out = seg(X(B.R), B.root.y, cx, B.root.y, 'h2', B.R * 0.09);
+    gTxt.append(E('text', { x: cx + 80, y: B.root.y - 30, class: 'cl', 'text-anchor': 'middle' }, T('champ')));
+    box('champ', cx, B.root.y - 20, 160, 40, '—');
+    B.els.troph = E('text', { x: cx + 80, y: B.root.y - 52, class: 'troph', 'text-anchor': 'middle' }, '🏆'); gTxt.append(B.els.troph);
+    const rtt = B.els.tt[B.root.id]; if (rtt){ rtt.setAttribute('x', cx + 80); rtt.setAttribute('y', B.root.y + 36); rtt.setAttribute('text-anchor', 'middle'); }
+    bottom = top + leaves.length * rowH; W = cx + 160 + pad; thirdX = pad;
+  } else {
+    top = 96;
+    const LT = B.root.a, RT = B.root.b;
+    const ll = leavesOf(LT), rl = leavesOf(RT), n = Math.max(ll.length, rl.length);
+    placeLeaves(ll, top + (n - ll.length) * rowH / 2); placeLeaves(rl, top + (n - rl.length) * rowH / 2);
+    setY(LT); setY(RT);
+    // v15.2: 🏆 を左右の山のまん中（決勝の線の高さ）に
+    const x0 = pad + nameW, XL = c => x0 + c * colW, xl2 = XL(B.R), GAP = 106, xC = xl2 + GAP, xr2 = xC + GAP, XR = c => 2 * xC - XL(c);
+    ll.forEach(l => drawLeaf(l, pad)); rl.forEach(l => drawLeaf(l, XR(0)));
+    walk(LT, m => drawMatch(m, XL, 1)); walk(RT, m => drawMatch(m, XR, -1));
+    for (let c = 1; c < B.R; c++) if (roundsUsed.has(c - 1)){ roundLabel(XL(c) - colW / 2, top - 22, c - 1); roundLabel(XR(c) + colW / 2, top - 22, c - 1); }
+    const fin = B.root, yJ = Math.max(LT.y, RT.y), d = B.R * 0.09, bw = 170, ch = 46, by = yJ - ch / 2;
+    const cxL = LT.leaf ? XL(0) : XL(LT.col), cxR = RT.leaf ? XR(0) : XR(RT.col);
+    B.els.segs[fin.id] = {
+      a: [seg(cxL, LT.y, xl2, LT.y, 'h', d), seg(xl2, LT.y - 1.5, xl2, yJ + 1.5, 'v', d), seg(xl2, yJ, xC - bw / 2, yJ, 'h2', d)],
+      b: [seg(cxR, RT.y, xr2, RT.y, 'h', d), seg(xr2, RT.y - 1.5, xr2, yJ + 1.5, 'v', d), seg(xr2, yJ, xC + bw / 2, yJ, 'h2', d)]
+    };
+    scoreInput(fin, 'a', xl2 - 64, LT.y - 20, xl2 - 37); scoreInput(fin, 'b', xr2 + 4, RT.y - 20, xr2 + 31);
+    B.els.troph = E('text', { x: xC, y: by - 40, class: 'troph', 'text-anchor': 'middle' }, '🏆'); gTxt.append(B.els.troph);
+    gTxt.append(E('text', { x: xC, y: by - 10, class: 'cl', 'text-anchor': 'middle' }, T('champ')));
+    box('champ', xC - bw / 2, by, bw, ch, '—');
+    gTxt.append(E('text', { x: xC, y: by + ch + 18, class: 'rl', 'text-anchor': 'middle' }, T('final')));
+    B.els.finT = E('text', { x: xC, y: by + ch + 36, class: 'ft', 'text-anchor': 'middle' }); gTxt.append(B.els.finT);
+    B.els.tt[fin.id] = E('text', { x: xC, y: by + ch + 54, class: 'mt', 'text-anchor': 'middle' }); gTxt.append(B.els.tt[fin.id]);
+    bottom = Math.max(top + n * rowH, by + ch + 64); W = XR(0) + nameW + pad;
+    thirdX = xC - (nameW + colW + 150) / 2;
+  }
+
+  if (B.third){
+    const t = B.third, y1 = bottom + 60, y2 = y1 + rowH, bx = thirdX;
+    t.a = { leaf: true, y: y1 + boxH / 2 }; t.b = { leaf: true, y: y2 + boxH / 2 }; t.y = (t.a.y + t.b.y) / 2;
+    const X3 = c => bx + nameW + c * colW;
+    gTxt.append(E('text', { x: bx, y: y1 - 14, class: 'tl' }, T('third')));
+    ['a', 'b'].forEach((k, i) => {
+      const outer = E('g', { transform: `translate(${bx},${t[k].y - boxH / 2})` });
+      const g = E('g', { class: 'li ph' });
+      const tx = E('text', { x: nameW / 2, y: boxH / 2 + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+      g.append(E('rect', { width: nameW, height: boxH, rx: 5 }), tx);
+      g.addEventListener('click', () => thirdClick(k));
+      outer.append(g); gUI.append(outer);
+      B.els.boxes['t' + k] = { g, t: tx, ph: i ? T('sfL2') : T('sfL1') };
+    });
+    drawMatch(t, X3, 1);
+    B.els.extra.tout = seg(X3(1), t.y, X3(1) + 16, t.y, 'h2', .3);
+    box('bronze', X3(1) + 16, t.y - 18, 150, 36, '—');
+    const t3 = B.els.tt[t.id]; if (t3){ t3.setAttribute('x', X3(1) + 16 + 75); t3.setAttribute('y', t.y + 32); t3.setAttribute('text-anchor', 'middle'); }
+    bottom = y2 + boxH;
+    W = Math.max(W, X3(1) + 16 + 150 + pad);
+  }
+
+  const Hh = bottom + 30;
+  svg.setAttribute('width', W); svg.setAttribute('height', Hh); svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  meetBuild();
+  update();
+}
+
+function update(){
+  compute();
+  const e = B.els; if (!e) return;
+  e.leaves.forEach((x, l) => {
+    const c = x.g.classList, tm = l.team;
+    if (!B.anim) x.t.textContent = short(tm);
+    x.tip.textContent = tm;
+    c.toggle('out', B.out.has(tm));
+    c.toggle('adv', B.adv.has(tm) && B.champ !== tm);
+    c.toggle('champ', B.champ === tm);
+    c.toggle('sel', B.sel === l);
+    c.toggle('edit', B.edit);
+  });
+  for (const id in e.segs){
+    const m = B.byId[id], s = e.segs[id];
+    const onA = !!m.w && m.w === m.ta, onB = !!m.w && m.w === m.tb;
+    s.a.forEach(x => x.classList.toggle('on', onA));
+    s.b.forEach(x => x.classList.toggle('on', onB));
+  }
+  if (e.extra.out) e.extra.out.classList.toggle('on', !!B.champ);
+  if (e.extra.stem) e.extra.stem.classList.toggle('on', !!B.champ);
+  if (e.extra.tout) e.extra.tout.classList.toggle('on', !!(B.third && B.third.w));
+  for (const id in e.inputs){
+    const m = B.byId[id], s = B.scores[id], both = !!(m.ta && m.tb);
+    ['a', 'b'].forEach(k => {
+      const inp = e.inputs[id][k]; if (!inp) return;
+      inp.disabled = !both;
+      if (document.activeElement !== inp) inp.value = s && isNum(s[k]) ? s[k] : '';
+      const me = k === 'a' ? m.ta : m.tb;
+      inp.classList.toggle('w', !!m.w && m.w === me);
+      inp.classList.toggle('lz', !!m.w && m.w !== me);
+    });
+  }
+  const cb = e.boxes.champ;
+  if (cb){ cb.t.textContent = B.champ ? '🏆 ' + short(B.champ, 16) : cb.ph; cb.g.classList.toggle('gold', !!B.champ); }
+  if (B.third){
+    const t = B.third;
+    ['a', 'b'].forEach(k => {
+      const x = e.boxes['t' + k], v = k === 'a' ? t.ta : t.tb, c = x.g.classList;
+      x.t.textContent = v ? short(v) : x.ph;
+      c.toggle('ph', !v); c.toggle('adv', !!t.w && t.w === v); c.toggle('out', !!t.w && t.w !== v);
+    });
+    const bz = e.boxes.bronze;
+    bz.t.textContent = t.w ? '🥉 ' + short(t.w, 14) : bz.ph; bz.g.classList.toggle('brz', !!t.w);
+  }
+  // v15.2: ⚽ PK の ( )・🕒 予定の時刻・まん中の決勝の名前・🏆
+  for (const id in e.pk){
+    const m = B.byId[id], s = B.scores[id], tie = !!(m && m.ta && m.tb && s && isNum(s.a) && isNum(s.b) && s.a === s.b);
+    ['a', 'b'].forEach(k => {
+      const p = e.pk[id][k]; if (!p) return;
+      p.fo.style.display = tie ? '' : 'none';
+      if (document.activeElement !== p.inp) p.inp.value = s && isNum(s['p' + k]) ? s['p' + k] : '';
+      const me = k === 'a' ? m.ta : m.tb;
+      p.inp.classList.toggle('w', !!m.w && m.pk && m.w === me);
+      p.inp.classList.toggle('lz', !!m.w && m.pk && m.w !== me);
+    });
+  }
+  for (const id in e.tt){ const t = e.tt[id]; if (t) t.textContent = B.times[id] ? '🕒 ' + B.times[id] : ''; }
+  if (e.finT){ const f = B.root; e.finT.textContent = f.ta && f.tb ? short(f.ta, 10) + ' - ' + short(f.tb, 10) : ''; }
+  if (e.troph) e.troph.classList.toggle('win', !!B.champ);
+  status(); podium(); meetList();
+}
+
+// v15: 📅 試合ごとに「時間を決める」→ MeridiMeet（?title= と ?desc= だけを渡す）
+// v15.2: 全部の試合を並べる（まだ相手が決まっていない試合は「〇〇の勝者」）。🕒 予定の時刻を入れられる。行は表を作ったときに1回だけ作る
+const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯';
+const mName = m => m === B.third ? T('thirdT') : roundName(m.round) + (B.mno && B.mno[m.id] ? (CIRC[B.mno[m.id] - 1] || B.mno[m.id]) : '');
+function meetMatches(){
+  if (!B.root || B.root.leaf) return [];
+  const ms = B.list.filter(m => m !== B.root);
+  if (B.third) ms.push(B.third);
+  ms.push(B.root);
+  return ms;
+}
+function sideLbl(m, k){
+  const t = k === 'a' ? m.ta : m.tb; if (t) return t;
+  if (m === B.third) return k === 'a' ? T('sfL1') : T('sfL2');
+  const c = m[k]; if (!c) return '—'; if (c.leaf) return c.team;
+  return T('winOf', mName(c));
+}
+function meetBuild(){
+  const box = $('#meetBox'), list = $('#meetList'); if (!box || !list) return;
+  list.replaceChildren(); B.els.mrows = {};
+  const ms = meetMatches(); box.hidden = !ms.length; if (!ms.length) return;
+  const cnt = {}, no = {};
+  B.list.forEach(m => { cnt[m.round] = (cnt[m.round] || 0) + 1; });
+  B.list.forEach(m => { no[m.round] = (no[m.round] || 0) + 1; if (cnt[m.round] > 1) B.mno[m.id] = no[m.round]; });
+  ms.forEach(m => {
+    const row = document.createElement('div'); row.className = 'meetRow';
+    const q = document.createElement('div'); q.className = 'q';
+    const nm = document.createElement('span'), sm = document.createElement('small'); q.append(nm, sm);
+    const tl = document.createElement('label'); tl.className = 'mtTime';
+    const ti = document.createElement('input'); ti.type = 'time'; ti.step = 300; ti.value = B.times[m.id] || '';
+    ti.setAttribute('aria-label', T('mtTime'));
+    ti.addEventListener('input', () => { if (ti.value) B.times[m.id] = ti.value; else delete B.times[m.id]; update(); });
+    tl.append('🕒', ti);
+    const go = document.createElement('button'); go.textContent = T('mtGo');
+    go.onclick = () => {
+      if (!m.ta || !m.tb) return;
+      const rn = mName(m), title = (rn + ' ' + m.ta + ' ' + T('mtVs') + ' ' + m.tb).slice(0, 120);
+      const desc = T('mtDesc') + ' — ' + rn + (B.times[m.id] ? ' — ' + T('mtAt') + ' ' + B.times[m.id] : '');
+      window.open('https://meridibrand.com/meet/?title=' + encodeURIComponent(title) + '&desc=' + encodeURIComponent(desc.slice(0, 500)), '_blank', 'noopener');
+    };
+    // v15.1: 🃏 この試合をカジノ21 で（カジノ21 を開くだけ。名前などは渡さない）
+    const c21 = document.createElement('button'); c21.textContent = T('mtC21'); c21.title = T('mtC21s');
+    c21.onclick = () => { if (m.ta && m.tb) window.open('https://meridibrand.com/play/casino21/', '_blank', 'noopener'); };
+    row.append(q, tl, go, c21); list.append(row);
+    B.els.mrows[m.id] = { row, nm, sm, go, c21 };
+  });
+}
+function meetList(){
+  const rs = B.els && B.els.mrows; if (!rs) return;
+  meetMatches().forEach(m => {
+    const r = rs[m.id]; if (!r) return;
+    const ready = !!(m.ta && m.tb);
+    r.nm.textContent = sideLbl(m, 'a') + ' ' + T('mtVs') + ' ' + sideLbl(m, 'b');
+    r.sm.textContent = mName(m) + (m.w ? ' · ' + (m.pk ? T('mtDonePK') : T('mtDone')) : (ready ? '' : ' · ' + T('mtWait')));
+    r.go.disabled = !ready; r.c21.disabled = !ready;
+    r.row.classList.toggle('wait', !ready);
+  });
+}
+
+function status(){
+  if (!B.root) return;
+  const byes = B.S - B.N;
+  const left = B.list.filter(m => !m.w).length + (B.third && !B.third.w ? 1 : 0);   // v15.1: まだ相手が決まっていない試合（決勝など）も数える
+  const head = T('head', B.N, B.S) + (byes ? T('byes', byes) : '') + (B.playIn ? T('pin', B.list.filter(m => m.round === 0).length) : '') + (B.label ? T('fromG') : '');
+  const tail = B.edit ? T('editing') : (B.champ && !left) ? T('allDone') : T('left', left);
+  info(head + '<br>' + tail);
+}
+
+function podium(){
+  const p = $('#podium'), done = !!B.champ;
+  p.classList.toggle('show', done);
+  if (!done) return;
+  $('#champName').textContent = B.champ; $('#p1').textContent = B.champ;
+  $('#p2').textContent = B.root.l || '—';
+  const s3 = $('#step3');
+  s3.style.visibility = B.third ? 'visible' : 'hidden';
+  if (B.third){ const ok = !!B.third.w; $('#p3').textContent = ok ? B.third.w : T('wait3'); s3.classList.toggle('pending', !ok); }
+}
+
+function pushHist(){ B.hist.push({ picks: { ...B.picks }, scores: JSON.parse(JSON.stringify(B.scores)) }); if (B.hist.length > 300) B.hist.shift(); }
+function undo(){
+  const h = B.hist.pop(); if (!h) return;
+  B.picks = h.picks;
+  for (const k in h.scores){ const s = h.scores[k]; s.a = s.a == null ? NaN : s.a; s.b = s.b == null ? NaN : s.b; ['pa', 'pb'].forEach(p => { if (s[p] === null) s[p] = NaN; }); }
+  B.scores = h.scores; update();
+}
+function setScore(m, k, v){
+  const s = B.scores[m.id] || { a: NaN, b: NaN };
+  s[k] = v === '' ? NaN : +v; s.ta = m.ta; s.tb = m.tb;
+  if (!(isNum(s.a) && isNum(s.b) && s.a === s.b)){ delete s.pa; delete s.pb; }   // v15.2: 同点でなくなったら PK は消す
+  if (!isNum(s.a) && !isNum(s.b)) delete B.scores[m.id]; else B.scores[m.id] = s;
+  update();
+}
+// v15.2: ⚽ PK のスコア
+function setPK(m, k, v){
+  const s = B.scores[m.id]; if (!s) return;
+  s['p' + k] = v === '' ? NaN : +v; update();
+}
+function leafClick(l){
+  if (B.anim) return;
+  if (B.edit){
+    if (!B.sel){ B.sel = l; update(); return; }
+    if (B.sel === l){ B.sel = null; update(); return; }
+    const i = B.sel.pos, j = l.pos;
+    [B.order[i], B.order[j]] = [B.order[j], B.order[i]];
+    B.sel = null; B.picks = {}; B.scores = {}; B.hist = [];
+    buildTree(); render(); return;
+  }
+  let m = l.parent; const team = l.team;
+  while (m){
+    if (!m.w){
+      if (m.ta && m.tb && (m.ta === team || m.tb === team)){ pushHist(); B.picks[m.id] = team; update(); }
+      return;
+    }
+    if (m.w !== team) return;
+    m = m.parent;
+  }
+}
+function retract(team){
+  if (B.anim || B.edit) return;
+  const l = [...B.els.leaves.keys()].find(x => x.team === team); if (!l) return;
+  let m = l.parent, last = null;
+  while (m && m.w === team){ last = m; m = m.parent; }
+  if (!last) return;
+  pushHist(); delete B.picks[last.id]; delete B.scores[last.id]; update();
+}
+function thirdClick(k){
+  const t = B.third; if (!t || !t.ta || !t.tb || B.anim) return;
+  const v = k === 'a' ? t.ta : t.tb;
+  pushHist();
+  if (B.picks.third === v && !B.scores.third) delete B.picks.third; else { B.picks.third = v; delete B.scores.third; }
+  update();
+}
+function shuffleAnim(){
+  B.anim = true;
+  const arr = [...B.els.leaves.entries()].sort((p, q) => (p[0].y - q[0].y) || (p[0].pos - q[0].pos));
+  const pool = arr.map(([l]) => l.team);
+  arr.forEach(([, e]) => e.g.classList.add('spin'));
+  const iv = setInterval(() => arr.forEach(([, e]) => { if (e.g.classList.contains('spin')) e.t.textContent = short(pool[rand(pool.length)]); }), 55);
+  const step = Math.min(45, 1400 / arr.length);
+  arr.forEach(([l, e], i) => setTimeout(() => {
+    e.g.classList.remove('spin', 'pop'); e.t.textContent = short(l.team); void e.g.getBoundingClientRect(); e.g.classList.add('pop');
+  }, 600 + i * step));
+  setTimeout(() => { clearInterval(iv); B.anim = false; update(); }, 600 + arr.length * step + 60);
+}
+
+$('#genBtn').onclick = () => generate();
+$('#undoBtn').onclick = undo;
+$('#clearBtn').onclick = () => { if (!B.root) return; pushHist(); B.picks = {}; B.scores = {}; update(); };
+$('#editBtn').onclick = () => { if (!B.root) return; B.edit = !B.edit; B.sel = null; $('#editBtn').classList.toggle('on', B.edit); update(); };
+$('#layoutSel').onchange = () => { if (B.root) render(); };
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && mode === 'bracket' && !(document.activeElement && document.activeElement.classList.contains('score'))){ e.preventDefault(); undo(); } });
+
+/* ================= LANGUAGE ================= */
+function applyLang(){
+  document.documentElement.lang = LANG;
+  $$('[data-i18n]').forEach(el => el.textContent = T(el.dataset.i18n));
+  $('#langBtn').textContent = LANG === 'ja' ? '🌐 EN' : '🌐 日本語';
+  $('#themeBtn').textContent = T('thBtn');
+  $('#thCapL').textContent = T('thL'); $('#thCapD').textContent = T('thD');
+  $('#thPanel').setAttribute('aria-label', T('thBtn'));
+  $$('#thPanel [data-th]').forEach(b => { b.textContent = T('th_' + b.dataset.th); b.setAttribute('aria-pressed', b.dataset.th === THEME ? 'true' : 'false'); });
+  renderTags(); podLabel();
+  $$('.pod h3').forEach((h, t) => h.textContent = T('pod') + ' ' + L(t));
+  if (mode === 'group') renderGroups();
+  if (mode === 'league') renderLeague();
+  if (!$('#guide').hidden) renderGuide();
+  if (B.root){ const keep = B.anim; if (!keep) render(); }
+}
+function thOpen(open){
+  const p = $('#thPanel'), b = $('#themeBtn');
+  if (open === undefined) open = !p.classList.contains('open');
+  p.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) setTimeout(() => ($('#thPanel [aria-pressed="true"]') || $('#thPanel [data-th]')).focus(), 30); else b.focus();
+}
+$('#themeBtn').onclick = e => { e.stopPropagation(); thOpen(); };
+$$('#thPanel [data-th]').forEach(b => b.onclick = e => {
+  e.stopPropagation(); THEME = b.dataset.th; LSset('meridi_theme', THEME); paintTheme();
+  $$('#thPanel [data-th]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+});
+$('#thPanel').addEventListener('keydown', e => {
+  const list = $$('#thPanel [data-th]'), k = list.indexOf(document.activeElement);
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); thOpen(false); return; }
+  const n = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key];
+  if (n && k >= 0){ e.preventDefault(); e.stopPropagation(); list[(k + n + 6) % 6].focus(); }
+});
+document.addEventListener('click', e => { const p = $('#thPanel'); if (p.classList.contains('open') && !p.contains(e.target)) thOpen(false); });
+$('#langBtn').onclick = () => { LANG = LANG === 'ja' ? 'en' : 'ja'; LSset('meridiplay_lang', LANG); applyLang(); };
+
+/* ================= INIT ================= */
+podBuild(); applyLang();
+})();
+</script>
+<a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
+<!-- GoatCounter -->
+<script data-goatcounter="https://meridibrand.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
