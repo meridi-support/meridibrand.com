@@ -145,13 +145,50 @@ body.landz #mainBox{padding-right:84px;box-sizing:border-box}
 /* 横向き：お知らせ（初めて出会ったカード など）は、右の拡大ボタンにかからないよう、上のまん中に出す */
 body.landz .toasts{right:auto!important;left:50%;top:10px!important;transform:translateX(-50%);align-items:center;max-width:calc(100vw - 120px)}
 body.landz .toasts > *{max-width:100%;white-space:normal}
+
+/* ===== v1.2 本気版：カードの紙・裏の紋・めくる動き・テーブルの布と灯り ===== */
+.cf::before{content:'';position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:6px;z-index:2;pointer-events:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,#000 35%,transparent)}
+.cf::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:8px;
+  background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 58%,rgba(0,0,0,.34) 100%),var(--paper,none);background-size:100% 100%,180px 180px}
+.cf .shine{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;border-radius:8px}
+.cf .shine::before{content:'';position:absolute;top:-20%;bottom:-20%;width:45%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);transform:skewX(-12deg)}
+.card.lit .cf .shine::before{animation:cShine 1.4s ease-in-out forwards}
+@keyframes cShine{to{left:140%}}
+.cb{color:var(--line);background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--line) 14%,#05070c),#04060a 75%);overflow:hidden}
+.cb::before,.cb::after{display:none}
+.cb svg{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--line) 45%,transparent))}
+.cb{box-shadow:0 8px 18px #000c,inset 0 0 18px #000a}
+body.gold .cb{color:#ffd25a}
+/* カードの厚み（めくる途中に紙のふちが見える） */
+.ci .edge{position:absolute;top:2px;bottom:2px;left:50%;width:3px;margin-left:-1.5px;transform:rotateY(90deg);background:linear-gradient(#e9dcc0,#b9a37a);border-radius:1px}
+.card.lift{animation:cLift 1s var(--E)}
+@keyframes cLift{0%{transform:none}45%{transform:translateY(-16px) scale(1.07)}100%{transform:none}}
+.slot::after{content:'';position:absolute;left:8%;right:8%;bottom:-10px;height:16px;border-radius:50%;background:radial-gradient(ellipse,#000a,transparent 70%);pointer-events:none;opacity:0;transition:opacity .6s}
+.slot:has(.card)::after{opacity:1}
+.slot.cross::after{display:none}
+.fan .card .ci{box-shadow:-2px 3px 6px #0008;border-radius:8px}
+/* テーブル：ベルベットの布・灯りの輪・木のふち */
+.table{border:1px solid color-mix(in srgb,var(--line) 30%,#2a1d10);
+  background:radial-gradient(ellipse at 50% 120%,rgba(255,190,110,.16),transparent 60%),radial-gradient(ellipse at 50% 110%,#16243c 0%,#0b1024 50%,#05050f 100%);
+  box-shadow:inset 0 0 0 5px #1a120b,inset 0 0 0 6px color-mix(in srgb,var(--line) 25%,#3a2a18),inset 0 0 70px #000d,0 12px 30px #0009}
+.table::before{content:'';position:absolute;inset:0;background:var(--cloth,none);background-size:128px 128px;opacity:.5;pointer-events:none;border-radius:18px}
+.board{background:radial-gradient(ellipse at 50% 50%,rgba(255,200,130,.05),transparent 70%);border-radius:24px}
+/* まとめ：日付と注意書き */
+.summary .sdate{text-align:center;font-size:12px;letter-spacing:4px;color:var(--gold);opacity:.8;margin-bottom:4px}
+.summary .scare{font-size:11.5px;line-height:1.8;opacity:.6;margin-top:10px;border-top:1px solid #e8c26a33;padding-top:8px}
+.disc{line-height:1.8}
+@media(prefers-reduced-motion:reduce){.card.lift,.card.lit .cf .shine::before{animation:none}}
+
+/* v1.2 色の名前が長いと見出しが2行になって、⛶ が下の行に落ちていた → 短い名前・決まった幅に */
+#tPal{min-width:104px;justify-content:center}
+header .tg{flex:none}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 <svg id="defsSvg" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span id="bT">タロット占い</span><span class="ver" style="font:11px 'Courier New',monospace;opacity:.6;margin-left:6px">v1.1</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span id="bT">タロット占い</span><span class="ver" style="font:11px 'Courier New',monospace;opacity:.6;margin-left:6px">v1.2</span></div>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tSp1"></button><button class="tg" id="tSp3"></button><button class="tg" id="tSp10"></button>
@@ -255,11 +292,11 @@ const ART = [
 /* ================= 猫タロット 浮世絵風 絵柄 ================= */
 let INK, FILL, FILL2, MID, BG, LANG = 'ja';
 const PALS = {
-  matrix: { ink:'#39ff14', fill:'#0d2e0e', fill2:'#164a17', mid:'#0a240b', bg:'#040a05', page:'#030604', txt:'#e4f2e4', glow:'#39ff1433', ja:'✨ 蛍火', en:'✨ Firefly' },
-  sumi:   { ink:'#2b2622', fill:'#ddd2bb', fill2:'#c8b898', mid:'#e8dfcb', bg:'#f4eddd', page:'#e6dccb', txt:'#2b2622', glow:'#00000000', ja:'和紙と墨（目にやさしい）', en:'Washi & Sumi (easy on the eyes)' },
-  ai:     { ink:'#9cc0ff', fill:'#17284a', fill2:'#22385f', mid:'#111e38', bg:'#0a1326', page:'#070d1a', txt:'#dfe8f7', glow:'#9cc0ff22', ja:'藍（暗い部屋向き）', en:'Indigo (for dark rooms)' },
-  kin:    { ink:'#e8c26a', fill:'#33270c', fill2:'#4a3912', mid:'#241b08', bg:'#120d04', page:'#0b0803', txt:'#f2e8d0', glow:'#e8c26a22', ja:'金', en:'Gold' },
-  sakura: { ink:'#ffb3cf', fill:'#3a1a28', fill2:'#52243a', mid:'#261019', bg:'#140a10', page:'#0d070a', txt:'#f7e4ec', glow:'#ffb3cf22', ja:'夜桜', en:'Night Sakura' }
+  matrix: { ink:'#39ff14', fill:'#0d2e0e', fill2:'#164a17', mid:'#0a240b', bg:'#040a05', page:'#030604', txt:'#e4f2e4', glow:'#39ff1433', sj:'✨ 蛍火', se:'✨ Firefly', ja:'✨ 蛍火', en:'✨ Firefly' },
+  sumi:   { ink:'#2b2622', fill:'#ddd2bb', fill2:'#c8b898', mid:'#e8dfcb', bg:'#f4eddd', page:'#e6dccb', txt:'#2b2622', glow:'#00000000', sj:'📜 和紙', se:'📜 Washi', ja:'和紙と墨（目にやさしい）', en:'Washi & Sumi (easy on the eyes)' },
+  ai:     { ink:'#9cc0ff', fill:'#17284a', fill2:'#22385f', mid:'#111e38', bg:'#0a1326', page:'#070d1a', txt:'#dfe8f7', glow:'#9cc0ff22', sj:'🌌 藍', se:'🌌 Indigo', ja:'藍（暗い部屋向き）', en:'Indigo (for dark rooms)' },
+  kin:    { ink:'#e8c26a', fill:'#33270c', fill2:'#4a3912', mid:'#241b08', bg:'#120d04', page:'#0b0803', txt:'#f2e8d0', glow:'#e8c26a22', sj:'🌟 金', se:'🌟 Gold', ja:'金', en:'Gold' },
+  sakura: { ink:'#ffb3cf', fill:'#3a1a28', fill2:'#52243a', mid:'#261019', bg:'#140a10', page:'#0d070a', txt:'#f7e4ec', glow:'#ffb3cf22', sj:'🌸 夜桜', se:'🌸 Sakura', ja:'夜桜', en:'Night Sakura' }
 };
 function applyPal(){
   const P = PALS[(typeof D !== 'undefined' && D.pal) || 'matrix'] || PALS.matrix;
@@ -271,6 +308,9 @@ function applyPal(){
     <pattern id="seigaiha" width="20" height="10" patternUnits="userSpaceOnUse"><g fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".8"><circle cx="10" cy="10" r="9"/><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="3"/><circle cx="0" cy="5" r="9"/><circle cx="20" cy="5" r="9"/></g></pattern>
     <pattern id="asanoha" width="24" height="14" patternUnits="userSpaceOnUse"><g fill="none" stroke="${INK}" stroke-opacity=".12" stroke-width=".6"><path d="M0 0 L12 7 L24 0 M0 14 L12 7 L24 14 M12 0 L12 14 M0 7 L24 7"/></g></pattern>
     <pattern id="stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0 L0 5" stroke="${INK}" stroke-opacity=".35" stroke-width="1.6"/></pattern>
+    <radialGradient id="furH" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="${INK}" stop-opacity=".22"/><stop offset=".55" stop-color="${INK}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="furB" cx=".4" cy=".25" r=".85"><stop offset="0" stop-color="${INK}" stop-opacity=".16"/><stop offset=".6" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+    <radialGradient id="eyeG" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="${INK}"/><stop offset="1" stop-color="${INK}" stop-opacity=".55"/></radialGradient>
     <linearGradient id="bokashi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".22"/><stop offset=".35" stop-color="${INK}" stop-opacity="0"/></linearGradient>
   </defs>`;
 }
@@ -279,22 +319,33 @@ function applyPal(){
 
 // 猫の顔：つり目・ひげ・口元。eye: 'open'|'closed'|'sly'
 function face(x, y, r, eye = 'open', rot = 0){
-  const ex = r * .42, ey = y - r * .05;
+  const ex = r * .42, ey = y - r * .05, P = (a, b) => `${(x + a * r).toFixed(2)} ${(y + b * r).toFixed(2)}`;
+  const eyeShape = s => `M${P(s * .16, -.01)} Q${P(s * .42, -.33)} ${P(s * .7, -.08)} Q${P(s * .44, .17)} ${P(s * .16, -.01)}Z`;
   const eyes = eye === 'closed'
-    ? `<path d="M${x - ex - r * .22} ${ey} Q${x - ex} ${ey + r * .22} ${x - ex + r * .22} ${ey} M${x + ex - r * .22} ${ey} Q${x + ex} ${ey + r * .22} ${x + ex + r * .22} ${ey}" stroke-width="${r * .12}"/>`
-    : `<path d="M${x - ex - r * .26} ${ey + r * .05} Q${x - ex} ${ey - r * .28} ${x - ex + r * .26} ${ey - r * .06} Q${x - ex} ${ey + r * .16} ${x - ex - r * .26} ${ey + r * .05} Z
-              M${x + ex + r * .26} ${ey + r * .05} Q${x + ex} ${ey - r * .28} ${x + ex - r * .26} ${ey - r * .06} Q${x + ex} ${ey + r * .16} ${x + ex + r * .26} ${ey + r * .05} Z" fill="${INK}" stroke-width="${r * .06}"/>
-       <path d="M${x - ex} ${ey - r * .14} L${x - ex} ${ey + r * .1} M${x + ex} ${ey - r * .14} L${x + ex} ${ey + r * .1}" stroke="${BG}" stroke-width="${r * (eye === 'sly' ? .05 : .09)}"/>`;
+    ? `<path d="M${P(-.64, -.05)} Q${P(-.42, .2)} ${P(-.18, -.05)} M${P(.64, -.05)} Q${P(.42, .2)} ${P(.18, -.05)}" fill="none" stroke-width="${r * .12}"/>
+       <path d="M${P(-.66, -.06)} l${-r * .08} ${-r * .05} M${P(.66, -.06)} l${r * .08} ${-r * .05}" stroke-width="${r * .06}"/>`
+    : `<path d="${eyeShape(-1)} ${eyeShape(1)}" fill="url(#eyeG)" stroke-width="${r * .07}"/>
+       <path d="M${P(-.7, -.08)} l${-r * .1} ${-r * .07} M${P(.7, -.08)} l${r * .1} ${-r * .07}" stroke-width="${r * .06}"/>
+       <path d="M${P(-.42, -.2)} L${P(-.42, .07)} M${P(.42, -.2)} L${P(.42, .07)}" stroke="${BG}" stroke-width="${r * (eye === 'sly' ? .045 : .085)}"/>
+       <circle cx="${x - ex + r * .09}" cy="${ey - r * .1}" r="${r * .055}" fill="#fff" stroke="none" opacity=".9"/><circle cx="${x + ex + r * .09}" cy="${ey - r * .1}" r="${r * .055}" fill="#fff" stroke="none" opacity=".9"/>`;
+  const cheek = s => `M${P(s * .93, .02)} L${P(s * 1.12, .14)} L${P(s * .98, .22)} L${P(s * 1.14, .36)} L${P(s * .96, .44)} L${P(s * 1.05, .6)} L${P(s * .78, .66)}`;
   return `<g transform="rotate(${rot} ${x} ${y})" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M${x - r * .95} ${y - r * .1} L${x - r * .82} ${y - r * 1.35} Q${x - r * .55} ${y - r * 1.05} ${x - r * .25} ${y - r * .92}
-             Q${x} ${y - r * 1.02} ${x + r * .25} ${y - r * .92} Q${x + r * .55} ${y - r * 1.05} ${x + r * .82} ${y - r * 1.35} L${x + r * .95} ${y - r * .1}
-             Q${x + r * 1.1} ${y + r * .75} ${x} ${y + r * .9} Q${x - r * 1.1} ${y + r * .75} ${x - r * .95} ${y - r * .1} Z" fill="${FILL2}" stroke-width="${r * .14}"/>
-    <path d="M${x - r * .7} ${y - r * 1.05} L${x - r * .62} ${y - r * .55} M${x + r * .7} ${y - r * 1.05} L${x + r * .62} ${y - r * .55}" stroke-width="${r * .07}" opacity=".7"/>
-    <path d="M${x - r * .2} ${y - r * .75} Q${x} ${y - r * .5} ${x + r * .2} ${y - r * .75} M${x - r * .1} ${y - r * .55} L${x} ${y - r * .4} L${x + r * .1} ${y - r * .55}" fill="none" stroke-width="${r * .08}" opacity=".8"/>
+    <path d="${cheek(-1)} ${cheek(1)}" fill="${FILL2}" stroke-width="${r * .1}"/>
+    <path d="M${P(-.95, -.1)} L${P(-.82, -1.35)} Q${P(-.55, -1.05)} ${P(-.25, -.92)} Q${P(0, -1.02)} ${P(.25, -.92)} Q${P(.55, -1.05)} ${P(.82, -1.35)} L${P(.95, -.1)}
+             Q${P(1.1, .75)} ${P(0, .9)} Q${P(-1.1, .75)} ${P(-.95, -.1)} Z" fill="${FILL2}" stroke-width="${r * .14}"/>
+    <path d="M${P(-.95, -.1)} L${P(-.82, -1.35)} Q${P(-.55, -1.05)} ${P(-.25, -.92)} Q${P(0, -1.02)} ${P(.25, -.92)} Q${P(.55, -1.05)} ${P(.82, -1.35)} L${P(.95, -.1)}
+             Q${P(1.1, .75)} ${P(0, .9)} Q${P(-1.1, .75)} ${P(-.95, -.1)} Z" fill="url(#furH)" stroke="none"/>
+    <path d="M${P(-.76, -.62)} L${P(-.74, -1.12)} L${P(-.46, -.86)}Z M${P(.76, -.62)} L${P(.74, -1.12)} L${P(.46, -.86)}Z" fill="${MID}" stroke-width="${r * .05}" opacity=".9"/>
+    <path d="M${P(-.72, -.98)} l${r * .1} ${r * .14} M${P(-.66, -1.02)} l${r * .12} ${r * .1} M${P(.72, -.98)} l${-r * .1} ${r * .14} M${P(.66, -1.02)} l${-r * .12} ${r * .1}" stroke-width="${r * .03}" opacity=".7"/>
+    <path d="M${P(-.22, -.78)} Q${P(0, -.5)} ${P(.22, -.78)} M${P(-.11, -.58)} L${P(0, -.42)} L${P(.11, -.58)} M${P(-.42, -.7)} Q${P(-.36, -.55)} ${P(-.4, -.42)} M${P(.42, -.7)} Q${P(.36, -.55)} ${P(.4, -.42)}" fill="none" stroke-width="${r * .075}" opacity=".85"/>
+    <path d="M${P(-.86, .02)} q${r * .16} ${r * .02} ${r * .26} ${r * .1} M${P(.86, .02)} q${-r * .16} ${r * .02} ${-r * .26} ${r * .1}" fill="none" stroke-width="${r * .06}" opacity=".7"/>
     ${eyes}
-    <path d="M${x - r * .1} ${y + r * .32} L${x} ${y + r * .42} L${x + r * .1} ${y + r * .32} M${x} ${y + r * .42} Q${x - r * .18} ${y + r * .62} ${x - r * .3} ${y + r * .5} M${x} ${y + r * .42} Q${x + r * .18} ${y + r * .62} ${x + r * .3} ${y + r * .5}" fill="none" stroke-width="${r * .08}"/>
-    <path d="M${x - r * .45} ${y + r * .35} Q${x - r * .9} ${y + r * .2} ${x - r * 1.5} ${y + r * .1} M${x - r * .45} ${y + r * .48} Q${x - r * .9} ${y + r * .5} ${x - r * 1.45} ${y + r * .62}
-             M${x + r * .45} ${y + r * .35} Q${x + r * .9} ${y + r * .2} ${x + r * 1.5} ${y + r * .1} M${x + r * .45} ${y + r * .48} Q${x + r * .9} ${y + r * .5} ${x + r * 1.45} ${y + r * .62}" fill="none" stroke-width="${r * .05}"/>
+    <ellipse cx="${x - r * .19}" cy="${y + r * .5}" rx="${r * .23}" ry="${r * .17}" fill="${MID}" stroke="none" opacity=".85"/><ellipse cx="${x + r * .19}" cy="${y + r * .5}" rx="${r * .23}" ry="${r * .17}" fill="${MID}" stroke="none" opacity=".85"/>
+    <path d="M${P(-.12, .3)} Q${P(0, .26)} ${P(.12, .3)} L${P(0, .42)}Z" fill="${INK}" stroke-width="${r * .05}"/>
+    <path d="M${P(0, .42)} L${P(0, .5)} Q${P(-.16, .66)} ${P(-.3, .54)} M${P(0, .5)} Q${P(.16, .66)} ${P(.3, .54)}" fill="none" stroke-width="${r * .07}"/>
+    <g fill="${INK}" stroke="none" opacity=".75"><circle cx="${x - r * .26}" cy="${y + r * .45}" r="${r * .025}"/><circle cx="${x - r * .16}" cy="${y + r * .52}" r="${r * .025}"/><circle cx="${x + r * .26}" cy="${y + r * .45}" r="${r * .025}"/><circle cx="${x + r * .16}" cy="${y + r * .52}" r="${r * .025}"/></g>
+    <path d="M${P(-.42, .42)} Q${P(-.9, .24)} ${P(-1.55, .12)} M${P(-.42, .5)} Q${P(-.95, .48)} ${P(-1.6, .44)} M${P(-.42, .56)} Q${P(-.9, .62)} ${P(-1.45, .74)}
+             M${P(.42, .42)} Q${P(.9, .24)} ${P(1.55, .12)} M${P(.42, .5)} Q${P(.95, .48)} ${P(1.6, .44)} M${P(.42, .56)} Q${P(.9, .62)} ${P(1.45, .74)}" fill="none" stroke-width="${r * .035}" opacity=".9"/>
   </g>`;
 }
 // 縦書き題箋（右上）＋番号
@@ -310,11 +361,27 @@ const seal = (x = 14, y = 268) => `<g transform="translate(${x},${y})"><rect wid
 const frame = (bg = 'seigaiha') => `<rect x="6" y="6" width="168" height="288" fill="url(#${bg})"/><rect x="6" y="6" width="168" height="288" fill="url(#bokashi)"/>
   <rect x="6" y="6" width="168" height="288" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
 // とら縞の胴（楕円）
-const body = (cx, cy, rx, ry, rot = 0) => `<g transform="rotate(${rot} ${cx} ${cy})"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${FILL}" stroke="${INK}" stroke-width="3"/>
-  <ellipse cx="${cx}" cy="${cy}" rx="${rx - 2}" ry="${ry - 2}" fill="url(#stripe)"/></g>`;
+const body = (cx, cy, rx, ry, rot = 0) => {
+  /* v1.2：影・毛のグラデーション・腹の明るさ・筆で描いたとら縞・ふちの毛 */
+  let st = '';
+  for (let q = 0; q < 6; q++){
+    const xx = cx - rx * .68 + q * rx * .27, kx = (xx - cx) / rx, top = cy - ry * Math.sqrt(Math.max(0, 1 - kx * kx)) + 1.5;
+    const L = ry * (.58 + (q % 2) * .3), w = Math.max(1.6, rx * (.095 + (q % 3) * .02)), bend = rx * .06 * (q % 2 ? 1 : -1);
+    const f = v => v.toFixed(1);
+    st += `M${f(xx - w)} ${f(top)} C${f(xx - w * 1.25)} ${f(top + L * .4)} ${f(xx - w * .35 + bend)} ${f(top + L * .82)} ${f(xx + bend)} ${f(top + L)} C${f(xx + w * .55 + bend)} ${f(top + L * .72)} ${f(xx + w * 1.1)} ${f(top + L * .35)} ${f(xx + w)} ${f(top)}Z `;
+  }
+  let fur = ''; for (let q = 0; q < 9; q++){ const a = Math.PI * (.15 + q * .085), bx = cx + Math.cos(a) * rx, by = cy + Math.sin(a) * ry; fur += `M${bx.toFixed(1)} ${by.toFixed(1)} l${(Math.cos(a + .5) * 3).toFixed(1)} ${(Math.sin(a + .5) * 3).toFixed(1)} `; }
+  return `<g transform="rotate(${rot} ${cx} ${cy})">
+  <ellipse cx="${cx}" cy="${cy + ry * .96}" rx="${rx * 1.05}" ry="${Math.max(2.5, ry * .12)}" fill="#000" opacity=".35"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${FILL}" stroke="${INK}" stroke-width="3"/>
+  <clipPath id="bc${Math.round(cx * 7 + cy)}"><ellipse cx="${cx}" cy="${cy}" rx="${rx - 1.5}" ry="${ry - 1.5}"/></clipPath>
+  <g clip-path="url(#bc${Math.round(cx * 7 + cy)})"><path d="${st}" fill="${INK}" opacity=".5"/>
+  <ellipse cx="${cx}" cy="${cy + ry * .78}" rx="${rx * .62}" ry="${ry * .42}" fill="${FILL2}" opacity=".7"/></g>
+  <ellipse cx="${cx}" cy="${cy}" rx="${rx - 1.5}" ry="${ry - 1.5}" fill="url(#furB)"/>
+  <path d="${fur}" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/></g>`; };
 // しっぽ（太い筆）
-const tail = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${FILL}" stroke-width="3" stroke-linecap="round"/>`;
-const leg = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${FILL}" stroke-width="2.4" stroke-linecap="round"/>`;
+const tail = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="7.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${FILL}" stroke-width="3.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-dasharray="2.4 5.5" stroke-linecap="butt" opacity=".7"/><path d="${d}" fill="none" stroke="${FILL2}" stroke-width="1" stroke-linecap="round" opacity=".8" transform="translate(-.6,-.6)"/>`;
+const leg = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${FILL}" stroke-width="2.8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-dasharray="1.6 6" opacity=".55"/>`;
 const wave = (y) => `<path d="M6 ${y} Q26 ${y - 14} 46 ${y} T86 ${y} T126 ${y} T174 ${y}" fill="none" stroke="${INK}" stroke-width="2.4"/>
   <path d="M6 ${y + 8} Q26 ${y - 4} 46 ${y + 8} T86 ${y + 8} T126 ${y + 8} T174 ${y + 8}" fill="none" stroke="${INK}" stroke-width="1" opacity=".6"/>`;
 const cloud = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})" fill="${BG}" stroke="${INK}" stroke-width="1.4"><path d="M0 10 Q0 0 10 2 Q14 -6 24 -2 Q34 -6 38 4 Q48 4 46 12 Z"/><path d="M8 8 Q14 4 20 8 M26 6 Q32 2 36 8" fill="none" opacity=".7"/></g>`;
@@ -675,7 +742,7 @@ const UI = {
     up:'正位置', rv:'逆位置', sumT:'総合のメッセージ', q2:q=>`問い：「${q}」`,
     sumUp:'正位置のカードが多く、流れは素直に前へ進んでいます。今の気持ちを信じて大丈夫です。', sumRv:'逆位置のカードが多く出ました。悪い意味ではなく「立ち止まって整える時」というサインです。焦らず、足元を整えましょう。', sumMix:'正位置と逆位置がほどよく混ざっています。進むことと整えることを、交互に意識すると吉。',
     key:(a,b)=>`鍵となるのは「${a}」のカード。${b}`, final:(a)=>`そして行き着く先には「${a}」。`,
-    hint:'🎨＝配色切替（「和紙と墨」は目にやさしい） ・ Space＝切る／おまかせ ・ ← →＝選ぶ ・ Enter＝引く ・ 1 / 3 / 0＝引き方 ・ R＝逆位置 ・ B＝図鑑 ・ G＝遊び方', disc:'※ 浮世絵風の猫の図柄と解釈は MeridiPlay オリジナルです。娯楽としてお楽しみください。',
+    hint:'🎨＝配色切替（「和紙と墨」は目にやさしい） ・ Space＝切る／おまかせ ・ ← →＝選ぶ ・ Enter＝引く ・ 1 / 3 / 0＝引き方 ・ R＝逆位置 ・ B＝図鑑 ・ G＝遊び方', disc:'※ 浮世絵風の猫の図柄と解釈は MeridiPlay オリジナルです。娯楽としてお楽しみください。', care:'※ 病気・お金・法律のことは占いで決めず、お医者さんや専門家にご相談ください。占いは楽しみのためのもので、当たる・当たらないを決めるものではありません。', dateT:d=>`${d} の占い`,
     bkT:'カード図鑑', bkP:(a,c)=>`${a} / 22 枚 ・ 占った回数 ${c}`, reset:'記録を消す', confirm:'図鑑と履歴をすべて消しますか？', newC:'初めて出会ったカード：', lock:'？？？',
     gold:'✨ 星の金色に染まりました', meridi:'🐾 23 枚目のカード……は、まだ存在しません' },
   en: { title:'Cat Tarot', sp1:'🂠 One card', sp3:'🂠 Three cards', sp10:'🂠 Celtic Cross', rev:v=>'↕ Reversals '+(v?'ON':'OFF'), book:'📖 Card book', guide:'📜 How to play',
@@ -684,7 +751,7 @@ const UI = {
     up:'Upright', rv:'Reversed', sumT:'Overall message', q2:q=>`Question: "${q}"`,
     sumUp:'Most cards are upright — the flow is moving forward. Trust how you feel.', sumRv:'Many cards are reversed. Not a bad sign: it is time to pause and re-balance.', sumMix:'Upright and reversed cards are mixed. Alternate between moving forward and tidying up.',
     key:(a,b)=>`The key card is "${a}". ${b}`, final:a=>`And at the end of the road: "${a}".`,
-    hint:'Space = shuffle / pick for me · ← → = choose · Enter = take · 1 / 3 / 0 = spread · R = reversals · B = book · G = guide', disc:'Artwork and interpretations are original to MeridiPlay. For entertainment.',
+    hint:'Space = shuffle / pick for me · ← → = choose · Enter = take · 1 / 3 / 0 = spread · R = reversals · B = book · G = guide', disc:'Artwork and interpretations are original to MeridiPlay. For entertainment.', care:'* Please do not decide health, money or legal matters by tarot. Ask a doctor or an expert. Fortunes are just for fun; they do not decide what will or will not happen.', dateT:d=>`Reading of ${d}`,
     bkT:'CARD BOOK', bkP:(a,c)=>`${a} / 22 cards · ${c} readings`, reset:'Erase records', confirm:'Erase the book and history?', newC:'New card met: ', lock:'???',
     gold:'✨ Bathed in starlight gold', meridi:'🐾 The 23rd card… does not exist yet' }
 };
@@ -723,14 +790,46 @@ function skySize(){ sky.width = innerWidth; sky.height = innerHeight; stars = Ar
 function skyLoop(t){
   sx.clearRect(0, 0, sky.width, sky.height);
   const gr = sx.createRadialGradient(sky.width / 2, -100, 50, sky.width / 2, 0, sky.height); gr.addColorStop(0, '#0d1a36'); gr.addColorStop(1, '#05050f'); sx.fillStyle = gr; sx.fillRect(0, 0, sky.width, sky.height);
-  stars.forEach(s => { const a = .35 + .3 * Math.sin(t / 1000 * s.s + s.p); sx.fillStyle = `rgba(210,255,215,${a})`; sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 7); sx.fill(); });
+  stars.forEach(s => { const a = .35 + .3 * Math.sin(t / 1000 * s.s + s.p); sx.fillStyle = `rgba(232,240,255,${a})`; sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 7); sx.fill(); });
+  /* v1.2 月と、ゆっくり流れる雲（点滅なし） */
+  const W = sky.width, Hh = sky.height, mx = W * .86, my = Math.min(120, Hh * .14), mr = Math.max(18, Math.min(W, Hh) * .03);
+  const hl = sx.createRadialGradient(mx, my, mr, mx, my, mr * 7); hl.addColorStop(0, 'rgba(255,236,196,.16)'); hl.addColorStop(1, 'rgba(255,236,196,0)'); sx.fillStyle = hl; sx.fillRect(mx - mr * 7, my - mr * 7, mr * 14, mr * 14);
+  const mg = sx.createRadialGradient(mx - mr * .3, my - mr * .3, mr * .2, mx, my, mr); mg.addColorStop(0, '#fff8e6'); mg.addColorStop(1, '#e0d2aa'); sx.fillStyle = mg; sx.beginPath(); sx.arc(mx, my, mr, 0, 7); sx.fill();
+  sx.fillStyle = 'rgba(160,145,115,.22)'; [[-.3, .12, .22], [.28, -.18, .14], [.08, .38, .1]].forEach(([a, b, r]) => { sx.beginPath(); sx.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); sx.fill(); });
+  if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    [[.0, 26, .2, .5], [2.4, 18, .32, .38], [4.1, 34, .12, .3]].forEach(([ph, sp, yk, a], q) => {
+      const cxp = ((t / 1000 * sp + ph * 400) % (W + 900)) - 450, cyp = Hh * yk, rr = Math.max(W, Hh) * .32;
+      sx.save(); sx.translate(cxp, cyp); sx.scale(1.8, .42);
+      const cg = sx.createRadialGradient(0, 0, 0, 0, 0, rr); cg.addColorStop(0, `rgba(70,80,120,${.11 * a * 2})`); cg.addColorStop(1, 'rgba(70,80,120,0)');
+      sx.fillStyle = cg; sx.fillRect(-rr, -rr, rr * 2, rr * 2); sx.restore();
+    });
+  }
   requestAnimationFrame(skyLoop);
 }
+
+/* ================= v1.2 カードの裏（Meridi オリジナルの紋：月と猫の目・青海波・金の唐草ふうの線） ================= */
+const BACK_SVG = `<svg viewBox="0 0 84 140" preserveAspectRatio="none" aria-hidden="true">
+  <defs><pattern id="bkW" width="12" height="6" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width=".45"><circle cx="6" cy="6" r="5.4"/><circle cx="6" cy="6" r="3.6"/><circle cx="6" cy="6" r="1.8"/><circle cx="0" cy="3" r="5.4"/><circle cx="12" cy="3" r="5.4"/></g></pattern>
+  <radialGradient id="bkG" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+  <rect x="5" y="5" width="74" height="130" rx="4" fill="url(#bkW)"/>
+  <rect x="5" y="5" width="74" height="130" rx="4" fill="url(#bkG)"/>
+  <g fill="none" stroke="currentColor" stroke-linecap="round">
+    <rect x="4" y="4" width="76" height="132" rx="5" stroke-width="1.1" stroke-opacity=".85"/>
+    <rect x="7.5" y="7.5" width="69" height="125" rx="3" stroke-width=".5" stroke-opacity=".6"/>
+    <path d="M7.5 20 Q14 20 14 14 Q14 7.5 20 7.5 M76.5 20 Q70 20 70 14 Q70 7.5 64 7.5 M7.5 120 Q14 120 14 126 Q14 132.5 20 132.5 M76.5 120 Q70 120 70 126 Q70 132.5 64 132.5" stroke-width=".7"/>
+    <path d="M42 22 C30 34 30 48 42 56 C54 48 54 34 42 22Z M42 118 C30 106 30 92 42 84 C54 92 54 106 42 118Z" stroke-width=".55" stroke-opacity=".7"/>
+    <circle cx="42" cy="70" r="17" stroke-width="1.1"/><circle cx="42" cy="70" r="13.5" stroke-width=".45" stroke-opacity=".7"/>
+    <path d="M42 46v6M42 88v6M18 70h6M60 70h6" stroke-width=".7"/>
+  </g>
+  <path d="M47.5 58.5A12 12 0 1 0 47.5 81.5A13.5 13.5 0 0 1 47.5 58.5Z" fill="currentColor" fill-opacity=".85"/>
+  <path d="M44 64 Q51 70 44 76 Q48.5 70 44 64Z" fill="currentColor"/>
+  <g fill="currentColor"><circle cx="42" cy="17" r="1.1"/><circle cx="42" cy="123" r="1.1"/><path d="M42 34l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3Z" fill-opacity=".8"/></g>
+</svg>`;
 
 /* ================= CARD DOM ================= */
 function cardEl(i, opts = {}){
   const el = H('div', 'card' + (opts.down !== false ? ' down' : '') + (opts.big ? ' big' : '') + (opts.rev ? ' rev' : ''));
-  el.innerHTML = `<div class="ci"><div class="cf"><div class="art cat">${catSvg(i)}</div></div><div class="cb"></div></div>`;
+  el.innerHTML = `<div class="ci"><div class="cf"><div class="art cat">${catSvg(i)}</div><i class="shine"></i></div><div class="cb">${BACK_SVG}</div><i class="edge"></i></div>`;
   el._i = i; return el;
 }
 
@@ -814,7 +913,8 @@ async function reveal(){
   await sleep(500);
   for (let k = 0; k < picks.length; k++){
     const s = $('sl' + k), el = s.querySelector('.card');
-    el.classList.remove('down'); s.classList.add('glow'); sfx('flip');
+    el.classList.add('lift'); el.classList.remove('down'); s.classList.add('glow'); sfx('flip');
+    setTimeout(() => el.classList.add('lit'), 520); setTimeout(() => el.classList.remove('lift'), 1000);
     const p = picks[k];
     if (!D.got[p.i]){ D.got[p.i] = 0; toast(T('newC') + cName(p.i)); }
     D.got[p.i]++;
@@ -822,7 +922,7 @@ async function reveal(){
     await sleep(D.sp === 10 ? 650 : 1000);
   }
   summary(); sfx('chime');
-  D.draws++; D.hist.unshift({ d: new Date().toISOString().slice(0, 16).replace('T', ' '), sp: D.sp, c: picks.map(p => [p.i, p.rev ? 1 : 0]), q: $('qin').value.trim() });
+  D.draws++; D.hist.unshift({ d: (dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`)(new Date()), sp: D.sp, c: picks.map(p => [p.i, p.rev ? 1 : 0]), q: $('qin').value.trim() });
   if (D.hist.length > 30) D.hist.length = 30; save();
   phase = 'done'; ui();
 }
@@ -831,6 +931,15 @@ function addResult(k, p){
   r.innerHTML = `<div class="p">${k + 1}. ${esc(L[k])}<b>${esc(cName(p.i))}</b><i class="${p.rev ? 'rv' : 'up'}">${p.rev ? T('rv') : T('up')}</i></div><div><div class="k">${ROMAN[p.i]} · ${esc(cKey(p.i))}</div><div class="m">${esc(cMean(p.i, p.rev))}</div></div>`;
   $('results').append(r);
 }
+function kanN(n){ const d = '〇一二三四五六七八九'; if (n < 10) return d[n]; const t = Math.floor(n / 10), o = n % 10; return (t > 1 ? d[t] : '') + '十' + (o ? d[o] : ''); }
+function niceDate(dt, J){
+  const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+  if (!J) return `${d} ${['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1]} ${y}`;
+  const ry = y - 2018; return (ry >= 1 ? '令和' + (ry === 1 ? '元' : kanN(ry)) + '年' : y + '年') + kanN(m) + '月' + kanN(d) + '日';
+}
+function histDate(s){ const m = /^(\d+)-(\d+)-(\d+)(?:\s+(\d+:\d+))?/.exec(s || ''); if (!m) return s || ''; const J = D.lang === 'ja';
+  const ry = +m[1] - 2018, tm = m[4] ? ' ' + m[4] : '';
+  return J ? `${ry >= 1 ? '令和' + (ry === 1 ? '元' : ry) : m[1]}年${+m[2]}月${+m[3]}日${tm}` : `${+m[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1]} ${m[1]}${tm}`; }
 function summary(){
   const n = picks.length, rv = picks.filter(p => p.rev).length, q = $('qin').value.trim();
   let t = q ? T('q2', esc(q)) + '<br>' : '';
@@ -838,7 +947,7 @@ function summary(){
   const key = D.sp === 3 ? picks[1] : picks[0];
   if (D.sp > 1) t += '<br>' + T('key', esc(cName(key.i)), esc(cMean(key.i, key.rev)));
   if (D.sp > 1){ const last = picks[n - 1]; t += '<br>' + T('final', esc(cName(last.i))); }
-  const s = H('div', 'summary'); s.innerHTML = `<h3>${T('sumT')}</h3>${t}`;
+  const s = H('div', 'summary'); s.innerHTML = `<div class="sdate">${esc(T('dateT', niceDate(new Date(), D.lang === 'ja')))}</div><h3>${T('sumT')}</h3>${t}<div class="scare">${esc(T('care'))}</div>`;
   $('results').prepend(s);
   setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 200);
 }
@@ -947,7 +1056,7 @@ function openBook(){
     b.append(el);
   });
   const h = $('hist'); h.replaceChildren();
-  D.hist.forEach(x => { const d = H('div'); d.innerHTML = `<em>${x.d}</em>${x.c.map(([i, r]) => esc(cName(i)) + (r ? '↓' : '')).join(' ・ ')}${x.q ? ' — ' + esc(x.q) : ''}`; h.append(d); });
+  D.hist.forEach(x => { const d = H('div'); d.innerHTML = `<em>${esc(histDate(x.d))}</em>${x.c.map(([i, r]) => esc(cName(i)) + (r ? '↓' : '')).join(' ・ ')}${x.q ? ' — ' + esc(x.q) : ''}`; h.append(d); });
   $('bookM').classList.add('show');
 }
 
@@ -968,8 +1077,8 @@ function apply(){
   [['tSp1', 1], ['tSp3', 3], ['tSp10', 10]].forEach(([id, n]) => { $(id).textContent = T('sp' + n); $(id).classList.toggle('on', D.sp === n); });
   $('tRev').textContent = T('rev', D.rev); $('tRev').classList.toggle('on', D.rev);
   $('tBook').textContent = T('book'); $('tGuide').textContent = T('guide');
-  $('tPal').textContent = '🎨 ' + (PALS[D.pal] || PALS.matrix)[D.lang];
-  $('qin').placeholder = T('q'); $('hint').textContent = T('hint'); $('disc').textContent = T('disc');
+  { const pp = PALS[D.pal] || PALS.matrix; $('tPal').textContent = '🎨 ' + (D.lang === 'ja' ? pp.sj : pp.se); $('tPal').title = pp[D.lang]; }
+  $('qin').placeholder = T('q'); $('hint').textContent = T('hint'); $('disc').innerHTML = esc(T('disc')) + '<br>' + esc(T('care'));
   if ($('guide').classList.contains('show')) renderGuide();
   ui(); save();
 }
@@ -986,7 +1095,7 @@ $('tLang').onclick = () => { D.lang = D.lang === 'ja' ? 'en' : 'ja'; apply(); re
 $('tSound').onclick = () => { D.sound = !D.sound; try { ac(); } catch(e){} apply(); sfx('pick'); };
 $('tSp1').onclick = () => setSpread(1); $('tSp3').onclick = () => setSpread(3); $('tSp10').onclick = () => setSpread(10);
 $('tRev').onclick = () => { D.rev = !D.rev; apply(); };
-$('tPal').onclick = () => { const k = Object.keys(PALS); D.pal = k[(k.indexOf(D.pal) + 1) % k.length]; refreshArt(); apply(); };
+$('tPal').onclick = () => { const k = Object.keys(PALS); D.pal = k[(k.indexOf(D.pal) + 1) % k.length]; refreshArt(); apply(); try { toast('🎨 ' + PALS[D.pal][D.lang]); } catch(e){} };
 $('tBook').onclick = openBook; $('tGuide').onclick = openGuide;
 $('gClose').onclick = closeGuide;
 $('gPrev').onclick = () => { if (gp > 0){ gp--; renderGuide(); } };
@@ -1019,6 +1128,24 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('resize', () => { skySize(); fitBoard(); if (phase === 'choose') layFan(); });
 
+
+/* ================= v1.2 紙と布の質感 ================= */
+(() => {
+  try {
+    const mk = (S, fn) => { const c = document.createElement('canvas'); c.width = c.height = S; fn(c.getContext('2d'), S); return c.toDataURL(); };
+    let sd = 9; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const paper = mk(256, (g, S) => {
+      for (let i = 0; i < 5000; i++){ const w = R() < .5; g.fillStyle = w ? `rgba(255,250,235,${R() * .09})` : `rgba(0,0,0,${R() * .12})`; g.fillRect(R() * S, R() * S, 1, 1); }
+      for (let i = 0; i < 160; i++){ const x = R() * S, y = R() * S, a = R() * 6.28, l = 8 + R() * 30; g.strokeStyle = R() < .6 ? `rgba(255,250,235,${.05 + R() * .06})` : `rgba(0,0,0,${.06 + R() * .06})`; g.lineWidth = .4 + R() * .5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + .5) * l * .5, y + Math.sin(a + .5) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+      for (let i = 0; i < 14; i++){ const x = R() * S, y = R() * S, r = 20 + R() * 60, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,.05)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    });
+    const cloth = mk(128, (g, S) => {
+      for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2){ const k = ((x + y) % 4 ? 1 : -1) + (R() - .5) * 1.6; g.fillStyle = k > 0 ? `rgba(255,255,255,${k * .035})` : `rgba(0,0,0,${-k * .09})`; g.fillRect(x, y, 2, 2); }
+      for (let i = 0; i < 1400; i++){ g.fillStyle = R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.12)'; g.fillRect(R() * S, R() * S, 1, 1); }
+    });
+    const b = document.body.style; b.setProperty('--paper', `url(${paper})`); b.setProperty('--cloth', `url(${cloth})`);
+  } catch(e){}
+})();
 /* ================= INIT ================= */
 applyPal(); skySize(); requestAnimationFrame(skyLoop);
 buildBoard(); idleDeck(); apply();
