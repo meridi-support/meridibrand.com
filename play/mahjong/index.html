@@ -32,7 +32,8 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;paddi
 .tile .f svg{width:100%;height:100%;display:block}
 body.gold .tile .b{background:linear-gradient(160deg,#ffe08a,#c08a1c);box-shadow:inset 0 0 0 1px #0003,inset 2px 2px 3px #fff8,0 5px 0 #9a6d10,0 6px 0 #e9e1c8,0 9px 0 #cfc5a8,0 12px 10px #0009}
 .tile.pick{cursor:pointer;transition:transform .35s var(--E)}
-.tile.pick:hover,.tile.pick.cur{transform:translateY(-12px)!important}
+.tile .f,.tile .b{transition:transform .35s var(--E)}
+.tile.pick:hover .f,.tile.pick:hover .b,.tile.pick.cur .f,.tile.pick.cur .b{transform:translateY(-12px)}
 .tile.cur .b{outline:2px solid #fff8;outline-offset:3px}
 .tile.big{width:86px;height:116px;border-radius:10px}
 .tile.big .f,.tile.big .b{border-radius:10px}
@@ -132,11 +133,56 @@ body.landz #mainBox{padding-right:84px;box-sizing:border-box}
 /* 横向き：お知らせ（初めて出会ったカード など）は、右の拡大ボタンにかからないよう、上のまん中に出す */
 body.landz .toasts{right:auto!important;left:50%;top:10px!important;transform:translateX(-50%);align-items:center;max-width:calc(100vw - 120px)}
 body.landz .toasts > *{max-width:100%;white-space:normal}
+
+/* ===== v1.2 本気版：象牙色の牌・彫った字・つや・竹の背・羅紗のマット ===== */
+.tile .f{background:
+  radial-gradient(ellipse at 28% 14%,rgba(255,255,255,.9),rgba(255,255,255,0) 42%),
+  var(--ivo,none),
+  linear-gradient(160deg,#fffdf6 0%,#f5eedb 55%,#e4d9bb 100%);
+  background-size:100% 100%,90px 90px,100% 100%;
+  box-shadow:inset 0 0 0 1px rgba(90,70,30,.16),inset 0 2px 1px #fff,inset 0 -3px 4px rgba(140,110,60,.18),
+  0 3px 0 #e9dfc4,0 5px 0 #d6c9a6,0 6px 0 #2a8a52,0 8px 0 #1d7442,0 10px 0 #125a31,0 12px 6px rgba(0,0,0,.45),0 18px 18px rgba(0,0,0,.35)}
+.tile .f::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 44%,transparent 56%);background-size:260% 100%;background-position:120% 0;opacity:.0;transition:opacity .4s}
+.tile.shine .f::after{opacity:1;animation:tShine 1.2s ease-out forwards}
+@keyframes tShine{from{background-position:120% 0}to{background-position:-60% 0}}
+.tile .b{background:
+  radial-gradient(ellipse at 30% 15%,rgba(255,255,255,.35),rgba(255,255,255,0) 45%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 5px,rgba(0,0,0,.07) 5px 6px,rgba(255,255,255,.05) 6px 7px),
+  var(--ivo,none),
+  linear-gradient(160deg,#35b86b,#1f8a4c 55%,#14683a);
+  background-size:100% 100%,100% 100%,90px 90px,100% 100%;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.35),inset 0 -3px 4px rgba(0,0,0,.25),
+  0 3px 0 #156b39,0 5px 0 #0f5a2f,0 6px 0 #efe6cd,0 8px 0 #dcd0b0,0 10px 0 #c9bb96,0 12px 6px rgba(0,0,0,.45),0 18px 18px rgba(0,0,0,.35)}
+body.gold .tile .b{background:radial-gradient(ellipse at 30% 15%,rgba(255,255,255,.5),rgba(255,255,255,0) 45%),linear-gradient(160deg,#ffe08a,#d8a234 55%,#a8741a);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),inset 0 2px 2px #fff8,0 3px 0 #9a6d10,0 5px 0 #7a540a,0 6px 0 #efe6cd,0 8px 0 #dcd0b0,0 10px 0 #c9bb96,0 12px 6px rgba(0,0,0,.45),0 18px 18px rgba(0,0,0,.35)}
+.tile .f svg{position:relative;z-index:1}
+/* マット：羅紗の布目・木の枠・灯りの輪 */
+.mat{border:14px solid transparent;border-image:linear-gradient(135deg,#5a3a1e,#2a1a0e 30%,#6a4526 55%,#24160b 80%,#4a2f17) 1;border-radius:6px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(255,220,150,.18),rgba(255,220,150,0) 60%),radial-gradient(ellipse at 50% 45%,#23854f 0%,#176238 55%,#0c3a21 100%);
+  box-shadow:0 18px 40px #000c,inset 0 0 60px #000a,inset 0 0 0 1px #0006}
+.mat::before{opacity:1;background:var(--felt,none);background-size:96px 96px}
+.mat::after{content:'';position:absolute;inset:8px;border:1px solid rgba(255,235,180,.12);border-radius:4px;pointer-events:none}
+.slot{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.25),transparent 70%)}
+/* 結果：日付と注意書き */
+.reading .rdate{text-align:center;font-size:12px;letter-spacing:4px;color:var(--gold);opacity:.8;margin-bottom:4px}
+.reading .rcare,.care{font-size:11.5px;line-height:1.8;opacity:.6;margin-top:10px}
+.reading .rcare{border-top:1px solid #e8c26a33;padding-top:8px}
+.care{text-align:center;max-width:760px;margin:8px auto 0}
+@media(prefers-reduced-motion:reduce){.tile.shine .f::after{animation:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="engr" x="-10%" y="-10%" width="120%" height="120%">
+    <feOffset in="SourceAlpha" dx="0" dy=".7" result="lo"/><feFlood flood-color="#fffaf0" flood-opacity=".95"/><feComposite in2="lo" operator="in" result="hi"/>
+    <feOffset in="SourceAlpha" dx="0" dy="-.45" result="up"/><feFlood flood-color="#3a2a10" flood-opacity=".35"/><feComposite in2="up" operator="in" result="sh"/>
+    <feMerge><feMergeNode in="hi"/><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="ivory" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#f4ecd6"/><stop offset="1" stop-color="#e6dbbd"/></linearGradient>
+</defs></svg>
 <header>
-  <div class="brand"><b>MERIDIPLAY</b><span id="bT">麻雀牌占い</span><span class="ver" style="font:11px 'Courier New',monospace;opacity:.6;margin-left:6px">v1.1</span></div>
+  <div class="brand"><b>MERIDIPLAY</b><span id="bT">麻雀牌占い</span><span class="ver" style="font:11px 'Courier New',monospace;opacity:.6;margin-left:6px">v1.2</span></div>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔊</button>
   <button class="tg" id="tMode"></button>
@@ -151,8 +197,9 @@ body.landz .toasts > *{max-width:100%;white-space:normal}
   <div class="ctrl"><button class="btn main" id="bMain"></button><button class="btn" id="bAuto"></button></div>
   <div class="msg" id="msg"></div>
   <div class="spread" id="spread"></div>
-  <div class="reading" id="reading"><h3 id="rT"></h3><div class="yaku" id="yaku"></div><p id="rP"></p><div class="lucky" id="lucky"></div></div>
+  <div class="reading" id="reading"><div class="rdate" id="rDate"></div><h3 id="rT"></h3><div class="yaku" id="yaku"></div><p id="rP"></p><div class="lucky" id="lucky"></div><div class="rcare" id="rCare"></div></div>
   <div class="hint" id="hint"></div>
+  <div class="care" id="care"></div>
 </div>
 </div>
 <div class="modal" id="modal"><div class="mbox">
@@ -220,13 +267,22 @@ function face(t){
     });
   } else if (t.s === 's'){
     if (t.n === 1){
-      b = `<g transform="translate(30,42)"><ellipse cx="0" cy="6" rx="12" ry="15" fill="#1f7a3a"/><circle cx="0" cy="-14" r="7" fill="#b3121e"/><path d="M0 -14 L10 -18 L2 -10Z" fill="#e2a31c"/>
-        <path d="M-10 18 Q-18 30 -6 28 M10 18 Q18 30 6 28" stroke="#1b3a8a" stroke-width="3" fill="none"/><circle cx="-2" cy="-15" r="1.6" fill="#fff"/></g>`;
+      b = `<g transform="translate(30,42)">
+        <path d="M-4 16 Q-16 26 -20 34 M0 17 Q-2 30 -4 36 M4 16 Q14 26 18 33" stroke="#1b3a8a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M-6 18 Q-12 28 -12 33 M6 18 Q10 28 10 32" stroke="#1f7a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="0" cy="5" rx="11" ry="14" fill="#1f7a3a"/>
+        <path d="M-10 0 Q-17 8 -9 16 Q-4 8 -10 0Z M10 0 Q17 8 9 16 Q4 8 10 0Z" fill="#155c2b"/>
+        <path d="M-5 4 Q0 9 5 4 M-5 9 Q0 14 5 9" stroke="#e2a31c" stroke-width="1.2" fill="none"/>
+        <circle cx="0" cy="-13" r="7" fill="#b3121e"/><path d="M-3 -19 Q0 -25 3 -19" stroke="#b3121e" stroke-width="2" fill="none"/>
+        <path d="M5 -14 L12 -12 L5 -10Z" fill="#e2a31c"/><circle cx="2" cy="-14" r="1.7" fill="#fff"/><circle cx="2.3" cy="-14" r=".8" fill="#111"/></g>`;
     } else {
       PIPS[t.n].forEach(([x, y], i) => {
         const c = (t.n === 5 && i === 2) || (t.n === 7 && i === 0) || (t.n === 9 && i % 3 === 1) ? '#b3121e' : '#1f7a3a';
         const h = t.n <= 4 ? 30 : t.n <= 6 ? 20 : 16;
-        b += `<rect x="${x - 3.6}" y="${y - h / 2}" width="7.2" height="${h}" rx="3.4" fill="${c}"/><rect x="${x - 4.4}" y="${y - 1}" width="8.8" height="2.2" rx="1" fill="#fff9"/>`;
+        const y0 = y - h / 2, nd = h > 24 ? [y0 + h * .33, y0 + h * .67] : [y];
+        b += `<rect x="${x - 3.4}" y="${y0}" width="6.8" height="${h}" rx="2.6" fill="${c}"/><rect x="${x - 1.9}" y="${y0 + 1.5}" width="1.3" height="${h - 3}" rx=".6" fill="#fff" opacity=".45"/>`
+          + nd.map(yy => `<rect x="${x - 4.3}" y="${yy - 1.1}" width="8.6" height="2.2" rx="1" fill="${c}"/><path d="M${x - 3.4} ${yy} h6.8" stroke="#0004" stroke-width=".5"/>`).join('')
+          + `<rect x="${x - 4}" y="${y0 - .6}" width="8" height="1.8" rx=".9" fill="${c}"/><rect x="${x - 4}" y="${y0 + h - 1.2}" width="8" height="1.8" rx=".9" fill="${c}"/>`;
       });
     }
   } else {
@@ -234,7 +290,7 @@ function face(t){
     if (t.n === 5) b = `<rect x="13" y="16" width="34" height="48" rx="3" fill="none" stroke="#1b3a8a" stroke-width="3"/><rect x="18" y="21" width="24" height="38" rx="2" fill="none" stroke="#1b3a8a" stroke-width="1.2"/>`;
     else b = `<text x="30" y="56" font-size="40" text-anchor="middle" font-weight="700" fill="${c}" font-family="serif">${ZJ[t.n]}</text>`;
   }
-  return `<svg viewBox="0 0 60 80">${b}</svg>`;
+  return `<svg viewBox="0 0 60 80"><g filter="url(#engr)">${b}</g></svg>`;
 }
 function tileEl(t, down = true){
   const el = H('div', 'tile' + (down ? ' down' : ''));
@@ -282,7 +338,7 @@ const UI = {
   ja: { title:'麻雀牌占い', mode:m=>m === 3 ? '🀄 三枚引き' : '🀅 今日の一牌', book:'📖 牌譜帳', cut:'牌を切る', pickBtn:'おまかせで引く',
     q:'占いたいこと（任意）', idle:'「牌を切る」で、牌を混ぜます（Space）', washing:'ジャラ… ジャラ…', choose:n=>`心が惹かれる牌を ${n} 枚選んでください（← → ・ Enter）`,
     pos3:['過去','現在','未来'], pos1:['今日の一牌'], rT:'読み解き', again:'もう一度',
-    hint:'Space＝切る／おまかせ ・ ← → で選択・Enter で決定 ・ M＝引き方 ・ B＝牌譜帳 ・ 迷ったら直感で',
+    hint:'Space＝切る／おまかせ ・ ← → で選択・Enter で決定 ・ M＝引き方 ・ B＝牌譜帳 ・ 迷ったら直感で', care:'※ 病気・お金・法律のことは占いで決めず、お医者さんや専門家にご相談ください。占いは楽しみのためのもので、当たる・当たらないを決めるものではありません。牌の意味は MeridiPlay オリジナルの解釈です。', dateT:d=>`${d} の占い`,
     sum:{ m:'今は「財と仕事」の流れが強く出ています。手を動かした分だけ、確かな手応えが返ってくるでしょう。', p:'今は「心と人の縁」が鍵です。身近な人との関わりの中に、答えが隠れています。',
       s:'今は「成長と健やかさ」の時。焦らず、自分のペースで伸びていくことが一番の近道です。', z:'天の巡りが強く働いています。自分の力だけでなく、時の流れに身を任せることも大切に。',
       mix:'三つの流れがほどよく混ざっています。どれか一つに偏らず、全体の釣り合いを大切にすると吉。' },
@@ -295,7 +351,7 @@ const UI = {
   en: { title:'Mahjong Oracle', mode:m=>m === 3 ? '🀄 Three tiles' : '🀅 Tile of the day', book:'📖 Tile book', cut:'Shuffle the tiles', pickBtn:'Pick for me',
     q:'What would you like to ask? (optional)', idle:'Press "Shuffle the tiles" to wash the tiles (Space)', washing:'clack… clack…', choose:n=>`Choose ${n} tile${n > 1 ? 's' : ''} that call to you (← → · Enter)`,
     pos3:['Past','Present','Future'], pos1:['Tile of the day'], rT:'Reading', again:'Again',
-    hint:'Space = shuffle / pick for me · ← → to choose, Enter to take · M = spread · B = book · trust your intuition',
+    hint:'Space = shuffle / pick for me · ← → to choose, Enter to take · M = spread · B = book · trust your intuition', care:'* Please do not decide health, money or legal matters by fortune. Ask a doctor or an expert. Fortunes are just for fun; they do not decide what will or will not happen. Tile meanings are MeridiPlay\'s own interpretation.', dateT:d=>`Reading of ${d}`,
     sum:{ m:'Wealth and work flow strongly now. Effort you put in will come back to you.', p:'Heart and relationships are the key. The answer lies with people close to you.',
       s:'This is a time of growth. Move at your own pace — it is the shortest path.', z:'Heaven is turning strongly. Let the flow of time carry you, too.',
       mix:'The three currents are well mixed. Keep everything in balance.' },
@@ -405,7 +461,7 @@ async function revealAll(){
     const slot = $('slot' + k), el = slot.querySelector('.tile');
     await el.animate([{ transform: 'none' }, { transform: 'scaleY(.04) translateY(40px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished;
     el.classList.remove('down');
-    sfx('flip');
+    sfx('flip'); el.classList.add('shine'); setTimeout(() => el.classList.remove('shine'), 1300);
     await el.animate([{ transform: 'scaleY(.04) translateY(40px)' }, { transform: 'scaleY(1.06)' }, { transform: 'none' }], { duration: 420, easing: EASE, fill: 'forwards' }).finished;
     fillPos(k, picks[k]);
     if (!D.got[picks[k].id]){ D.got[picks[k].id] = 1; toast(T('got') + tName(picks[k], D.lang)); } else D.got[picks[k].id]++;
@@ -442,6 +498,14 @@ function yaku(ts){
   if (new Set(ids).size < 3) return 'pair';
   return null;
 }
+function kanN(n){ const d = '〇一二三四五六七八九'; if (n < 10) return d[n]; const t = Math.floor(n / 10), o = n % 10; return (t > 1 ? d[t] : '') + '十' + (o ? d[o] : ''); }
+function niceDate(dt, J){
+  const y = dt.getFullYear(), mo = dt.getMonth() + 1, d = dt.getDate();
+  if (!J) return `${d} ${['January','February','March','April','May','June','July','August','September','October','November','December'][mo - 1]} ${y}`;
+  const ry = y - 2018; return (ry >= 1 ? '令和' + (ry === 1 ? '元' : kanN(ry)) + '年' : y + '年') + kanN(mo) + '月' + kanN(d) + '日';
+}
+function histDate(s){ const x = /^(\d+)-(\d+)-(\d+)(?:\s+(\d+:\d+))?/.exec(s || ''); if (!x) return s || ''; const ry = +x[1] - 2018, tm = x[4] ? ' ' + x[4] : '';
+  return D.lang === 'ja' ? `${ry >= 1 ? '令和' + (ry === 1 ? '元' : ry) : x[1]}年${+x[2]}月${+x[3]}日${tm}` : `${+x[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+x[2] - 1]} ${x[1]}${tm}`; }
 function reading(){
   const ts = picks, J = D.lang === 'ja';
   const cnt = { m: 0, p: 0, s: 0, z: 0 }; ts.forEach(t => cnt[t.s]++);
@@ -457,8 +521,9 @@ function reading(){
   $('rP').innerHTML = text; $('rT').textContent = T('rT');
   const L = T('dirs'), C = T('cols'), sumN = ts.reduce((a, t) => a + t.n, 0);
   $('lucky').innerHTML = `<span><em>${T('lucky')}</em></span><span><em>${T('dir')}</em>${L[sumN % 4]}</span><span><em>${T('col')}</em>${C[(sumN + ts.length) % C.length]}</span><span><em>${T('num')}</em>${sumN % 9 + 1}</span>`;
+  $('rDate').textContent = T('dateT', niceDate(new Date(), J)); $('rCare').textContent = T('care');
   $('reading').classList.add('show');
-  D.draws++; D.hist.unshift({ d: new Date().toISOString().slice(0, 16).replace('T', ' '), ids: ts.map(t => t.id), q, y }); if (D.hist.length > 30) D.hist.length = 30;
+  D.draws++; D.hist.unshift({ d: (dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`)(new Date()), ids: ts.map(t => t.id), q, y }); if (D.hist.length > 30) D.hist.length = 30;
   save();
   setTimeout(() => $('reading').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300);
 }
@@ -489,7 +554,7 @@ function openBook(){
     b.append(c);
   });
   const h = $('hist'); h.replaceChildren();
-  D.hist.forEach(x => { const d = H('div'); d.innerHTML = `<em>${x.d}</em>${x.ids.map(id => tName(TILES.find(t => t.id === id), D.lang)).join(' ・ ')}${x.y ? ' 🀄 ' + T('yk')[x.y][0] : ''}${x.q ? ' — ' + x.q.replace(/[<>&]/g, '') : ''}`; h.append(d); });
+  D.hist.forEach(x => { const d = H('div'); d.innerHTML = `<em>${histDate(x.d)}</em>${x.ids.map(id => tName(TILES.find(t => t.id === id), D.lang)).join(' ・ ')}${x.y ? ' 🀄 ' + T('yk')[x.y][0] : ''}${x.q ? ' — ' + x.q.replace(/[<>&]/g, '') : ''}`; h.append(d); });
   $('mReset').textContent = T('reset');
   $('modal').classList.add('show');
 }
@@ -633,7 +698,7 @@ function apply(){
   $('tSound').textContent = D.sound ? '🔊' : '🔇'; $('tSound').classList.toggle('on', D.sound);
   $('tMode').textContent = T('mode', D.mode); $('tBook').textContent = T('book'); $('tGuide').textContent = GUIDE[D.lang].btn;
   if ($('guide').classList.contains('show')) renderGuide();
-  $('qin').placeholder = T('q'); $('hint').textContent = T('hint');
+  $('qin').placeholder = T('q'); $('hint').textContent = T('hint'); $('care').textContent = T('care'); if ($('reading').classList.contains('show') && picks.length){ $('rCare').textContent = T('care'); }
   if (phase === 'idle' || phase === 'done'){ const keep = phase === 'done' ? picks.slice() : []; resetSpread(); if (phase === 'done'){ keep.forEach((t, k) => { const el = tileEl(t, false); el.classList.add('big'); $('slot' + k).append(el); fillPos(k, t); }); reading(); D.draws--; D.hist.shift(); save(); } }
   ui(); save();
 }
@@ -681,6 +746,22 @@ document.addEventListener('keydown', e => {
   else if (k === 'b') openBook();
 });
 
+
+/* ================= v1.2 牌の地・羅紗の質感 ================= */
+(() => {
+  try {
+    const mk = (S, fn) => { const c = document.createElement('canvas'); c.width = c.height = S; fn(c.getContext('2d'), S); return c.toDataURL(); };
+    let sd = 21; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const ivo = mk(128, (g, S) => {
+      for (let i = 0; i < 40; i++){ const y = R() * S, a = .02 + R() * .03; g.strokeStyle = `rgba(150,120,70,${a})`; g.lineWidth = .5 + R() * .8; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(S * .3, y + (R() - .5) * 8, S * .7, y + (R() - .5) * 8, S, y + (R() - .5) * 4); g.stroke(); }
+      for (let i = 0; i < 900; i++){ g.fillStyle = R() < .5 ? `rgba(255,255,255,${R() * .12})` : `rgba(120,95,50,${R() * .06})`; g.fillRect(R() * S, R() * S, 1, 1); }
+    });
+    const felt = mk(96, (g, S) => {
+      for (let i = 0; i < 4200; i++){ const x = R() * S, y = R() * S, l = 1 + R() * 2.5, a = R() * 6.28; g.strokeStyle = R() < .5 ? `rgba(255,255,255,${R() * .05})` : `rgba(0,0,0,${R() * .12})`; g.lineWidth = .6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    });
+    const b = document.body.style; b.setProperty('--ivo', `url(${ivo})`); b.setProperty('--felt', `url(${felt})`);
+  } catch(e){}
+})();
 /* ================= INIT ================= */
 resetSpread(); apply();
 if (!D.noGuide) setTimeout(() => openGuide(0), 400);
