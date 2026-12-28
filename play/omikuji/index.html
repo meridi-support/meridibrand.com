@@ -181,6 +181,163 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:c
 .sub2{font-size:13px;letter-spacing:4px;color:#cdbb92;text-align:center;margin-top:18px}
 @media(max-width:820px){.nobori{display:none}.musubi{transform:scale(.7);transform-origin:0 100%}.titleV h1{font-size:38px}}
 @media(prefers-reduced-motion:reduce){.nobori,.knot{animation:none}}
+
+/* ===== v1.1 スマホ対応（猫タロット v1.1・麻雀牌占い v1.1 と同じ作り） ===== */
+.tg{min-height:48px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;touch-action:manipulation}
+.act{min-height:48px;touch-action:manipulation}
+header{flex-wrap:wrap}
+.brand .ver{font:11px 'Courier New',monospace;letter-spacing:0;opacity:.55}
+#stageIn{display:flex;flex-direction:column;align-items:center}
+.noteLine{margin-top:8px;font-size:11px;letter-spacing:1px;line-height:1.6;color:#e9dcc0;opacity:.55;max-width:min(420px,90vw);text-align:center;transition:opacity .6s}
+.busy .noteLine{opacity:0}
+.note{font-size:11px;letter-spacing:1px;line-height:1.7;color:#7a6a58}
+.slip.h .note{text-align:center;margin-top:12px}
+.toast{white-space:normal;max-width:calc(100vw - 32px);text-align:center;line-height:1.6}
+.recTxt{white-space:normal;max-width:calc(100vw - 32px);text-align:center;bottom:calc(var(--zh,0px) + 18px + var(--ah,52px))}
+.slipActs{bottom:calc(var(--zh,0px) + 10px)}
+.skip{bottom:calc(var(--zh,0px) + 10px)}
+.stickCard.show{transform:translate(-50%,-50%) scale(var(--sk,1))}
+/* 拡大したときの籤：スクロールして読む */
+.slipbox.zm{left:0;top:0;right:0;bottom:0;display:flex;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(var(--zh,0px) + var(--ah,52px) + 60px)}
+.slipbox.zm .slip{margin:auto;flex:none}
+body.landz .slipbox.zm{padding:12px calc(min(200px,24vw) + 8px) 12px}
+/* 拡大したときの籤帳 */
+.mbox{zoom:var(--oz,1)}
+body.ozm .modal{overflow:auto;align-items:flex-start;padding:16px 16px calc(var(--zh,0px) + 16px)}
+body.ozm .mbox{max-height:none;margin:auto}
+/* 右下の拡大ボタン（金） */
+#zBox{position:fixed;right:10px;bottom:10px;z-index:9998;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;background:#000c;border:1px solid #d8b45a55;border-radius:30px;backdrop-filter:blur(4px)}
+#zBox.zoomed{box-shadow:0 0 0 1px #d8b45a88,0 0 14px #d8b45a33}
+#zBox button{min-width:52px;height:52px;border-radius:26px;border:1px solid #d8b45a44;background:#140d08;color:#f3dc97;font:bold 20px var(--mincho);cursor:pointer;touch-action:manipulation;transition:transform .3s var(--E),background .3s,opacity .3s}
+#zBox button:active{transform:scale(.92)}
+#zBox button:disabled{opacity:.35;cursor:default}
+#zBox #zLv{min-width:64px;font-size:16px}
+#zBox #zFull{font-size:24px;border-color:#d8b45a88}
+#zBox #zFull.on,.tg#tFull.on{background:#d8b45a24}
+#sideBar{position:fixed;right:10px;top:10px;z-index:20;display:none;gap:8px;align-content:start;overflow-y:auto;padding:8px;background:#000a;border:1px solid #d8b45a33;border-radius:18px}
+#sideBar.show{display:grid}
+#sideBar .tg{min-height:48px;padding:6px 8px;font-size:13px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.sidemode header{justify-content:center}
+body.sidemode .brand{margin-right:0}
+/* スマホ縦 */
+@media(max-width:640px){
+  header{padding:8px 10px;gap:6px;justify-content:center}
+  .brand{margin-right:0;width:100%;justify-content:center;gap:8px;letter-spacing:2px}
+  .tg{padding:6px 11px;font-size:12.5px;letter-spacing:0}
+  .wish{font-size:16px;width:min(300px,86vw)}
+  .rite .w{font-size:54px;letter-spacing:12px;margin-right:-12px}
+}
+@media(max-width:520px){
+  .titleV h1{font-size:32px;letter-spacing:12px;margin-right:-12px}
+  .titleV p{font-size:11px;letter-spacing:3px}
+  .act{padding:8px 14px;font-size:13px;letter-spacing:1px}
+}
+body.narrow .musubi{left:4px;bottom:auto;top:var(--mt,120px);transform:scale(.42)!important;transform-origin:0 0!important}
+/* 横向き：ボタンは右に、拡大ボタンは右はしに縦1列、題は左上、籤の3つのボタンは左に */
+body.landz #zBox{flex-direction:column;flex-wrap:nowrap;right:8px;bottom:8px;padding:5px;border-radius:22px;max-width:none!important}
+body.landz #zBox button{min-width:52px;width:52px;height:52px}
+body.landz #zBox #zLv{min-width:52px;font-size:14px}
+body.landz .titleV{left:20px;transform:none;text-align:left}
+body.landz .titleV h1{font-size:28px;letter-spacing:10px;margin-right:0}
+body.landz .titleV p{font-size:11px;letter-spacing:2px;max-width:min(210px,26vw)}
+body.landz .titleV .rule{margin:10px 0 0;width:140px}
+body.landz .nobori{display:none}
+body.landz .musubi{bottom:40px;transform:scale(.55);transform-origin:0 100%}
+body.landz .slipActs{left:10px;top:50%;bottom:auto;width:min(190px,24vw);flex-direction:column;flex-wrap:nowrap;transform:translate(-16px,-50%)}
+body.landz .slipActs.show{transform:translate(0,-50%)}
+body.landz .slipActs .act{width:100%;padding:8px 10px;font-size:13px;letter-spacing:1px}
+body.landz .recTxt{top:6px;bottom:auto;max-width:calc(100vw - 2 * min(200px,24vw) - 20px)}
+body.landz .toast{top:10px;max-width:calc(100vw - 140px)}
+body.landz .rite .w{font-size:56px}
+body.landz .skip{bottom:12px}
+
+/* ===== v1.1 籤の紙（本気版）：和紙・木版の朱・折り目・灯りの光・にじむはんこ ===== */
+.slip{background-size:256px 256px;box-shadow:0 1px 2px #0007,0 16px 36px #000b,0 40px 90px #000d;border-radius:1px}
+.slip .frame{z-index:1;color:#221a15;text-shadow:0 0 .45px rgba(34,26,21,.65);border-color:#b8231b;outline-color:#b8231b}
+.slip .frame::before{content:'';position:absolute;inset:4px;border:1px solid rgba(184,35,27,.32);pointer-events:none}
+.frame .cn{position:absolute;width:16px;height:16px;border:0 solid #b8231b;pointer-events:none}
+.frame .cn::after{content:'';position:absolute;width:4px;height:4px;background:#b8231b}
+.frame .cn.a{top:-12px;right:-12px;border-top-width:2px;border-right-width:2px}.frame .cn.a::after{top:3px;right:3px}
+.frame .cn.b{top:-12px;left:-12px;border-top-width:2px;border-left-width:2px}.frame .cn.b::after{top:3px;left:3px}
+.frame .cn.c{bottom:-12px;right:-12px;border-bottom-width:2px;border-right-width:2px}.frame .cn.c::after{bottom:3px;right:3px}
+.frame .cn.d{bottom:-12px;left:-12px;border-bottom-width:2px;border-left-width:2px}.frame .cn.d::after{bottom:3px;left:3px}
+.slip .mon{display:block;width:30px;height:30px;color:#b8231b;opacity:.92;margin-block-end:10px}
+.slip.h .mon{display:inline-block;vertical-align:-9px;margin:0 8px 0 0;width:26px;height:26px}
+.slip .lbl{background:linear-gradient(#c8261e,#b01e17);box-shadow:0 0 0 .5px rgba(200,38,30,.5);text-shadow:none}
+.slip .rank{text-shadow:0 0 1.3px rgba(110,10,6,.5),0 1px 0 #fff8}
+.slip.v .rank{padding:16px 8px;border:1px solid rgba(184,35,27,.5);outline:1px solid rgba(184,35,27,.2);outline-offset:4px;margin-block-end:22px}
+.slip.hi .rank{background:radial-gradient(ellipse at 50% 50%,rgba(232,192,92,.34),rgba(232,192,92,0) 72%)}
+.slip.hi .dots{color:#b8902c}
+.slip.lo .dots{color:#5a6a8a}
+.slip .note{color:#7a6a58;text-shadow:none}
+/* はんこの場所をあけて、字に重ならないように */
+.slip.v .frame{padding-left:92px}
+.slip.h .frame{padding-bottom:84px}
+.slip.v .seal{left:24px;bottom:24px}
+.slip.h .seal{right:28px;bottom:26px}
+.seal{z-index:3;mix-blend-mode:multiply;transform:scale(1.6) rotate(var(--sr,-8deg))}
+.seal.on{animation:stamp2 .6s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes stamp2{0%{opacity:0;transform:scale(1.6) rotate(var(--sr,-8deg))}55%{opacity:.95;transform:scale(.95) rotate(var(--sr,-8deg))}100%{opacity:.9;transform:scale(1) rotate(var(--sr,-8deg))}}
+/* 折り目：3つにたたんだ面と、まん中の横の折り目（開くと少しずつ平らに） */
+.slip .panel{position:absolute;top:0;bottom:0;width:33.34%;pointer-events:none;background:rgba(120,85,40,var(--pa,0));z-index:0}
+.slip .crease{position:absolute;top:0;bottom:0;width:18px;margin-left:-9px;background:linear-gradient(90deg,rgba(110,80,40,0),rgba(110,80,40,.10) 42%,rgba(255,255,250,.65) 50%,rgba(110,80,40,.06) 58%,rgba(110,80,40,0));z-index:2;pointer-events:none}
+.slip .crease.hz{left:0;right:0;top:50%;bottom:auto;width:auto;height:18px;margin:-9px 0 0;background:linear-gradient(180deg,rgba(110,80,40,0),rgba(110,80,40,.08) 42%,rgba(255,255,250,.55) 50%,rgba(110,80,40,.05) 58%,rgba(110,80,40,0))}
+.slip.open .crease{animation:flat 3.5s 1.6s ease forwards}
+@keyframes flat{to{opacity:.5}}
+/* 灯りの光・ふちの日焼け・開いたときに光がすべる */
+.slip .sheen{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.slip .sheen::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 84% 6%,rgba(255,200,130,.18),transparent 58%),radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(140,95,40,.17) 100%)}
+.slip.lo .sheen::after{background:radial-gradient(ellipse at 84% 6%,rgba(190,205,255,.12),transparent 58%),radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(90,95,120,.16) 100%)}
+.slip .sheen::before{content:'';position:absolute;top:-20%;bottom:-20%;width:32%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,250,236,.5),transparent);transform:skewX(-14deg);opacity:0}
+.slip.hi .sheen::before{background:linear-gradient(100deg,transparent,rgba(255,222,130,.6),transparent)}
+.slip.open .sheen::before{animation:sheen 1.9s 1.3s ease-in-out forwards}
+.slip.hi.open .sheen::before{animation-duration:2.4s}
+@keyframes sheen{0%{left:-45%;opacity:0}15%{opacity:1}100%{left:125%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.slip.open .sheen::before,.slip.open .crease{animation:none}}
+
+/* ===== v1.1 籤の紙（本気版）：和紙・木版の朱・折り目・灯りの光・にじむはんこ ===== */
+.slip{background-size:256px 256px;box-shadow:0 1px 2px #0007,0 16px 36px #000b,0 40px 90px #000d;border-radius:1px}
+.slip .frame{z-index:1;color:#221a15;text-shadow:0 0 .45px rgba(34,26,21,.65);border-color:#b8231b;outline-color:#b8231b}
+.slip .frame::before{content:'';position:absolute;inset:4px;border:1px solid rgba(184,35,27,.32);pointer-events:none}
+.frame .cn{position:absolute;width:16px;height:16px;border:0 solid #b8231b;pointer-events:none}
+.frame .cn::after{content:'';position:absolute;width:4px;height:4px;background:#b8231b}
+.frame .cn.a{top:-12px;right:-12px;border-top-width:2px;border-right-width:2px}.frame .cn.a::after{top:3px;right:3px}
+.frame .cn.b{top:-12px;left:-12px;border-top-width:2px;border-left-width:2px}.frame .cn.b::after{top:3px;left:3px}
+.frame .cn.c{bottom:-12px;right:-12px;border-bottom-width:2px;border-right-width:2px}.frame .cn.c::after{bottom:3px;right:3px}
+.frame .cn.d{bottom:-12px;left:-12px;border-bottom-width:2px;border-left-width:2px}.frame .cn.d::after{bottom:3px;left:3px}
+.slip .mon{display:block;width:30px;height:30px;color:#b8231b;opacity:.92;margin-block-end:10px}
+.slip.h .mon{display:inline-block;vertical-align:-9px;margin:0 8px 0 0;width:26px;height:26px}
+.slip .lbl{background:linear-gradient(#c8261e,#b01e17);box-shadow:0 0 0 .5px rgba(200,38,30,.5);text-shadow:none}
+.slip .rank{text-shadow:0 0 1.3px rgba(110,10,6,.5),0 1px 0 #fff8}
+.slip.v .rank{padding:16px 8px;border:1px solid rgba(184,35,27,.5);outline:1px solid rgba(184,35,27,.2);outline-offset:4px;margin-block-end:22px}
+.slip.hi .rank{background:radial-gradient(ellipse at 50% 50%,rgba(232,192,92,.34),rgba(232,192,92,0) 72%)}
+.slip.hi .dots{color:#b8902c}
+.slip.lo .dots{color:#5a6a8a}
+.slip .note{color:#7a6a58;text-shadow:none}
+/* はんこの場所をあけて、字に重ならないように */
+.slip.v .frame{padding-left:92px}
+.slip.h .frame{padding-bottom:84px}
+.slip.v .seal{left:24px;bottom:24px}
+.slip.h .seal{right:28px;bottom:26px}
+.seal{z-index:3;mix-blend-mode:multiply;transform:scale(1.6) rotate(var(--sr,-8deg))}
+.seal.on{animation:stamp2 .6s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes stamp2{0%{opacity:0;transform:scale(1.6) rotate(var(--sr,-8deg))}55%{opacity:.95;transform:scale(.95) rotate(var(--sr,-8deg))}100%{opacity:.9;transform:scale(1) rotate(var(--sr,-8deg))}}
+/* 折り目：3つにたたんだ面と、まん中の横の折り目（開くと少しずつ平らに） */
+.slip .panel{position:absolute;top:0;bottom:0;width:33.34%;pointer-events:none;background:rgba(120,85,40,var(--pa,0));z-index:0}
+.slip .crease{position:absolute;top:0;bottom:0;width:18px;margin-left:-9px;background:linear-gradient(90deg,rgba(110,80,40,0),rgba(110,80,40,.10) 42%,rgba(255,255,250,.65) 50%,rgba(110,80,40,.06) 58%,rgba(110,80,40,0));z-index:2;pointer-events:none}
+.slip .crease.hz{left:0;right:0;top:50%;bottom:auto;width:auto;height:18px;margin:-9px 0 0;background:linear-gradient(180deg,rgba(110,80,40,0),rgba(110,80,40,.08) 42%,rgba(255,255,250,.55) 50%,rgba(110,80,40,.05) 58%,rgba(110,80,40,0))}
+.slip.open .crease{animation:flat 3.5s 1.6s ease forwards}
+@keyframes flat{to{opacity:.5}}
+/* 灯りの光・ふちの日焼け・開いたときに光がすべる */
+.slip .sheen{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.slip .sheen::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 84% 6%,rgba(255,200,130,.18),transparent 58%),radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(140,95,40,.17) 100%)}
+.slip.lo .sheen::after{background:radial-gradient(ellipse at 84% 6%,rgba(190,205,255,.12),transparent 58%),radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(90,95,120,.16) 100%)}
+.slip .sheen::before{content:'';position:absolute;top:-20%;bottom:-20%;width:32%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,250,236,.5),transparent);transform:skewX(-14deg);opacity:0}
+.slip.hi .sheen::before{background:linear-gradient(100deg,transparent,rgba(255,222,130,.6),transparent)}
+.slip.open .sheen::before{animation:sheen 1.9s 1.3s ease-in-out forwards}
+.slip.hi.open .sheen::before{animation-duration:2.4s}
+@keyframes sheen{0%{left:-45%;opacity:0}15%{opacity:1}100%{left:125%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.slip.open .sheen::before,.slip.open .crease{animation:none}}
 </style>
 </head>
 <body>
@@ -188,12 +345,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:c
 <div class="veil"></div>
 
 <header>
-  <div class="brand"><b id="bName">子午神社</b><span>MERIDIPLAY · OMIKUJI</span></div>
+  <div class="brand"><b id="bName">子午神社</b><span>MERIDIPLAY · OMIKUJI</span><span class="ver">v1.1</span></div>
   <button class="tg" id="tLang">🌐 EN</button>
   <button class="tg" id="tSound">🔔</button>
   <button class="tg" id="tRite"></button>
   <button class="tg" id="tSeason"></button>
   <button class="tg" id="tColl"><span id="tCollL"></span><span class="cnt" id="tCollN">0</span></button>
+  <button class="tg" id="tFull" aria-label="全画面・横向き｜Full screen">⛶</button>
 </header>
 
 <div class="nobori nb-l" id="nbL">奉納 御神籤</div>
@@ -202,46 +360,69 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:c
 <div class="titleV" id="titleV"><h1 id="hTitle">御神籤</h1><div class="rule"></div><p id="hSub"></p></div>
 
 <div class="musubi" id="musubi">
-  <svg viewBox="0 0 250 170">
-    <defs><linearGradient id="post" x1="0" x2="1"><stop offset="0" stop-color="#2a1a0e"/><stop offset=".5" stop-color="#5a3b22"/><stop offset="1" stop-color="#2a1a0e"/></linearGradient></defs>
-    <rect x="8" y="14" width="12" height="146" fill="url(#post)"/><rect x="230" y="14" width="12" height="146" fill="url(#post)"/>
-    <rect x="2" y="8" width="246" height="9" rx="2" fill="#1c120a"/>
-    <g fill="none" stroke="#c9b27a" stroke-width="2.2" stroke-linecap="round">
-      <path d="M20 44 Q125 56 230 44"/><path d="M20 84 Q125 96 230 84"/><path d="M20 124 Q125 136 230 124"/>
+  <svg viewBox="0 0 250 170" aria-hidden="true">
+    <defs>
+      <linearGradient id="post" x1="0" x2="1"><stop offset="0" stop-color="#1e130a"/><stop offset=".35" stop-color="#5e4128"/><stop offset=".6" stop-color="#6e4d30"/><stop offset="1" stop-color="#22160c"/></linearGradient>
+      <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6a4a2c"/><stop offset="1" stop-color="#2a1a0e"/></linearGradient>
+      <linearGradient id="roof" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3c4a44"/><stop offset=".7" stop-color="#1d2522"/><stop offset="1" stop-color="#0c100e"/></linearGradient>
+      <radialGradient id="mlamp" cx=".92" cy=".9" r=".9"><stop offset="0" stop-color="#ffbf73" stop-opacity=".32"/><stop offset="1" stop-color="#ffbf73" stop-opacity="0"/></radialGradient>
+      <pattern id="grain" width="6" height="40" patternUnits="userSpaceOnUse"><path d="M1 0Q2.4 20 1 40M4 0Q2.8 22 4.2 40" stroke="#000" stroke-opacity=".28" stroke-width=".5" fill="none"/></pattern>
+    </defs>
+    <rect x="-30" y="-20" width="320" height="210" fill="url(#mlamp)"/>
+    <!-- 屋根（銅板の緑青ふう） -->
+    <path d="M-8 -2 Q125 -16 258 -2 L250 6 Q125 -6 0 6Z" fill="url(#roof)"/>
+    <path d="M-8 -2 Q125 -16 258 -2" fill="none" stroke="#7d978b" stroke-opacity=".55" stroke-width="1"/>
+    <g stroke="#000" stroke-opacity=".3" stroke-width=".5"><path d="M30 -6v9M60 -9v10M90 -10v10M125 -11v10M160 -10v10M190 -9v10M220 -6v9"/></g>
+    <!-- 柱と梁 -->
+    <rect x="8" y="6" width="12" height="150" fill="url(#post)"/><rect x="8" y="6" width="12" height="150" fill="url(#grain)"/>
+    <rect x="230" y="6" width="12" height="150" fill="url(#post)"/><rect x="230" y="6" width="12" height="150" fill="url(#grain)"/>
+    <rect x="2" y="6" width="246" height="10" rx="1" fill="url(#beam)"/>
+    <rect x="2" y="6" width="246" height="1.2" fill="#a07a50" opacity=".5"/>
+    <rect x="4" y="150" width="242" height="5" fill="#2a1b0f"/>
+    <!-- 礎石 -->
+    <path d="M3 170 L5 156 Q14 152 23 156 L25 170Z" fill="#4a4642"/><path d="M225 170 L227 156 Q236 152 245 156 L247 170Z" fill="#4a4642"/>
+    <path d="M5 156 Q14 152 23 156" fill="none" stroke="#8a847c" stroke-opacity=".6" stroke-width="1"/><path d="M227 156 Q236 152 245 156" fill="none" stroke="#8a847c" stroke-opacity=".6" stroke-width="1"/>
+    <!-- 縄（より縄：影・本体・よりの線） -->
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#000" stroke-opacity=".45" stroke-width="3.2" transform="translate(0,2)"><path d="M20 44 Q125 56 230 44"/><path d="M20 84 Q125 96 230 84"/><path d="M20 124 Q125 136 230 124"/></g>
+      <g stroke="#b99a5e" stroke-width="3"><path d="M20 44 Q125 56 230 44"/><path d="M20 84 Q125 96 230 84"/><path d="M20 124 Q125 136 230 124"/></g>
+      <g stroke="#6e5428" stroke-width="3" stroke-dasharray="1.2 2.6"><path d="M20 44 Q125 56 230 44"/><path d="M20 84 Q125 96 230 84"/><path d="M20 124 Q125 136 230 124"/></g>
+      <g stroke="#f1dca4" stroke-opacity=".7" stroke-width=".8" transform="translate(0,-.8)"><path d="M20 44 Q125 56 230 44"/><path d="M20 84 Q125 96 230 84"/><path d="M20 124 Q125 136 230 124"/></g>
     </g>
-    <g fill="none" stroke="#8a7446" stroke-width=".8" stroke-dasharray="2 3">
-      <path d="M20 44 Q125 56 230 44"/><path d="M20 84 Q125 96 230 84"/><path d="M20 124 Q125 136 230 124"/>
-    </g>
+    <!-- 縄の結び目（柱に巻く） -->
+    <g fill="#8a6c36"><ellipse cx="20" cy="44" rx="3" ry="4"/><ellipse cx="230" cy="44" rx="3" ry="4"/><ellipse cx="20" cy="84" rx="3" ry="4"/><ellipse cx="230" cy="84" rx="3" ry="4"/><ellipse cx="20" cy="124" rx="3" ry="4"/><ellipse cx="230" cy="124" rx="3" ry="4"/></g>
+    <g id="oldKnots" opacity=".82"></g>
   </svg>
   <div id="knots"></div>
   <div class="lbl" id="musLbl">結 び 処</div>
 </div>
 
 <div id="stage">
+  <div id="stageIn">
   <div class="altar" id="altar" title="">
     <div class="sanbo"><div class="top"></div><div class="base"></div></div>
     <div id="tubeWrap">
       <div class="stick" id="stick"></div>
       <svg viewBox="0 0 120 240" aria-hidden="true">
         <defs>
-          <linearGradient id="wL" x1="0" x2="1"><stop offset="0" stop-color="#2a1309"/><stop offset="1" stop-color="#4a2412"/></linearGradient>
-          <linearGradient id="wC" x1="0" x2="1"><stop offset="0" stop-color="#6b3418"/><stop offset=".45" stop-color="#9a5527"/><stop offset="1" stop-color="#6e3719"/></linearGradient>
-          <linearGradient id="wR" x1="0" x2="1"><stop offset="0" stop-color="#5a2b14"/><stop offset="1" stop-color="#341709"/></linearGradient>
+          <linearGradient id="wL" x1="0" x2="1"><stop offset="0" stop-color="#7a5a34"/><stop offset="1" stop-color="#a8865a"/></linearGradient>
+          <linearGradient id="wC" x1="0" x2="1"><stop offset="0" stop-color="#d6b98a"/><stop offset=".45" stop-color="#f1dfb8"/><stop offset="1" stop-color="#cfb080"/></linearGradient>
+          <linearGradient id="wR" x1="0" x2="1"><stop offset="0" stop-color="#b8976a"/><stop offset="1" stop-color="#8a6a40"/></linearGradient>
           <linearGradient id="brass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f2d68c"/><stop offset=".5" stop-color="#a9802e"/><stop offset="1" stop-color="#e3c174"/></linearGradient>
         </defs>
         <polygon points="12,20 36,30 36,232 12,222" fill="url(#wL)"/>
         <rect x="36" y="30" width="48" height="202" fill="url(#wC)"/>
         <polygon points="84,30 108,20 108,222 84,232" fill="url(#wR)"/>
-        <g stroke="#2a120633" stroke-width=".8" fill="none">
+        <g stroke="#7a5428" stroke-opacity=".35" stroke-width=".7" fill="none">
           <path d="M44 34 Q46 120 43 230"/><path d="M58 34 Q55 130 59 230"/><path d="M72 34 Q75 110 71 230"/><path d="M20 30 Q22 120 19 220"/><path d="M98 28 Q96 130 99 222"/>
         </g>
-        <polygon points="12,20 36,10 84,10 108,20 84,30 36,30" fill="#7b3d1b" stroke="#a9802e" stroke-width="1.5"/>
-        <ellipse cx="60" cy="20" rx="10" ry="4.2" fill="#140803"/>
-        <g fill="url(#brass)">
+        <polygon points="12,20 36,10 84,10 108,20 84,30 36,30" fill="#e6cfa2" stroke="#9a7a4c" stroke-width="1"/><g fill="none" stroke="#a88a5c" stroke-opacity=".5" stroke-width=".6"><ellipse cx="60" cy="20" rx="20" ry="7"/><ellipse cx="60" cy="20" rx="32" ry="10.5"/></g>
+        <ellipse cx="60" cy="20" rx="7" ry="3" fill="#1a0f06"/>
+        <g fill="#3a2716" opacity=".55">
           <polygon points="12,34 36,44 36,52 12,42"/><rect x="36" y="44" width="48" height="8"/><polygon points="84,44 108,34 108,42 84,52"/>
           <polygon points="12,206 36,216 36,224 12,214"/><rect x="36" y="216" width="48" height="8"/><polygon points="84,216 108,206 108,214 84,224"/>
         </g>
-        <g font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="27" font-weight="700" fill="#f4e4bc" text-anchor="middle">
+        <g font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="29" font-weight="900" fill="#17100a" text-anchor="middle" opacity=".92">
           <text x="60" y="94">御</text><text x="60" y="128">神</text><text x="60" y="162">籤</text>
         </g>
         <rect x="50" y="176" width="20" height="20" fill="#c8261e" rx="1.5"/>
@@ -252,6 +433,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:c
   <div class="instr" id="instr"></div>
   <input class="wish" id="wish" maxlength="40" autocomplete="off">
   <div class="todayLine" id="todayLine"></div>
+  <div class="noteLine" id="noteLine"></div>
+  </div>
 </div>
 
 <div class="rite" id="rite"><div class="w" id="riteW"></div><div class="s" id="riteS"></div></div>
@@ -405,7 +588,7 @@ const CATS = [
    ========================================================= */
 const UI = {
   ja: {
-    shrine:'子午神社', title:'御神籤', sub:'伏見稲荷大社式　三十二種', nbL:'奉納　御神籤', nbR:'子午神社',
+    shrine:'子午神社', title:'御神籤', sub:'夜の鳥居道　三十二種', nbL:'奉納　御神籤', nbR:'子午神社',
     instr:'筒に触れ、心静かにお振りください', instrKey:'Space キーでも引けます', wishPh:'心に願いを（任意）',
     rite:[['二礼','深く二度、礼をいたします'],['二拍手','二度、手を打ちます'],['祈念','心の中で、願いを'],['一礼','最後に、一度礼をいたします']],
     skip:'作法を省略 ›', shaking:'しゃん…　しゃん…', stickOut:'御籤棒が出ました', receive:'御籤をお受け取りください', receiveSub:'（クリック）',
@@ -416,10 +599,12 @@ const UI = {
     today:r=>`本日の初籤　${r}`, waka:'御歌', teach:'神の教え', lucky:'吉兆', dir:'吉方', col:'吉色', num:'吉数', prayer:'御祈願',
     cats:['願望','待人','失物','旅行','商売','学問','恋愛','縁談','病気','争事','転居','出産'],
     dirs:['北','北東','東','南東','南','南西','西','北西'], cols:['朱','藍','金','白','翠','紫','若草','桜'],
-    no:n=>`第${kan(n)}番`, seaAuto:'自動', sea:{spring:['🌸','春','桜花爛漫の候'],summer:['🌿','夏','蛍火の候'],autumn:['🍁','秋','紅葉の候'],winter:['❄️','冬','雪景色の候'],newyear:['🎍','正月','初詣 · 謹賀新年']}, nyNote:'正月の間は、吉の籤が少し出やすくなります', reset:'籤帳を清める', confirm:'籤帳の記録をすべて消しますか？', musubi:'結 び 処', rare:'稀'
+    no:n=>`第${kan(n)}番`, seaAuto:'自動', sea:{spring:['🌸','春','桜花爛漫の候'],summer:['🌿','夏','蛍火の候'],autumn:['🍁','秋','紅葉の候'],winter:['❄️','冬','雪景色の候'],newyear:['🎍','正月','初詣 · 謹賀新年']}, nyNote:'正月の間は、吉の籤が少し出やすくなります', reset:'籤帳を清める', confirm:'籤帳の記録をすべて消しますか？', musubi:'結 び 処', rare:'稀',
+    fun:'占いは楽しみのためのもので、当たる・当たらないを決めるものではありません',
+    care:'※ 病気・お金・法律のことは占いで決めず、お医者さんや専門家にご相談ください。占いは楽しみのためのものです'
   },
   en: {
-    shrine:'Shigo Shrine', title:'Omikuji', sub:'Fushimi Inari Style · 32 Fortunes', nbL:'奉納　御神籤', nbR:'子午神社',
+    shrine:'Shigo Shrine', title:'Omikuji', sub:'The Night Torii Path · 32 Fortunes', nbL:'奉納　御神籤', nbR:'子午神社',
     instr:'Touch the box and shake it with a quiet heart', instrKey:'or press Space', wishPh:'Hold a wish in your heart (optional)',
     rite:[['Bow · Bow','Bow deeply, twice'],['Clap · Clap','Clap your hands twice'],['Pray','Make your wish in silence'],['Bow','Bow once more']],
     skip:'Skip the ritual ›', shaking:'shan…  shan…', stickOut:'A fortune stick has fallen', receive:'Please receive your fortune', receiveSub:'(click)',
@@ -430,7 +615,9 @@ const UI = {
     today:r=>`Today's first fortune: ${r}`, waka:'Sacred Poem', teach:"The Kami's Teaching", lucky:'Omens', dir:'Direction', col:'Color', num:'Number', prayer:'Your wish',
     cats:['Wishes','Awaited person','Lost items','Travel','Business','Studies','Love','Marriage','Health','Disputes','Moving','Childbirth'],
     dirs:['North','Northeast','East','Southeast','South','Southwest','West','Northwest'], cols:['Vermilion','Indigo','Gold','White','Jade','Purple','Spring green','Sakura pink'],
-    no:n=>`No. ${n}`, seaAuto:'Auto', sea:{spring:['🌸','Spring','Cherry blossoms in full bloom'],summer:['🌿','Summer','Season of fireflies'],autumn:['🍁','Autumn','Season of crimson leaves'],winter:['❄️','Winter','Snow over the shrine'],newyear:['🎍','New Year','Hatsumode · First visit of the year']}, nyNote:'During New Year, lucky fortunes come a little more often', reset:'Purify the book (reset)', confirm:'Erase all records in the book?', musubi:'MUSUBI-DOKORO', rare:'Rarity'
+    no:n=>`No. ${n}`, seaAuto:'Auto', sea:{spring:['🌸','Spring','Cherry blossoms in full bloom'],summer:['🌿','Summer','Season of fireflies'],autumn:['🍁','Autumn','Season of crimson leaves'],winter:['❄️','Winter','Snow over the shrine'],newyear:['🎍','New Year','Hatsumode · First visit of the year']}, nyNote:'During New Year, lucky fortunes come a little more often', reset:'Purify the book (reset)', confirm:'Erase all records in the book?', musubi:'MUSUBI-DOKORO', rare:'Rarity',
+    fun:'Fortunes are just for fun. They do not decide what will or will not happen.',
+    care:'* Please do not decide health, money or legal matters by fortune. Ask a doctor or an expert. Fortunes are just for fun.'
   }
 };
 
@@ -539,52 +726,126 @@ let SEA = 'autumn';
 const cv = $('sky'), cx = cv.getContext('2d');
 let W = 0, Hh = 0, DPR = 1, bg = null, lanterns = [], leaves = [], motes = [], glowBoost = 0, moodLow = 0;
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function mix(a, b, k){ const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; }
+function mix(a, b, k){ const p = h => h[0] === '#' ? [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] : h.match(/[\d.]+/g).slice(0, 3).map(Number); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; }
 
-function drawTorii(g, c, by, w, h, fog, detail){
-  const col = mix('#c32a1f', '#16142a', fog), colD = mix('#7d150f', '#100f20', fog), blk = mix('#141011', '#0c0b18', fog * .8);
-  const pw = w * .078, px = w * .355, top = by - h * .87;
-  // 柱
-  [-1, 1].forEach(s => {
-    const x = c + s * px - pw / 2;
-    if (detail){
-      const gr = g.createLinearGradient(x, 0, x + pw, 0);
-      gr.addColorStop(0, colD); gr.addColorStop(.45, col); gr.addColorStop(1, colD);
-      g.fillStyle = gr;
-    } else g.fillStyle = col;
-    g.fillRect(x, top, pw, by - top);
-    g.fillStyle = blk; g.fillRect(x - pw * .06, by - h * .075, pw * 1.12, h * .075);
-  });
-  // 貫
-  g.fillStyle = col; g.fillRect(c - w * .45, by - h * .70, w * .9, h * .048);
-  // 額束
-  g.fillRect(c - w * .028, by - h * .86, w * .056, h * .17);
-  // 島木
-  g.fillStyle = col; g.fillRect(c - w * .47, by - h * .885, w * .94, h * .05);
-  // 笠木（反り）
-  g.fillStyle = blk;
-  g.beginPath();
-  const ky = by - h * .935, kt = h * .058;
-  g.moveTo(c - w * .55, ky - h * .045);
-  g.quadraticCurveTo(c - w * .3, ky + kt * .15, c, ky + kt * .05);
-  g.quadraticCurveTo(c + w * .3, ky + kt * .15, c + w * .55, ky - h * .045);
-  g.lineTo(c + w * .53, ky - h * .045 + kt * .8);
-  g.quadraticCurveTo(c + w * .3, ky + kt * 1.05, c, ky + kt);
-  g.quadraticCurveTo(c - w * .3, ky + kt * 1.05, c - w * .53, ky - h * .045 + kt * .8);
+/* ---- v1.1 本気の描写：朱の鳥居のトンネル・吊り灯籠・濡れた石畳・杉の森 ---- */
+const VERM = '#e04a1e', VERM_L = '#ff9a58', VERM_D = '#4a0f07', NIGHT = '#07060d';
+const LAMPS = [1.5, 7, 13, 20, 28, 37, 47];
+let refl = [];
+function lightAt(k){ let L = .1; LAMPS.forEach(j => { L += Math.exp(-Math.pow((k - j) / 2.6, 2)) * .95; }); return Math.min(1, L); }
+function drawCedar(g, x, by, h, col){
+  g.fillStyle = col; g.beginPath();
+  const w = h * .26; g.moveTo(x, by - h);
+  for (let i = 1; i <= 7; i++){ const y = by - h + h * i / 7, ww = w * (i / 7) * (1 + (i % 2) * .18); g.lineTo(x + ww, y); g.lineTo(x + ww * .62, y - h * .015); }
+  g.lineTo(x + w * .05, by); g.lineTo(x - w * .05, by);
+  for (let i = 7; i >= 1; i--){ const y = by - h + h * i / 7, ww = w * (i / 7) * (1 + (i % 2) * .18); g.lineTo(x - ww * .62, y - h * .015); g.lineTo(x - ww, y); }
   g.closePath(); g.fill();
 }
+function drawHangLamp(g, x, y0, w, fog){
+  const lw = w * .062, lh = lw * 1.5, y = y0 + w * .16;
+  g.strokeStyle = mix('#1a1412', NIGHT, fog); g.lineWidth = Math.max(.6, lw * .06);
+  g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y - lh * .62); g.stroke();
+  const glow = mix('#ffd28a', '#3a2a24', fog * .7), frame = mix('#141010', NIGHT, fog);
+  // 灯り（障子）
+  const gr = g.createLinearGradient(x - lw / 2, 0, x + lw / 2, 0);
+  gr.addColorStop(0, mix('#d98a3a', NIGHT, fog * .7)); gr.addColorStop(.5, glow); gr.addColorStop(1, mix('#d98a3a', NIGHT, fog * .7));
+  g.fillStyle = gr; g.fillRect(x - lw / 2, y - lh / 2, lw, lh);
+  // 枠
+  g.fillStyle = frame;
+  g.fillRect(x - lw / 2 - lw * .05, y - lh / 2, lw * .1, lh); g.fillRect(x + lw / 2 - lw * .05, y - lh / 2, lw * .1, lh);
+  g.fillRect(x - lw * .04, y - lh / 2, lw * .08, lh);
+  g.fillRect(x - lw / 2, y - lh * .05, lw, lh * .05);
+  // 屋根・台
+  g.beginPath(); g.moveTo(x - lw * .78, y - lh / 2); g.lineTo(x + lw * .78, y - lh / 2); g.lineTo(x + lw * .3, y - lh * .72); g.lineTo(x - lw * .3, y - lh * .72); g.closePath(); g.fill();
+  g.fillRect(x - lw * .1, y - lh * .8, lw * .2, lh * .1);
+  g.fillRect(x - lw * .62, y + lh / 2, lw * 1.24, lh * .09);
+  lanterns.push({ x, y, r: w * .75, a: .75 * (1 - fog * .75) });
+  return y;
+}
+function drawTorii(g, c, by, w, h, fog, lit, detail, R, snow){
+  const fogc = (a, k = fog) => mix(a, NIGHT, k);
+  const base = mix(VERM_D, VERM, lit), hi = mix(VERM, VERM_L, lit * .75);
+  const col = fogc(base), colH = fogc(hi), colD = fogc(mix('#1e0503', VERM_D, lit * .6));
+  const blk = fogc('#0c0909', fog * .9), blkH = fogc('#3b2c27', fog);
+  const pw = w * .088, px = w * .41, top = by - h * .845;
+  // 柱（内がわが灯りで明るい）
+  [-1, 1].forEach(s => {
+    const x = c + s * px - pw / 2;
+    const gr = g.createLinearGradient(x, 0, x + pw, 0);
+    if (s < 0){ gr.addColorStop(0, colD); gr.addColorStop(.5, col); gr.addColorStop(.82, colH); gr.addColorStop(1, col); }
+    else { gr.addColorStop(0, col); gr.addColorStop(.18, colH); gr.addColorStop(.5, col); gr.addColorStop(1, colD); }
+    g.fillStyle = gr; g.fillRect(x, top, pw, by - top);
+    // 上と下は少し暗く（灯りの高さがいちばん明るい）
+    const vg = g.createLinearGradient(0, top, 0, by);
+    vg.addColorStop(0, 'rgba(0,0,0,.35)'); vg.addColorStop(.35, 'rgba(0,0,0,0)'); vg.addColorStop(.75, 'rgba(0,0,0,.05)'); vg.addColorStop(1, 'rgba(0,0,0,.4)');
+    g.fillStyle = vg; g.fillRect(x, top, pw, by - top);
+    // 奉納の墨の字（読めない筆の跡だけ・実在の名前は書かない）
+    if (detail && fog < .45){
+      const cs = pw * .2, y0 = top + (by - top) * .13, nC = Math.floor(((by - top) * (.42 + R() * .2)) / (cs * 1.25));
+      g.strokeStyle = `rgba(20,8,5,${.42 * (1 - fog)})`; g.lineWidth = Math.max(.6, cs * .13); g.lineCap = 'round';
+      [.36, .64].forEach((cxk, ci) => {
+        if (ci && R() < .3) return;
+        for (let q = 0; q < nC; q++){
+          const ox = x + pw * cxk - cs / 2, oy = y0 + q * cs * 1.25;
+          g.beginPath();
+          const m = 2 + Math.floor(R() * 3);
+          for (let st = 0; st < m; st++){
+            const kind = R();
+            if (kind < .4){ const yy = oy + R() * cs; g.moveTo(ox + cs * .1, yy); g.lineTo(ox + cs * (.6 + R() * .3), yy + (R() - .5) * cs * .1); }
+            else if (kind < .75){ const xx = ox + cs * (.2 + R() * .6); g.moveTo(xx, oy + R() * cs * .2); g.lineTo(xx + (R() - .5) * cs * .1, oy + cs * (.6 + R() * .4)); }
+            else { const xx = ox + cs * (.3 + R() * .4); g.moveTo(xx, oy + cs * .3); g.lineTo(xx + (R() < .5 ? -1 : 1) * cs * .4, oy + cs * .95); }
+          }
+          g.stroke();
+        }
+      });
+      g.lineCap = 'butt';
+    }
+    // 根巻（黒）
+    const rh = h * .115;
+    g.fillStyle = blk; g.fillRect(x - pw * .05, by - rh, pw * 1.1, rh);
+    g.fillStyle = `rgba(90,70,60,${.35 * (1 - fog) * lit})`; g.fillRect(x - pw * .05, by - rh, pw * 1.1, Math.max(1, h * .004));
+  });
+  // 貫（柱の外まで少し出る）
+  const ny = by - h * .66, nh = h * .042;
+  g.fillStyle = col; g.fillRect(c - w * .5, ny, w, nh);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(c - w * .5, ny + nh * .7, w, nh * .3);
+  // 額束
+  g.fillStyle = col; g.fillRect(c - w * .03, by - h * .8, w * .06, h * .14);
+  // 島木
+  const sy = by - h * .835, sh = h * .045;
+  g.fillStyle = colH; g.fillRect(c - w * .53, sy, w * 1.06, sh);
+  g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(c - w * .53, sy + sh * .65, w * 1.06, sh * .35);
+  // 笠木（黒・両はしが反る）
+  const ky = sy - h * .005, kt = h * .052, ex = w * .6, up = h * .05;
+  g.fillStyle = blk; g.beginPath();
+  g.moveTo(c - ex, ky - up - kt * .4);
+  g.quadraticCurveTo(c - w * .3, ky - kt, c, ky - kt);
+  g.quadraticCurveTo(c + w * .3, ky - kt, c + ex, ky - up - kt * .4);
+  g.lineTo(c + ex * .97, ky - up + kt * .35);
+  g.quadraticCurveTo(c + w * .3, ky, c, ky);
+  g.quadraticCurveTo(c - w * .3, ky, c - ex * .97, ky - up + kt * .35);
+  g.closePath(); g.fill();
+  // 月明かりのふち
+  g.strokeStyle = `rgba(150,150,190,${.35 * (1 - fog)})`; g.lineWidth = Math.max(.5, h * .003);
+  g.beginPath(); g.moveTo(c - ex, ky - up - kt * .4); g.quadraticCurveTo(c - w * .3, ky - kt, c, ky - kt); g.quadraticCurveTo(c + w * .3, ky - kt, c + ex, ky - up - kt * .4); g.stroke();
+  if (snow){
+    g.fillStyle = `rgba(240,244,255,${.85 * (1 - fog * .8)})`; g.beginPath();
+    g.moveTo(c - ex, ky - up - kt * .4); g.quadraticCurveTo(c - w * .3, ky - kt, c, ky - kt); g.quadraticCurveTo(c + w * .3, ky - kt, c + ex, ky - up - kt * .4);
+    g.quadraticCurveTo(c + w * .3, ky - kt * 1.45, c, ky - kt * 1.4); g.quadraticCurveTo(c - w * .3, ky - kt * 1.45, c - ex, ky - up - kt * .4); g.fill();
+  }
+  return { sy: sy + sh, ny };
+}
 function drawStoneLantern(g, x, by, s, fog){
-  const st = mix('#3a3632', '#14132a', fog);
-  g.fillStyle = st;
-  g.fillRect(x - 6 * s, by - 10 * s, 12 * s, 10 * s);
-  g.fillRect(x - 2.6 * s, by - 46 * s, 5.2 * s, 36 * s);
-  g.fillRect(x - 9 * s, by - 52 * s, 18 * s, 6 * s);
-  g.fillRect(x - 7 * s, by - 68 * s, 14 * s, 16 * s);
-  g.beginPath(); g.moveTo(x - 13 * s, by - 68 * s); g.lineTo(x, by - 80 * s); g.lineTo(x + 13 * s, by - 68 * s); g.closePath(); g.fill();
-  g.fillRect(x - 1.6 * s, by - 86 * s, 3.2 * s, 6 * s);
-  g.fillStyle = mix('#ffcf7a', '#3a2c30', fog * .6);
-  g.fillRect(x - 4 * s, by - 65 * s, 8 * s, 10 * s);
-  lanterns.push({ x, y: by - 60 * s, r: 70 * s * (1 - fog * .6), a: .55 * (1 - fog * .7) });
+  const st = mix('#4a4540', NIGHT, fog), sd = mix('#25221f', NIGHT, fog);
+  const part = (x0, y0, w0, h0) => { const gr = g.createLinearGradient(x0, 0, x0 + w0, 0); gr.addColorStop(0, sd); gr.addColorStop(.4, st); gr.addColorStop(1, sd); g.fillStyle = gr; g.fillRect(x0, y0, w0, h0); };
+  part(x - 9 * s, by - 10 * s, 18 * s, 10 * s);
+  part(x - 3.4 * s, by - 50 * s, 6.8 * s, 40 * s);
+  part(x - 12 * s, by - 57 * s, 24 * s, 7 * s);
+  part(x - 8 * s, by - 76 * s, 16 * s, 19 * s);
+  g.fillStyle = st; g.beginPath(); g.moveTo(x - 17 * s, by - 76 * s); g.quadraticCurveTo(x, by - 84 * s, x, by - 92 * s); g.quadraticCurveTo(x, by - 84 * s, x + 17 * s, by - 76 * s); g.closePath(); g.fill();
+  g.fillRect(x - 2 * s, by - 99 * s, 4 * s, 8 * s);
+  g.fillStyle = mix('#ffcf7a', '#3a2c30', fog * .6); g.fillRect(x - 4.5 * s, by - 72 * s, 9 * s, 11 * s);
+  lanterns.push({ x, y: by - 66 * s, r: 80 * s * (1 - fog * .6), a: .5 * (1 - fog * .7) });
 }
 function buildScene(){
   DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -592,48 +853,106 @@ function buildScene(){
   cv.width = W * DPR; cv.height = Hh * DPR;
   bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
   const g = bg.getContext('2d'); g.scale(DPR, DPR);
-  const R = mulberry(20261109);
-  lanterns = [];
+  const R = mulberry(20261228);
+  lanterns = []; refl = [];
+  const snow = SEA === 'winter' || SEA === 'newyear';
   // 空
   const sk = g.createLinearGradient(0, 0, 0, Hh);
-  sk.addColorStop(0, '#03040b'); sk.addColorStop(.42, '#0b0e22'); sk.addColorStop(.62, '#1c1428'); sk.addColorStop(1, '#0a0710');
+  sk.addColorStop(0, '#02030a'); sk.addColorStop(.4, '#0a0d22'); sk.addColorStop(.6, '#151126'); sk.addColorStop(1, '#07060c');
   g.fillStyle = sk; g.fillRect(0, 0, W, Hh);
-  // 星
-  for (let i = 0; i < 260; i++){ const x = R() * W, y = R() * Hh * .5, a = R() * .6 + .1, r = R() < .06 ? 1.3 : .7; g.fillStyle = `rgba(255,248,230,${a})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  for (let i = 0; i < 300; i++){ const x = R() * W, y = R() * Hh * .5, a = R() * .6 + .1, r = R() < .06 ? 1.3 : .7; g.fillStyle = `rgba(255,248,230,${a})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   // 月
-  const mx = W * .8, my = Hh * .15, mr = Math.max(26, Math.min(W, Hh) * .042);
-  const halo = g.createRadialGradient(mx, my, mr * .8, mx, my, mr * 7);
-  halo.addColorStop(0, 'rgba(255,240,200,.22)'); halo.addColorStop(.3, 'rgba(255,230,190,.06)'); halo.addColorStop(1, 'rgba(255,230,190,0)');
-  g.fillStyle = halo; g.fillRect(0, 0, W, Hh * .7);
+  const mx = W * .8, my = Hh * .14, mr = Math.max(24, Math.min(W, Hh) * .04);
+  const halo = g.createRadialGradient(mx, my, mr * .8, mx, my, mr * 8);
+  halo.addColorStop(0, 'rgba(255,240,205,.22)'); halo.addColorStop(.3, 'rgba(220,225,255,.06)'); halo.addColorStop(1, 'rgba(200,210,255,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, W, Hh * .75);
   const mg = g.createRadialGradient(mx - mr * .3, my - mr * .3, mr * .2, mx, my, mr);
-  mg.addColorStop(0, '#fffaea'); mg.addColorStop(1, '#e8d9b0');
+  mg.addColorStop(0, '#fffaea'); mg.addColorStop(1, '#e3d6b0');
   g.fillStyle = mg; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
-  g.fillStyle = 'rgba(180,165,130,.18)'; [[-.3, .1, .22], [.25, -.2, .15], [.1, .35, .12]].forEach(([a, b, r]) => { g.beginPath(); g.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); g.fill(); });
-  // 山並み
-  const vpY = Hh * .55;
-  [['#0d0f20', .1, 55], ['#0a0b17', .04, 30]].forEach(([c, off, amp], li) => {
-    g.fillStyle = c; g.beginPath(); g.moveTo(0, Hh);
-    for (let x = 0; x <= W; x += 8){ const y = vpY - Hh * off - amp * (Math.sin(x * .004 + li * 2) * .6 + Math.sin(x * .011 + li) * .3 + Math.sin(x * .023) * .1) - (li ? 0 : 20); g.lineTo(x, y); }
-    g.lineTo(W, Hh); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(170,158,128,.2)'; [[-.3, .1, .22], [.25, -.2, .15], [.1, .35, .12], [-.05, -.4, .08]].forEach(([a, b, r]) => { g.beginPath(); g.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); g.fill(); });
+  const vpY = Hh * .56, cX = W / 2;
+  // 杉の森（奥 → 手前）
+  [[.55, '#0b0d1a', 90], [.8, '#080913', 70], [1.1, '#05060c', 50]].forEach(([sc, colr, cnt]) => {
+    for (let i = 0; i < cnt; i++){
+      const x = R() * W, d = Math.abs(x - cX) / (W / 2);
+      const h = Hh * (.18 + R() * .16) * sc * (.55 + d * .9);
+      drawCedar(g, x, vpY + Hh * .03 * sc, h, colr);
+    }
+    g.fillStyle = colr; g.fillRect(0, vpY + Hh * .03 * sc - 1, W, Hh);
   });
-  // 参道
-  const pg = g.createLinearGradient(0, vpY, 0, Hh);
-  pg.addColorStop(0, '#120e18'); pg.addColorStop(1, '#2a221f');
-  g.fillStyle = pg; g.beginPath(); g.moveTo(W / 2 - 10, vpY); g.lineTo(W / 2 + 10, vpY); g.lineTo(W * .82, Hh); g.lineTo(W * .18, Hh); g.closePath(); g.fill();
-  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1;
-  for (let k = 1; k < 18; k++){ const s = Math.pow(k / 18, 2.2), y = vpY + (Hh - vpY) * s; const hw = 10 + (W * .32 - 10) * s; g.beginPath(); g.moveTo(W / 2 - hw, y); g.lineTo(W / 2 + hw, y); g.stroke(); }
-  // 千本鳥居（遠→近）
-  const N = 22, nearW = Math.min(W * .9, Hh * 1.25), nearH = Hh * .9;
-  for (let k = N - 1; k >= 0; k--){
-    const s = 1 / (1 + k * .55), by = vpY + (Hh * 1.02 - vpY) * s;
-    const fog = Math.min(.92, 1 - Math.pow(s, .55));
-    drawTorii(g, W / 2, by, nearW * s, nearH * s, fog, k < 6);
-    if (k % 2 === 0 && k < 14){ [-1, 1].forEach(sd => drawStoneLantern(g, W / 2 + sd * nearW * s * .5, by, s * Math.max(1, Hh / 700), fog)); }
+  // 地面
+  const gg = g.createLinearGradient(0, vpY, 0, Hh);
+  gg.addColorStop(0, '#0a0810'); gg.addColorStop(1, snow ? '#2a2c38' : '#16110f');
+  g.fillStyle = gg; g.fillRect(0, vpY, W, Hh - vpY);
+  // 奥の光（トンネルの先がぼんやり明るい）
+  const deep = g.createRadialGradient(cX, vpY - Hh * .06, 0, cX, vpY - Hh * .06, Hh * .35);
+  deep.addColorStop(0, 'rgba(255,150,80,.32)'); deep.addColorStop(.4, 'rgba(200,70,30,.12)'); deep.addColorStop(1, 'rgba(120,30,10,0)');
+  g.fillStyle = deep; g.fillRect(0, 0, W, Hh);
+  // 鳥居の大きさと並び
+  const N = 64, nearH = Hh * 1.02, nearW = Math.min(W * .94, Hh * .98);
+  const S = k => 1 / (1 + k * .17), BY = k => vpY + (Hh * 1.03 - vpY) * S(k);
+  // 石畳
+  const pathW = k => nearW * S(k) * .66;
+  g.fillStyle = snow ? '#3a3c48' : '#2b2522';
+  g.beginPath(); g.moveTo(cX - pathW(N) / 2, BY(N)); g.lineTo(cX + pathW(N) / 2, BY(N)); g.lineTo(cX + pathW(-1.2) / 2, Hh); g.lineTo(cX - pathW(-1.2) / 2, Hh); g.closePath(); g.fill();
+  for (let k = N; k >= -1; k -= .5){
+    const y = BY(k), y2 = BY(k - .5), hw = pathW(k) / 2, fog = Math.min(.95, 1 - Math.pow(S(k), .7));
+    g.strokeStyle = `rgba(0,0,0,${.45 * (1 - fog)})`; g.lineWidth = Math.max(.5, S(k) * 2);
+    g.beginPath(); g.moveTo(cX - hw, y); g.lineTo(cX + hw, y); g.stroke();
+    if (S(k) > .12){ const off = (Math.round(k * 2) % 2) * .5; for (let j = 0; j < 3; j++){ const t = (j + .5 + off) / 3.5 - .5; g.beginPath(); g.moveTo(cX + t * hw * 2, y); g.lineTo(cX + t * pathW(k - .5), y2); g.stroke(); } }
   }
-  // 霧
-  const fg = g.createLinearGradient(0, vpY - Hh * .1, 0, vpY + Hh * .15);
-  fg.addColorStop(0, 'rgba(60,50,80,0)'); fg.addColorStop(.5, 'rgba(60,50,80,.18)'); fg.addColorStop(1, 'rgba(60,50,80,0)');
+  // 濡れたつや（真ん中）
+  const sh = g.createLinearGradient(0, vpY, 0, Hh);
+  sh.addColorStop(0, 'rgba(255,140,70,.18)'); sh.addColorStop(.5, 'rgba(255,120,60,.08)'); sh.addColorStop(1, 'rgba(255,120,60,.02)');
+  g.fillStyle = sh; g.beginPath(); g.moveTo(cX - 2, vpY); g.lineTo(cX + 2, vpY); g.lineTo(cX + pathW(-1) * .3, Hh); g.lineTo(cX - pathW(-1) * .3, Hh); g.closePath(); g.fill();
+  // 柱の列の足元（黒い帯でなめらかに）
+  [-1, 1].forEach(sd => {
+    g.fillStyle = '#0a0808'; g.beginPath();
+    g.moveTo(cX + sd * nearW * S(N) * .37, BY(N)); g.lineTo(cX + sd * nearW * S(N) * .47, BY(N));
+    g.lineTo(cX + sd * nearW * S(-1) * .47, BY(-1)); g.lineTo(cX + sd * nearW * S(-1) * .33, BY(-1)); g.closePath(); g.fill();
+  });
+  // 千本鳥居（遠 → 近）
+  for (let k = N - 1; k >= 0; k--){
+    const s = S(k), by = BY(k), w = nearW * s, h = nearH * s;
+    const fog = Math.min(.95, 1 - Math.pow(s, .7)), lit = lightAt(k) * (1 - fog * .2);
+    // 柱の映りこみ（濡れた石畳）
+    if (s > .1){
+      [-1, 1].forEach(sd => {
+        const x = cX + sd * w * .41 - w * .044, rg = g.createLinearGradient(0, by, 0, by + h * .16);
+        rg.addColorStop(0, `rgba(230,80,35,${.22 * lit * (1 - fog)})`); rg.addColorStop(1, 'rgba(230,80,35,0)');
+        g.fillStyle = rg; g.fillRect(x, by, w * .088, h * .16);
+      });
+    }
+    const p = drawTorii(g, cX, by, w, h, fog, lit, k < 12, R, snow);
+    // 吊り灯籠
+    LAMPS.forEach((j, li) => {
+      if (Math.abs(k - Math.round(j)) < .01){
+        const side = li % 2 ? 1 : -1, lx = cX + side * w * .2;
+        const ly = drawHangLamp(g, lx, p.sy, w, fog);
+        refl.push({ x: lx, y: by + (by - ly) * .25, r: w * .2, a: .5 * (1 - fog * .8) });
+      }
+    });
+  }
+  // 入口の石灯籠（広い画面のとき）
+  if (W > nearW * 1.15){ [-1, 1].forEach(sd => drawStoneLantern(g, cX + sd * (nearW * .5 + (W - nearW) * .18), Hh * .97, Math.max(1, Hh / 620), 0)); }
+  // 季節の地面
+  for (let i = 0; i < (snow ? 0 : 60); i++){
+    const t = R(), y = vpY + (Hh - vpY) * Math.pow(t, .7), hw = (y - vpY) / (Hh - vpY) * nearW * .36, x = cX + (R() - .5) * hw * 2, r = 1 + (y - vpY) / (Hh - vpY) * 4;
+    if (SEA === 'autumn'){ g.fillStyle = pick(['#8a2a12', '#a8461a', '#7a5a1a']); g.globalAlpha = .55; g.beginPath(); g.ellipse(x, y, r, r * .45, R() * 3, 0, 7); g.fill(); }
+    else if (SEA === 'spring'){ g.fillStyle = '#e8b8c8'; g.globalAlpha = .5; g.beginPath(); g.ellipse(x, y, r * .7, r * .35, R() * 3, 0, 7); g.fill(); }
+  }
+  g.globalAlpha = 1;
+  if (snow){
+    const sg = g.createLinearGradient(0, vpY, 0, Hh); sg.addColorStop(0, 'rgba(220,228,255,0)'); sg.addColorStop(1, 'rgba(225,232,255,.22)');
+    g.fillStyle = sg; g.fillRect(0, vpY, W, Hh - vpY);
+  }
+  // 霧と、画面のふちを暗く
+  const fg = g.createLinearGradient(0, vpY - Hh * .14, 0, vpY + Hh * .12);
+  fg.addColorStop(0, 'rgba(70,55,85,0)'); fg.addColorStop(.5, 'rgba(70,55,85,.2)'); fg.addColorStop(1, 'rgba(70,55,85,0)');
   g.fillStyle = fg; g.fillRect(0, 0, W, Hh);
+  const vg = g.createRadialGradient(cX, Hh * .55, Math.min(W, Hh) * .35, cX, Hh * .55, Math.max(W, Hh) * .8);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, Hh);
   initParticles();
 }
 function initParticles(){
@@ -696,6 +1015,14 @@ function frame(now){
     gr.addColorStop(0, `rgba(255,190,110,${f * .5})`); gr.addColorStop(1, 'rgba(255,160,80,0)');
     cx.fillStyle = gr; cx.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
   });
+  // 石畳に映る灯り（縦にのびる）
+  refl.forEach((l, i) => {
+    const f = l.a * (.85 + .1 * Math.sin(t * 1.3 + i * 2.1) + .05 * Math.sin(t * 3.1 + i));
+    cx.save(); cx.translate(l.x, l.y); cx.scale(.45, 1.6);
+    const gr = cx.createRadialGradient(0, 0, 0, 0, 0, l.r);
+    gr.addColorStop(0, `rgba(255,190,110,${f * .55})`); gr.addColorStop(1, 'rgba(255,150,70,0)');
+    cx.fillStyle = gr; cx.fillRect(-l.r, -l.r, l.r * 2, l.r * 2); cx.restore();
+  });
   // 御神前の光
   glowBoost += ((window.__glowT || 0) - glowBoost) * .02;
   if (glowBoost > .01){
@@ -713,6 +1040,15 @@ function frame(now){
     if (m.y < -10 || (m.gold && m.life <= 0)) motes[i] = newMote(false);
   });
   cx.globalCompositeOperation = 'source-over';
+  // ゆっくり流れる霧
+  if (!REDUCED){
+    [[.0, .018, .55], [2.1, -.012, .62]].forEach(([ph, sp, yk]) => {
+      const fx = W * (.5 + .45 * Math.sin(t * sp * 6 + ph)), fy = Hh * yk, fr = Math.max(W, Hh) * .45;
+      const gr = cx.createRadialGradient(fx, fy, 0, fx, fy, fr);
+      gr.addColorStop(0, 'rgba(120,100,130,.09)'); gr.addColorStop(1, 'rgba(120,100,130,0)');
+      cx.fillStyle = gr; cx.fillRect(0, 0, W, Hh);
+    });
+  }
   // 紅葉
   drawSeasonTint(t);
   leaves.forEach((l, i) => {
@@ -755,10 +1091,34 @@ function goldBurst(n){ for (let i = 0; i < n; i++){ const m = newMote(false, tru
    ========================================================= */
 const ROPES = [[20, 44], [20, 84], [20, 124]];
 function knotPos(k){ const [x0, y0] = ROPES[k[0]], t = k[1]; return { x: x0 + t * 210, y: y0 + 12 * 4 * t * (1 - t) * .95 + 2 }; }
+function knotSVG(seed){
+  const R = mulberry(seed), t = .82 + R() * .18, lean = (R() - .5) * 2.4, up = (R() - .5) * 3;
+  const p = `rgb(${Math.round(246 * t + 9)},${Math.round(238 * t + 9)},${Math.round(218 * t + 9)})`, q = `rgb(${Math.round(214 * t)},${Math.round(202 * t)},${Math.round(176 * t)})`;
+  const bw = 5.2 + R() * 1.6, by = 24 + R() * 6;
+  return `<svg viewBox="0 0 14 34" width="14" height="34" aria-hidden="true">
+  <path d="M${7 + up - 1.6} .6 L${7 + up + 1.8} 1 L8.6 6 L5.4 6Z" fill="${q}" stroke="#0003" stroke-width=".35"/>
+  <path d="M${7 - bw / 2} 9 L${7 - bw / 2 + lean * .4} ${by} L${7 + bw / 2 + lean * .4} ${by + lean * .5} L${7 + bw / 2} 9Z" fill="${p}" stroke="#0003" stroke-width=".35"/>
+  <path d="M${7 - bw / 2 + .2} 9 L${7 - bw / 2 + lean * .4 + .2} ${by}" stroke="#0002" stroke-width=".9"/>
+  <path d="M${7 - bw / 4} 12V${by - 3}M${7 + bw / 4} 12V${by - 3}" stroke="#c8261e" stroke-opacity=".16" stroke-width=".45"/>
+  <ellipse cx="7" cy="7.6" rx="4.4" ry="3.3" fill="${p}" stroke="#0004" stroke-width=".4"/>
+  <path d="M3.4 6.6 Q7 9.2 10.6 6.4M4 9 Q7 6.6 10 9.2" fill="none" stroke="#0003" stroke-width=".45"/>
+  <ellipse cx="6" cy="6.4" rx="1.8" ry=".9" fill="#fff" opacity=".55"/></svg>`;
+}
+function renderOldKnots(){
+  /* だれかが結んだ籤（飾り・少し古い色） */
+  const g = $('oldKnots'); if (!g) return;
+  const R = mulberry(1111); let s = '';
+  for (let q = 0; q < 26; q++){
+    const k = [Math.floor(R() * 3), .05 + R() * .9, Math.round((R() - .5) * 20)], p = knotPos(k);
+    s += `<g transform="translate(${(p.x - 5).toFixed(1)},${(p.y - 6).toFixed(1)}) rotate(${k[2]} 5 5) scale(.72)">${knotSVG(500 + q).replace(/<\/?svg[^>]*>/g, '')}</g>`;
+  }
+  g.innerHTML = s;
+}
 function renderKnots(freshIdx){
   const box = $('knots'); box.replaceChildren();
   D.knots.forEach((k, i) => {
     const p = knotPos(k), el = H('div', 'knot' + (i === freshIdx ? ' fresh' : ''));
+    el.innerHTML = knotSVG(1 + i * 7 + Math.round(k[1] * 100));
     el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.setProperty('--r', k[2] + 'deg');
     el.style.animationDelay = (i === freshIdx ? '' : (-(i * .7) % 5) + 's');
     box.append(el);
@@ -836,7 +1196,7 @@ async function draw(){
   await stick.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-118px)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
   $('instr').textContent = T('stickOut');
   await sleep(600);
-  $('stickNo').textContent = T('no', cur.no).replace('No. ', 'No.');
+  $('stickNo').innerHTML = '<span class="sn">' + T('no', cur.no).replace('No. ', 'No.') + '</span>';
   $('stickCap').innerHTML = T('receive') + '<br><small style="opacity:.6;font-size:11px">' + T('receiveSub') + '</small>';
   $('stickCard').classList.add('show'); sfx('suzu');
   tube.animate([{ transform: 'translateY(-60px) rotate(168deg)' }, { transform: 'none' }], { duration: 1200, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
@@ -854,20 +1214,66 @@ function openSlip(){
 /* ---------- SLIP RENDER ---------- */
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 let washiURL = null;
-function washi(){
-  if (washiURL) return washiURL;
-  const c = document.createElement('canvas'); c.width = c.height = 240;
-  const g = c.getContext('2d'); g.fillStyle = '#f6efdf'; g.fillRect(0, 0, 240, 240);
-  const R = mulberry(7);
-  for (let i = 0; i < 2600; i++){ const v = 200 + R() * 55; g.fillStyle = `rgba(${v},${v - 8},${v - 26},${R() * .12})`; g.fillRect(R() * 240, R() * 240, 1, 1); }
-  g.strokeStyle = 'rgba(150,120,80,.08)'; g.lineWidth = .6;
-  for (let i = 0; i < 70; i++){ const x = R() * 240, y = R() * 240, a = R() * 6, l = 6 + R() * 22; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + (R() - .5) * 6, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-  washiURL = c.toDataURL(); return washiURL;
+const washiC = {};
+function washi(kind){
+  kind = kind || 'n';
+  if (washiC[kind]) return washiC[kind];
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), R = mulberry(kind === 'gold' ? 11 : kind === 'cool' ? 13 : 7);
+  g.fillStyle = kind === 'cool' ? '#f0eee6' : '#f7efdc'; g.fillRect(0, 0, S, S);
+  const wrap = fn => { for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) fn(dx * S, dy * S); };
+  // 雲のようなむら（紙すきの厚い所・うすい所）
+  for (let i = 0; i < 46; i++){
+    const x = R() * S, y = R() * S, r = 30 + R() * 110, col = R() < .5 ? (kind === 'cool' ? 'rgba(150,160,180,.04)' : 'rgba(196,160,104,.042)') : 'rgba(255,255,250,.16)';
+    wrap((ox, oy) => { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); });
+  }
+  // 簀の目（すき目の細い線）
+  g.fillStyle = 'rgba(140,110,70,.03)'; for (let y = 0; y < S; y += 4) g.fillRect(0, y, S, 1);
+  g.fillStyle = 'rgba(140,110,70,.035)'; for (let x = 0; x < S; x += 64) g.fillRect(x, 0, 1.5, S);
+  // 紙の粒
+  for (let i = 0; i < 6000; i++){ const v = 190 + R() * 60; g.fillStyle = `rgba(${v},${v - 10},${v - 30},${R() * .1})`; g.fillRect(R() * S, R() * S, 1, 1); }
+  // 楮の長い繊維（白く光る線と、うすい茶の線）
+  for (let i = 0; i < 260; i++){
+    const x = R() * S, y = R() * S, a = R() * 6.28, l = 18 + R() * 80, light = R() < .62;
+    const c1 = a + (R() - .5) * 1.2, c2 = a + (R() - .5) * 1.2;
+    g.strokeStyle = light ? `rgba(255,253,246,${.45 + R() * .35})` : `rgba(130,100,60,${.08 + R() * .08})`;
+    g.lineWidth = .35 + R() * .8;
+    wrap((ox, oy) => { g.beginPath(); g.moveTo(x + ox, y + oy);
+      g.bezierCurveTo(x + ox + Math.cos(c1) * l * .35, y + oy + Math.sin(c1) * l * .35, x + ox + Math.cos(c2) * l * .7, y + oy + Math.sin(c2) * l * .7, x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke(); });
+  }
+  // 楮の皮のちり
+  for (let i = 0; i < 34; i++){ const x = R() * S, y = R() * S; g.fillStyle = `rgba(90,62,30,${.18 + R() * .2})`; g.beginPath(); g.ellipse(x, y, .5 + R() * 1.3, .3 + R() * .6, R() * 3, 0, 7); g.fill(); }
+  // 大吉の紙には金砂子
+  if (kind === 'gold'){
+    const GC = ['#d4af37', '#e8c766', '#b8902c', '#f3dc97'];
+    for (let i = 0; i < 520; i++){
+      const x = R() * S, y = R() * S, r = .6 + R() * R() * 3;
+      g.fillStyle = GC[Math.floor(R() * GC.length)]; g.globalAlpha = .45 + R() * .5;
+      g.beginPath(); for (let q = 0; q < 5; q++){ const aa = q / 5 * 6.28 + R(), rr = r * (.6 + R() * .6); g[q ? 'lineTo' : 'moveTo'](x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } g.closePath(); g.fill();
+    }
+    for (let i = 0; i < 12; i++){ const x = R() * S, y = R() * S, s = 2.5 + R() * 4; g.save(); g.translate(x, y); g.rotate(R() * 3); g.globalAlpha = .4 + R() * .3; g.fillStyle = '#e2bf5c'; g.fillRect(-s / 2, -s / 2, s, s * (.6 + R() * .6)); g.restore(); }
+    g.globalAlpha = 1;
+  }
+  washiC[kind] = c.toDataURL(); return washiC[kind];
+}
+function monSVG(){
+  return `<svg class="mon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width=".7"/><path d="M24 10.8A10 10 0 1 0 24 29.2A11 11 0 0 1 24 10.8Z" fill="currentColor"/><circle cx="27.5" cy="14.5" r="1.7" fill="currentColor"/><path d="M20 2.5v3.5M20 34v3.5" stroke="currentColor" stroke-width="1.4"/></svg>`;
 }
 function sealSVG(){
-  return `<svg class="seal" viewBox="0 0 74 74"><defs><filter id="rough"><feTurbulence baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></defs>
-  <g filter="url(#rough)"><rect x="4" y="4" width="66" height="66" rx="5" fill="none" stroke="#c8261e" stroke-width="4"/><rect x="10" y="10" width="54" height="54" fill="none" stroke="#c8261e" stroke-width="1.4"/>
-  <g fill="#c8261e" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-weight="700" font-size="20" text-anchor="middle"><text x="50" y="33">子</text><text x="50" y="57">午</text><text x="24" y="33">神</text><text x="24" y="57">社</text></g></g></svg>`;
+  const sd = 1 + Math.floor(rnd() * 90);
+  return `<svg class="seal" viewBox="0 0 74 74"><defs><filter id="inkS" x="-8%" y="-8%" width="116%" height="116%">
+  <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${sd}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="${sd + 7}" result="n2"/>
+  <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.45" result="m"/>
+  <feComposite in="d" in2="m" operator="in"/></filter></defs>
+  <g filter="url(#inkS)"><rect x="4" y="4" width="66" height="66" rx="5" fill="none" stroke="#c4221a" stroke-width="4.4"/><rect x="10" y="10" width="54" height="54" fill="none" stroke="#c4221a" stroke-width="1.4"/>
+  <g fill="#c4221a" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-weight="700" font-size="20" text-anchor="middle"><text x="50" y="33">子</text><text x="50" y="57">午</text><text x="24" y="33">神</text><text x="24" y="57">社</text></g></g></svg>`;
+}
+function slipDate(s, J){
+  const d = (s.date || today()).split('-').map(Number);
+  if (!J) return `${d[2]} ${['January','February','March','April','May','June','July','August','September','October','November','December'][d[1] - 1]} ${d[0]}`;
+  const ry = d[0] - 2018, era = ry >= 1 ? '令和' + (ry === 1 ? '元' : kan(ry)) + '年' : d[0] + '年';
+  return `${era}${kan(d[1])}月${kan(d[2])}日`;
 }
 function slipHTML(s){
   const f = F[s.i], L = UI[D.lang], J = D.lang === 'ja', tier = tierOf(f[3]), g = f[4];
@@ -879,7 +1285,8 @@ function slipHTML(s){
   if (J){
     const fs = Math.min(84, Math.floor(440 / f[0].length));
     return `<div class="frame">
-      <div class="sec head rv">${L.no(s.no)}<span class="shrine">子午神社　御神籤</span></div>
+      <i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
+      <div class="sec head rv">${monSVG()}${L.no(s.no)}<span class="shrine">子午神社　御神籤</span><span class="date">${slipDate(s, true)}</span></div>
       <div class="sec rank ${tcls} rv" style="font-size:${fs}px">${f[0]}</div>
       <div class="sec dots rv">${L.rare}　${dots}</div>
       <div class="sep rv"></div>
@@ -891,10 +1298,12 @@ function slipHTML(s){
       <div class="sep rv"></div>
       <div class="sec lucky rv"><span class="lbl">${L.lucky}</span>${lucky}</div>
       ${pray}
+    <div class="sec note rv">${L.care}</div>
     </div>${sealSVG()}`;
   }
   return `<div class="frame">
-    <div class="sec head rv">${L.no(s.no)} · ${L.shrine}</div>
+    <i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
+    <div class="sec head rv">${monSVG()}${L.no(s.no)} · ${L.shrine}<span class="date">${slipDate(s, false)}</span></div>
     <div class="sec rank ${tcls} rv">${f[0]}<small>${f[1]}</small></div>
     <div class="sec dots rv">${L.rare} ${dots}</div>
     <div class="sec waka rv"><span class="lbl">${L.waka}</span><p>${wk[0]}　${wk[1]}</p><p class="en">${wk[2]}</p></div>
@@ -902,23 +1311,36 @@ function slipHTML(s){
     <div class="sec cats rv">${cats}</div>
     <div class="sec lucky rv"><span class="lbl">${L.lucky}</span>${lucky}</div>
     ${pray}
+  <div class="sec note rv">${L.care}</div>
   </div>${sealSVG()}`;
 }
 function fitSlip(){
   const box = $('slipbox'), sl = box.firstElementChild; if (!sl) return;
-  const w = sl.offsetWidth, h = sl.offsetHeight;
-  const sc = Math.min(1.08, (window.innerWidth * .94) / w, (window.innerHeight * .78) / h);
-  box.style.transform = `translate(-50%,-50%) scale(${sc})`;
+  sl.style.zoom = 1;
+  const w = sl.offsetWidth, h = sl.offsetHeight, W = window.innerWidth, Hh = window.innerHeight;
+  const land = document.body.classList.contains('landz');
+  const zH = window.__ZH || 0, acts = $('slipActs'), aH = acts ? acts.offsetHeight : 52;
+  document.documentElement.style.setProperty('--ah', aH + 'px');
+  let gw, gh, top;
+  if (land){ const side = Math.min(200, W * .24); gw = W - 2 * side - 16; gh = Hh - 56; top = Hh / 2 + 16; }
+  else { gw = W * .94; gh = Math.max(180, Hh - zH - aH - 60); top = 10 + gh / 2; }
+  const base = Math.min(1.08, gw / w, gh / h), z = window.__OZ || 1;
+  if (z <= 1){ box.classList.remove('zm'); box.style.top = top + 'px'; box.style.transform = `translate(-50%,-50%) scale(${base})`; }
+  else { box.classList.add('zm'); box.style.top = ''; box.style.transform = 'none'; sl.style.zoom = base * z; }
 }
 let viewing = null;
 async function showSlip(s, fresh){
   viewing = { s, fresh };
   const f = F[s.i], box = $('slipbox');
   box.replaceChildren();
-  const sl = H('div', 'slip ' + (D.lang === 'ja' ? 'v' : 'h'));
-  sl.style.backgroundImage = `url(${washi()})`;
+  const kind = f[3] >= 6 ? 'gold' : f[3] <= 1 ? 'cool' : 'n';
+  const sl = H('div', 'slip ' + (D.lang === 'ja' ? 'v' : 'h') + (kind === 'gold' ? ' hi' : kind === 'cool' ? ' lo' : ''));
+  sl.style.backgroundImage = `url(${washi(kind)})`;
+  sl.style.setProperty('--sr', (-11 + rnd() * 7).toFixed(1) + 'deg');
   sl.innerHTML = slipHTML(s);
-  [.33, .66].forEach(p => { const c = H('div', 'crease'); c.style.left = (p * 100) + '%'; sl.append(c); });
+  [0, 1, 2].forEach(q => { const p = H('div', 'panel'); p.style.left = (q * 100 / 3) + '%'; p.style.setProperty('--pa', [.04, 0, .028][q]); sl.append(p); });
+  [1 / 3, 2 / 3].forEach(p => { const c = H('div', 'crease'); c.style.left = (p * 100) + '%'; sl.append(c); });
+  sl.append(H('div', 'crease hz')); sl.append(H('div', 'sheen'));
   box.append(sl); fitSlip();
   $('layer').classList.add('show'); box.classList.add('show');
   sl.querySelectorAll('.rv').forEach((e, k) => e.style.animationDelay = (.9 + k * .16) + 's');
@@ -1042,6 +1464,7 @@ function apply(){
   $('aTie').textContent = T('tie'); $('aKeep').textContent = T('keep'); $('aAgain').textContent = T('again');
   $('musLbl').textContent = T('musubi');
   if (phase === 'idle') setInstr();
+  $('noteLine').textContent = T('fun');
   updColl(); updToday(); save();
   if (viewing && phase !== 'busy'){ const v = viewing; showSlip(v.s, false).then(() => {}); if (v.fresh){ viewing.fresh = true; setTimeout(() => showActs(v.s, true), 2600); } }
 }
@@ -1061,7 +1484,7 @@ $('tSound').onclick = () => { D.sound = !D.sound; if (!D.sound) wind(false); els
 $('tRite').onclick = () => { D.rite = !D.rite; apply(); };
 $('tSeason').onclick = () => {
   D.season = SEASONS[(SEASONS.indexOf(D.season || 'auto') + 1) % SEASONS.length];
-  apply(); initParticles();
+  apply(); buildScene();
   if (SEA === 'newyear') toast(T('nyNote'));
 };
 $('tColl').onclick = openColl;
@@ -1089,9 +1512,128 @@ window.addEventListener('resize', () => { buildScene(); fitSlip(); });
 /* =========================================================
    INIT
    ========================================================= */
+window.__omi = { toast, fitSlip, slipOpen: () => !!viewing && $('slipbox').classList.contains('show') };
 SEA = seasonNow();
 buildScene(); requestAnimationFrame(frame);
-renderKnots(); apply();
+renderOldKnots(); renderKnots(); apply();
+})();
+
+/* ================= v1.1 スマホ対応（猫タロット v1.1・麻雀牌占い v1.1 と同じ作り） ================= */
+(() => {
+const ZKEY = 'meridiplay_omikuji_zoom';
+const gS = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const sS = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+const ZOOMS = [1, 1.25, 1.5, 2, 2.5];
+let ZOOM = (() => { const z = parseFloat(gS(ZKEY)); return ZOOMS.includes(z) ? z : 1; })();
+const $$ = id => document.getElementById(id);
+const B = document.body, R = document.documentElement;
+const ja = () => (R.lang || 'ja').startsWith('ja');
+const say2 = (j, e) => { try { window.__omi.toast(ja() ? j : e); } catch(x){} };
+function applyZoom(){
+  window.__OZ = ZOOM;
+  R.style.setProperty('--oz', ZOOM);
+  B.classList.toggle('ozm', ZOOM > 1);
+  try { window.__omi.fitSlip(); } catch(e){}
+}
+function fit(){
+  try {
+    const W = window.innerWidth, Hh = window.innerHeight;
+    const land = W > Hh && Hh < 600, narrow = !land && W < 520;
+    B.classList.toggle('landz', land); B.classList.toggle('narrow', narrow);
+    const zb = $$('zBox'), zH = land ? 0 : (zb ? zb.offsetHeight + 16 : 80);
+    window.__ZH = zH; R.style.setProperty('--zh', zH + 'px');
+    sideUI(W, Hh, land);
+    const hd = document.querySelector('header'), hB = hd ? hd.getBoundingClientRect().bottom : 60;
+    const tv = $$('titleV'), st = $$('stage'), si = $$('stageIn');
+    tv.style.top = (land ? hB + 8 : Math.max(hB + 10, Hh * .13)) + 'px';
+    R.style.setProperty('--mt', (hB + 4) + 'px');
+    st.style.paddingBottom = (land ? 10 : zH + 8) + 'px';
+    const back = $$('mpBack'); if (back) back.style.bottom = (narrow ? zH + 4 : 10) + 'px';
+    /* 筒と台が、題と右下のボタンのあいだに入る大きさに */
+    si.style.zoom = 1;
+    const need = si.offsetHeight || 470;
+    const tB = land ? 8 : tv.getBoundingClientRect().bottom + 10;
+    const avail = Hh - tB - (land ? 10 : zH + 8);
+    const az = Math.max(.5, Math.min(1, avail / need));
+    si.style.zoom = az;
+    R.style.setProperty('--sk', Math.max(.5, Math.min(1, (Hh - 40) / 440)));
+    zoomUI(); applyZoom();
+  } catch(e){}
+}
+function zoomUI(){
+  const lv = $$('zLv'); if (!lv) return;
+  lv.textContent = ZOOM + '×';
+  $$('zIn').disabled = ZOOM >= ZOOMS[ZOOMS.length - 1];
+  $$('zOut').disabled = ZOOM <= 1;
+  $$('zBox').classList.toggle('zoomed', ZOOM > 1);
+}
+function focusSlip(){
+  const box = $$('slipbox'), t = box.querySelector('.rank') || box.firstElementChild;
+  if (!t || !box.classList.contains('zm')) return;
+  requestAnimationFrame(() => { const r = t.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.scrollTo({ left: box.scrollLeft + r.left + r.width / 2 - b.width / 2, top: box.scrollTop + r.top + r.height / 2 - b.height / 2, behavior: 'smooth' }); });
+}
+function setZoom(z, focus){
+  ZOOM = z; sS(ZKEY, String(z)); zoomUI(); applyZoom();
+  const open = window.__omi && window.__omi.slipOpen();
+  if (focus && open) focusSlip();
+  else if (!open && !$$('coll').classList.contains('show') && z > 1) say2('籤を開いたとき・籤帳を見るときに、大きく表示されます', 'Fortune slips and the book will open larger.');
+}
+function sideUI(W, Hh, land){
+  const hd = document.querySelector('header'), bar = $$('sideBar'), zb = $$('zBox');
+  const spare = (W - 340) / 2 - (land ? 42 : 0);
+  const on = land && spare >= 120;
+  const btns = [...document.querySelectorAll('header .tg, #sideBar .tg')];
+  if (on){
+    btns.forEach(x => { if (x.parentNode !== bar) bar.appendChild(x); });
+    const cols = spare >= 300 ? 2 : 1;
+    bar.style.width = Math.min(spare - 16, cols * 150) + 'px';
+    bar.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    zb.style.borderRadius = '22px';
+    bar.style.right = (zb.offsetWidth + 18) + 'px';
+    bar.style.maxHeight = (Hh - 20) + 'px';
+    bar.classList.add('show'); B.classList.add('sidemode');
+  } else {
+    btns.forEach(x => { if (x.parentNode !== hd) hd.appendChild(x); });
+    zb.style.borderRadius = ''; bar.style.right = ''; bar.style.maxHeight = '';
+    bar.classList.remove('show'); B.classList.remove('sidemode');
+  }
+}
+const z = document.createElement('div'); z.id = 'zBox';
+z.innerHTML = '<button id="zOut" aria-label="小さく｜Zoom out">－</button><button id="zLv" aria-label="元の大きさ｜Reset"></button><button id="zIn" aria-label="大きく｜Zoom in">＋</button><button id="zMe" aria-label="籤の場所へ｜To the slip">🙋</button><button id="zFull" aria-label="全画面・横向き｜Full screen">⛶</button>';
+B.appendChild(z);
+const bar = document.createElement('div'); bar.id = 'sideBar'; B.appendChild(bar);
+const step = k => { const i = ZOOMS.indexOf(ZOOM) + k; if (i >= 0 && i < ZOOMS.length) setZoom(ZOOMS[i], true); };
+$$('zIn').onclick = () => step(1); $$('zOut').onclick = () => step(-1); $$('zLv').onclick = () => setZoom(1);
+$$('zMe').onclick = () => {
+  if (window.__omi.slipOpen()){ setZoom(ZOOM === 1 ? 1.5 : ZOOM, true); return; }
+  const a = $$('altar'); a.animate([{ filter: 'drop-shadow(0 0 0 #d8b45a00)' }, { filter: 'drop-shadow(0 0 22px #d8b45acc)' }, { filter: 'drop-shadow(0 0 0 #d8b45a00)' }], { duration: 1400, easing: 'ease-in-out' });
+  say2('御籤筒に触れると、籤が引けます', 'Touch the fortune box to draw.');
+};
+const btn = $$('tFull'), zf = $$('zFull');
+const canFS = !!(R.requestFullscreen || R.webkitRequestFullscreen);
+const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const sync = () => { [btn, zf].forEach(x => { if (x){ x.textContent = isFS() ? '⤡' : '⛶'; x.classList.toggle('on', isFS()); } }); setTimeout(fit, 200); setTimeout(fit, 700); };
+document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+const go = async () => {
+  try {
+    if (isFS()){ try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
+      await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); return; }
+    if (!canFS){ say2('この端末では全画面にできません。画面の自動回転をオンにして、横にしてください', 'Full screen is not available here. Turn on auto-rotate and turn your phone sideways.'); return; }
+    await (R.requestFullscreen ? R.requestFullscreen({ navigationUI: 'hide' }) : R.webkitRequestFullscreen());
+    try { await screen.orientation.lock('landscape'); say2('⛶ 全画面・横向きにしました。もう一度押すと元に戻ります', '⛶ Full screen, landscape. Tap again to exit.'); }
+    catch(e){ say2('⛶ 全画面にしました。スマートフォンを横にしてください', '⛶ Full screen. Please turn your phone sideways.'); }
+  } catch(e){ say2('全画面にできませんでした', 'Could not enter full screen.'); }
+  sync();
+};
+btn.onclick = go; zf.onclick = go;
+/* 拡大した籤の外を押したら、前と同じように閉じる */
+$$('slipbox').addEventListener('click', e => { if (e.target.id === 'slipbox') $$('layer').click(); });
+/* 籤帳を開くたびに、大きさをそろえる */
+$$('tColl').addEventListener('click', () => setTimeout(applyZoom, 30));
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+zoomUI(); fit(); setTimeout(fit, 60); setTimeout(fit, 400);
 })();
 </script>
 <a href="../" id="mpBack" style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px 'Courier New',monospace;color:#39ff14;background:#000c;border:1px solid #39ff1455;border-radius:14px;padding:5px 11px;text-decoration:none;opacity:.75">← MeridiPlay</a>
