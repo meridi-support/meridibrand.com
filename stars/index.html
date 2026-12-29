@@ -3,6 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MeridiStars — ブラウザで動く無料のプラネタリウム | Free Browser Planetarium</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>">
 <meta name="description" content="Free, ad-free browser planetarium — 9,096 real stars, 88 constellations, a sky show, the Big Bang, the life of a star and a black hole trip. 無料・広告なし・登録なしで星空観察や自由研究に。">
 <link rel="canonical" href="https://meridibrand.com/stars/">
 <meta property="og:type" content="website">
@@ -10,11 +11,19 @@
 <meta property="og:title" content="MeridiStars — ブラウザで動く無料のプラネタリウム | Free Browser Planetarium">
 <meta property="og:description" content="Free, ad-free browser planetarium — 9,096 real stars, 88 constellations, a sky show, the Big Bang, the life of a star and a black hole trip. 無料・広告なし・登録なしで星空観察や自由研究に。">
 <meta property="og:url" content="https://meridibrand.com/stars/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://meridibrand.com/stars/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A starry night sky over the Milky Way. MeridiStars — Just Stars.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://meridibrand.com/stars/og.png">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "MeridiStars", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "softwareVersion": "1.4.0", "description": "Free, ad-free browser planetarium with real stars, 88 constellations, a sky show, the Big Bang, the life of a star and a journey to a black hole.", "url": "https://meridibrand.com/stars/", "inLanguage": ["en", "ja"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Meridi Brand", "url": "https://meridibrand.com/"}}
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "MeridiStars", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "softwareVersion": "1.4.1", "description": "Free, ad-free browser planetarium with real stars, 88 constellations, a sky show, the Big Bang, the life of a star and a journey to a black hole.", "url": "https://meridibrand.com/stars/", "inLanguage": ["en", "ja"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Meridi Brand", "url": "https://meridibrand.com/"}}
 </script>
 <!--
-  MeridiStars v1.4.0 (World edition): Real stars (Yale Bright Star Catalog, 5th ed., public domain) + stereographic dome projection
+  MeridiStars v1.4.1 (World edition): Real stars (Yale Bright Star Catalog, 5th ed., public domain) + stereographic dome projection
   Eclipse Predictions by Fred Espenak, NASA's GSFC (eclipse list 2026–2035)
   Moon: Meeus, Astronomical Algorithms ch.47 main terms
   Sun/planet positions: NASA JPL 'Approximate Positions of the Planets' (Standish), Moon: Astronomical Almanac low-precision formulae
@@ -260,7 +269,7 @@ canvas.grabbing{cursor:grabbing;}
   <div class="ev-src">Eclipse Predictions by Fred Espenak, NASA's GSFC</div>
 </div>
 <div class="hud" id="hud">Drag to look around · Scroll / pinch to zoom · Click or tap a star</div>
-<div class="hud2">MeridiStars v1.4.0 🐾</div>
+<div class="hud2">MeridiStars v1.4.1 🐾</div>
 <div id="toast" style="position: fixed; top: 120px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 50, 0.92); border: 1px solid rgb(255, 215, 0); color: rgb(255, 215, 0); padding: 8px 16px; border-radius: 8px; font-size: 0.85em; z-index: 40; opacity: 0; transition: opacity 0.4s; pointer-events: none;"></div>
 
 <script>
