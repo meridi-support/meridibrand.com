@@ -307,7 +307,7 @@ body.afterdark .ad-note{display:block;}
   <h1>MeridiLingo</h1>
   <div class="header-right">
     <span class="counter-badge" id="counterBadge">Loading…</span>
-    <span class="version-badge version-clickable" onclick="document.getElementById('changelogModal').classList.add('active')">v1.5.4</span><span class="paw-tap paw-head" title="🐾">🐾</span>
+    <span class="version-badge version-clickable" onclick="document.getElementById('changelogModal').classList.add('active')">v1.5.5</span><span class="paw-tap paw-head" title="🐾">🐾</span>
   </div>
 </div>
 
@@ -355,7 +355,7 @@ body.afterdark .ad-note{display:block;}
 
 <!-- Footer -->
 <div class="footer">
-  MeridiLingo <span class="version-clickable" onclick="document.getElementById('changelogModal').classList.add('active')">v1.5.4</span> | No Ads. No Subscriptions. Just Words. | Meridi Brand<span class="paw-tap" title="🐾">🐾</span>
+  MeridiLingo <span class="version-clickable" onclick="document.getElementById('changelogModal').classList.add('active')">v1.5.5</span> | No Ads. No Subscriptions. Just Words. | Meridi Brand<span class="paw-tap" title="🐾">🐾</span>
 </div>
 <div class="ad-toast" id="adToast">🔓 Secret Menu Unlocked! 🌙</div>
 
@@ -364,6 +364,15 @@ body.afterdark .ad-note{display:block;}
   <div class="changelog-box">
     <button class="changelog-close" onclick="document.getElementById('changelogModal').classList.remove('active')">✕ Close</button>
     <h2>📜 CHANGELOG</h2>
+
+    <h3>🤝 v1.5.5 — 2026-12-30</h3>
+    <ul>
+      <li>🤝 Card No. 1,001: Together! — from 'Go West' (Village People, 1979 / Pet Shop Boys, 1993) / 1,001枚目：Together!（いっしょに！）</li>
+      <li>⭐ This week's word: Together! — the last word of 2026 / 今週の言葉：Together!（2026年最後の言葉）</li>
+      <li>🩵 Card No. 1,001 gets a special cyan frame, like a clear blue sky (also on This week's word) / 1,001枚目は青い空のようなシアン色の枠（今週の言葉も）</li>
+      <li>🏆 Milestone tag on Card No. 1,001 / 1,001枚目にも「Milestone」のタグ</li>
+      <li>Added 1 expression (1,000 → 1,001) — let's keep building, together in 2027! / 表現を1個追加（1,000 → 1,001）— 2027年も一緒に</li>
+    </ul>
 
     <h3>📚 v1.5.4 — 2026-12-23</h3>
     <ul>
@@ -1497,6 +1506,9 @@ var LINGO_DATA = [
 
   // ===== v1.5.4 (2026-12-23): Card No. 1,000 =====
   {"word": "One for the books", "frame": "gold", "milestone": "No. 1,000", "meaning": "Something so special or unusual that it deserves to be remembered (or written down)", "example": "Card number 1,000 — that's one for the books!", "category": "Idioms & Phrases", "era": "1900s", "source": "Sports English", "trivia": "It first pointed to the record books kept for sports, then spread to anything unforgettable. Dictionaries date it to around 1900, and sportswriters helped make it popular. 日本語なら「記録に残る出来事」「語り草」"},
+
+  // ===== v1.5.5 (2026-12-30): Card No. 1,001 =====
+  {"word": "Together!", "frame": "cyan", "milestone": "No. 1,001", "meaning": "All of us, as one — let's do it together", "example": "Here's to 2027 — let's keep building, together!", "category": "Music & Lyrics", "era": "1970s", "source": "Go West (Village People, 1979 / Pet Shop Boys, 1993)", "trivia": "A key word in 'Go West', first released by Village People in 1979. Pet Shop Boys covered it in 1993 and reached No. 2 in the UK. The tune is built on the chords of Pachelbel's Canon, and football fans often borrow it for their chants — for example, Arsenal fans' 'One-nil to the Arsenal', first sung in 1994. 日本語なら「いっしょに！」"},
   {"word": "Hold your horses", "meaning": "Wait, slow down, be patient", "example": "Hold your horses — the movie doesn't start until eight.", "category": "Idioms & Phrases", "era": "1800s", "source": "American English", "trivia": "From the days of horse-drawn carriages, when drivers had to keep excited horses from bolting. 日本語なら「ちょっと待って・落ち着いて」"},
   {"word": "Dark horse", "meaning": "A surprising winner nobody expected", "example": "The rookie was the dark horse of the tournament.", "category": "Idioms & Phrases", "era": "1800s", "source": "Horse Racing", "trivia": "From horse racing: a horse nobody knew much about. First seen in Benjamin Disraeli's novel 'The Young Duke' (1831), where 'a dark horse which had never been thought of' wins the race. 日本語でもそのまま「ダークホース」"},
   {"word": "Chicken out", "meaning": "To back out because you're scared", "example": "He was going to bungee jump but chickened out at the last second.", "category": "Idioms & Phrases", "era": "1940s", "source": "US Slang", "trivia": "US slang from the early 1940s. Calling a coward 'chicken' is much older — 'hen-hearted' was already an insult in the Middle Ages. 日本語なら「怖じ気づいてやめる」"},
@@ -1743,7 +1755,7 @@ function unlockAfterDark(){
 // Change WOTW to the exact "word" of a card. Shown only on the normal list (not After Dark,
 // not while searching or filtering). The ✕ hides it until the next word.
 // ============================================================
-var WOTW = {word:'One for the books', why:'🎉 Card No. 1,000 · 1,000枚目の言葉'};
+var WOTW = {word:'Together!', why:'🤝 Card No. 1,001 · 2026年最後の言葉'};
 function renderWotw(){
     var box = document.getElementById('wotw'); if(!box) return;
     var it = null;
