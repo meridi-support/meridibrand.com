@@ -30,6 +30,7 @@ Every tool is a vessel. What you fill it with is up to you.
 | 🪨 **MeridiGround** | From the sky to Earth's core — rock layers, volcanoes, plate tectonics, 11 world stages & 🎬 a journey to the centre | **Free** | [meridibrand.com/ground](https://meridibrand.com/ground) |
 | 🌊 **MeridiDepths** | Dive to the deepest ocean — 230+ sea creatures, shipwrecks & records, 11 deep places, live ocean currents & 🔬 a deep-sea lab: black smokers, a dive to the trench floor & glowing animals | **Free** | [meridibrand.com/depths](https://meridibrand.com/depths) |
 | 🌙 **MeridiMoon** | The Moon in your browser — tonight’s phase & name, a phase calendar, big & small full moons, 🌑 eclipses, 🌊 tides & 🎬 a journey to the Sea of Tranquility | **Free** | [meridibrand.com/moon](https://meridibrand.com/moon) |
+| ☀️ **MeridiSun** | The Sun in your browser — today’s sun path & sunrise, 🌏 seasons, sunspots, 🌋 flares, 🌬 solar wind & auroras & 🎬 a journey to the core (true white ⇄ photo orange) | **Free** | [meridibrand.com/sun](https://meridibrand.com/sun) |
 | 🎮 **MeridiPlay** | 19 browser games — casino, fortune-telling, retro candy-shop machines | **Free** | [meridibrand.com/play](https://meridibrand.com/play) |
 | 🧮 **MeridiConvert** | Unit converter, graph-paper drafting & handy calculators | **Free** | [meridibrand.com/convert](https://meridibrand.com/convert) |
 | 🧰 **Meridi Tools** | Ad-free toolbox (9 tools) — timer & scoreboard, text cleaner, TRPG dice, direct QR codes, photo location remover, bill splitter, timecard & wage calculator, anniversaries & countdowns | **Free** | [meridibrand.com/tools](https://meridibrand.com/tools) |
@@ -61,6 +62,7 @@ Every tool is a vessel. What you fill it with is up to you.
 | [meridiground](https://github.com/meridi-support/meridiground) | 🪨 MeridiGround — From the Sky to Earth's Core |
 | [merididepths](https://github.com/meridi-support/merididepths) | 🌊 MeridiDepths — Deep-Sea Explorer |
 | [meridimoon](https://github.com/meridi-support/meridimoon) | 🌙 MeridiMoon — Tonight’s Moon, Eclipses & Tides |
+| [meridisun](https://github.com/meridi-support/meridisun) | ☀️ MeridiSun — Today’s Sun, Flares & a Journey to the Core |
 | [meridiplay](https://github.com/meridi-support/meridiplay) | 🎮 MeridiPlay — Free Browser Games |
 | [meridiconvert](https://github.com/meridi-support/meridiconvert) | 🧮 MeridiConvert — Unit Converter & Calculators |
 | [meriditools](https://github.com/meridi-support/meriditools) | 🧰 Meridi Tools — Ad-free Toolbox (9 tools) |
