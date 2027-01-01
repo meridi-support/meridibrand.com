@@ -79,7 +79,7 @@ function texts(){document.documentElement.lang=lang;
  $('hTag').textContent=t2('Just Moon. — いちばん身近な天体を、7つの場面で','Just Moon. — our closest neighbor, in 7 scenes');
  $('hLead').textContent=t2('今夜の月の形から、満ち欠けのしくみ、月食と日食、潮の満ち引き、アポロ11号が降りた「しずかの海」への旅まで。数字は国立天文台や NASA などで確かめ、確かめられないものは「目安」と書いています。端末の時計で計算するので、ネットにつながなくても動きます。','From tonight’s phase to how phases work, eclipses, tides and a trip to Apollo 11’s Sea of Tranquility. Numbers are checked against NAOJ, NASA and others; anything uncertain is marked as approximate. Calculated on your device, so it works offline.');
  $('cards').innerHTML=T.map(function(s){return '<a class="card" href="#'+s[0]+'"><div class="t">'+s[1]+' '+t2(s[2],s[3])+'</div><div class="d">'+t2(s[4],s[5])+'</div></a>'}).join('');
- $('links').innerHTML=t2('つながり：','Related: ')+'<a href="https://meridibrand.com/stars/">⭐ Stars</a><a href="https://meridibrand.com/skies/">☁️ Skies</a><a href="https://meridibrand.com/depths/">🌊 Depths</a><a href="https://meridibrand.com/">🏠 Meridi Brand</a>';
+ $('links').innerHTML=t2('つながり：','Related: ')+'<a href="https://meridibrand.com/sun/">☀️ Sun</a><a href="https://meridibrand.com/stars/">⭐ Stars</a><a href="https://meridibrand.com/skies/">☁️ Skies</a><a href="https://meridibrand.com/depths/">🌊 Depths</a><a href="https://meridibrand.com/">🏠 Meridi Brand</a>';
  $('foot').innerHTML='<b>No Ads. No Subscriptions. Just Moon.</b><br>'+t2('実体験を基に、AIさんと一緒に試行錯誤しながら作りました。','Built from real-life experience, through trial and error together with AI.')+'<br>'+t2('点滅なし・🪶 Lite（スマホ向けの軽い版）は各場面の下のボタンから','No flashing · 🪶 Lite (lighter mode for phones) is in each scene’s buttons')+'<br>© Meridi Brand';
  tabs()}
 function go(id){if(location.hash==='#'+id){open(id)}else location.hash=id}
